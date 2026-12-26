@@ -1,0 +1,26 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Segoe UI, sans-serif","fontSize":"16px","primaryColor":"#EAF1FC","primaryTextColor":"#17324D","primaryBorderColor":"#53759A","lineColor":"#506B82","secondaryColor":"#DBF3E9","tertiaryColor":"#FFF3D9","edgeLabelBackground":"#FFFFFF","actorBkg":"#EAF1FC","actorBorder":"#53759A","actorTextColor":"#17324D","signalColor":"#17324D","signalTextColor":"#17324D","noteBkgColor":"#FFF3D9","noteBorderColor":"#B17A25","noteTextColor":"#684211"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":32,"wrappingWidth":400,"padding":12}}}%%
+flowchart TB
+    GUI["界面录入<br/>书目、数量、位置"] --> Rows["统一记录序列，保留原始行号"]
+    CSV["UTF-8 文件<br/>允许 BOM"] --> Parse["解析表头、引号、逗号与换行"]
+    Parse -->|合规| Rows
+    Parse -->|格式错误| Fix["定位原始记录并修正"]
+    Rows --> Preview["发送 JSON 预览请求<br/>服务端核对书目、位置与合计册数"]
+    Preview -->|不合规| Fix
+    Preview -->|通过| Review{"管理员确认？"}
+    Review -->|否| Stop["结束，不写库"]
+    Review -->|是| Begin["整批重验，开启单连接事务<br/>按书目顺序锁定并复核"]
+    Begin -->|无效| Roll["回滚整批，返回错误原因"]
+    Begin -->|有效| Write["逐册生成独立副本编号"]
+    Write -->|任一失败| Roll
+    Write -->|全部成功| Done["提交并返回副本，刷新库存"]
+    class GUI,CSV primary
+    class Rows,Parse,Preview,Begin,Write action
+    class Review check
+    class Stop,Done success
+    class Fix,Roll stop
+    classDef primary fill:#17324D,stroke:#17324D,color:#FFFFFF,font-weight:bold
+    classDef action fill:#EAF1FC,stroke:#5879A4,color:#193D65
+    classDef check fill:#FFF3D9,stroke:#B17A25,color:#684211
+    classDef success fill:#D9F4EA,stroke:#197969,color:#094F45
+    classDef stop fill:#FFF0EB,stroke:#B4543A,color:#832C1F
+    linkStyle default stroke:#5B7287,stroke-width:1.6px

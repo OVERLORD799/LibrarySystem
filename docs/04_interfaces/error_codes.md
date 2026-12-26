@@ -5,7 +5,9 @@
 | HTTP | 错误码 | 触发条件 | 客户端建议 |
 | --- | --- | --- | --- |
 | 400 | INVALID_ARGUMENT | 路径、筛选项、字段格式、未知字段或请求体不合法 | 提示修改参数，不自动重发 |
-| 401 | UNAUTHENTICATED | 登录失败、令牌缺失、无效或过期 | 不区分用户是否存在，清理失效会话并登录 |
+| 400 | INVALID_BATCH | 行字段非法、书目不存在、位置不合规 | 按 issues 中的 recordNumber、sourceLine、field、reason 定位 |
+| 400 | BATCH_SIZE_EXCEEDED | 数量合计或记录数超过 1000 | 纠正批次，禁止自动拆分提交 |
+| 401 | UNAUTHENTICATED | 验证失败、停删账户、令牌缺失、退出、重启或到期 | 不区分用户是否存在，清理失效会话并登录 |
 | 403 | FORBIDDEN | 已登录但角色不允许该操作，包括管理员代借、代还、撤销 | 拒绝操作，保持数据不变 |
 | 404 | NOT_FOUND | 资源不存在，或记录不属于当前读者 | 统一提示记录不可访问，不披露其他读者信息 |
 | 409 | DUPLICATE | 重名类别、重复读者编号或重复非空 ISBN | 检查输入和已有项 |
@@ -13,7 +15,10 @@
 | 409 | READER_INACTIVE | 读者暂停新借 | 不发起新的占用，允许按已确认规则处理已有记录 |
 | 409 | NO_AVAILABLE_COPY | 未取得可借副本或并发竞争失败 | 刷新库存后再选择 |
 | 409 | LOAN_NOT_ACTIVE | 归还或撤销时原记录已经终结 | 刷新原记录，不再释放副本 |
-| 409 | CANCELLATION_NOT_ALLOWED | 未满足经确认的撤销条件 | 保留借阅记录，不预设固定分钟数 |
+| 409 | CANCELLATION_WINDOW_EXPIRED | 本人在借记录已超过 600000 毫秒 | 保留记录，改为正常归还 |
+| 409 | BORROW_LIMIT_REACHED | 当前在借量达到或高于当前类别上限 | 不新增借阅，显示当前额度 |
+| 409 | DUPLICATE_LOGIN_NAME | 建档所用登录名已存在 | 不保留半份资料，核对编号与已有账户 |
+| 413 | PAYLOAD_TOO_LARGE | 正文超过该路径预算 | 检查紧凑编码与批次大小 |
 | 415 | UNSUPPORTED_MEDIA_TYPE | 有正文的操作未按 JSON 提交 | 修正 Content-Type 和序列化 |
 | 500 | INTERNAL_ERROR | 未预期的异常或一致性错误 | 显示通用失败，不声称操作成功 |
 | 503 | DB_UNAVAILABLE | 无法连接、只读查询失败或已知事务未能执行 | 检查本机服务端配置与 SQL Server |
@@ -34,3 +39,9 @@
 ```
 
 其他业务错误码尚未执行路由级验证。未注册的路径由 HTTP 库返回默认 404，不属于已实现的业务错误。
+
+## 适用顺序
+
+先做传输预算与格式检查，校验身份再核对范围。未认证 401，角色不符 403，非本人目标统一 404。本人已终结优先 LOAN_NOT_ACTIVE，仅仍在借且超时才报 CANCELLATION_WINDOW_EXPIRED。沿用 IN_USE 表示依赖冲突，不另设同义码。登录名冲突与读者编号重复对应不同唯一键，前者报 DUPLICATE_LOGIN_NAME，后者报 DUPLICATE。
+
+批次顶层无法解析报 INVALID_ARGUMENT，能定位记录时用 INVALID_BATCH 并附 issues。超过记录或数量上限报 BATCH_SIZE_EXCEEDED，正文过大先报 PAYLOAD_TOO_LARGE。单书目兼容路径的目标书目不存在仍为 404。提交结果未知时不虚构失败行，提示先核对库存。详见[批次协议](api_conventions.md)。

@@ -1,0 +1,211 @@
+LibrarySystem R2-A · SQL Server 隔离库实测。replay 中的错误是重放保护测试，migration 使用模拟台账。
+本机 2026-12-26，UTC+08:00。按下列文件名汇集实际控制台输出，省略本机绝对路径、主机名及行尾空格。
+
+--- fresh.log ---
+Created LibrarySystem_Test_R2A
+01_schema.sql OK
+01a_admin.sql OK (disabled, no credentials)
+02_seed.sql OK
+
+--- fresh-verify.log ---
+TableName NumRows
+--------- -------
+Accounts 5
+BookCategories 3
+BookCopies 10
+Books 4
+Loans 8
+ReaderCategories 4
+Readers 4
+警告: 聚合或其他 SET 操作消除了 Null 值。
+BookID Title BookCategoryName TotalCopies AvailableCopies
+------ ----- ---------------- ----------- ---------------
+1 数据库设计入门 计算机 3 2
+2 山海随笔 文学 6 2
+3 电机控制实验 工程技术 1 1
+4 程序设计习题 计算机 0 0
+ReaderNumber CurrentReaderCategoryName MaxBorrowCount BorrowPeriodDays ActiveCount
+------------ ------------------------- -------------- ---------------- -----------
+R001 本科生 5 30 5
+R002 研究生 10 60 0
+R003 教师 20 90 0
+R004 短期访客 1 7 0
+LoanID ReaderNumber DisplayName BookID Title BookCategoryName CopyID LoanStatus CurrentReaderCategoryName ReaderCategorySnapshot BorrowPeriodDaysSnapshot DueAt IsOverdue
+------ ------------ ----------- ------ ----- ---------------- ------ ---------- ------------------------- ---------------------- ------------------------ ----- ---------
+1 R001 测试读者甲 1 数据库设计入门 计算机 1 RETURNED 本科生 短期访客 7 2026-10-08 08:00:00.000 0
+2 R002 测试读者乙 2 山海随笔 文学 4 CANCELLED 研究生 研究生 60 2026-12-09 10:00:00.000 0
+3 R003 测试读者丙 1 数据库设计入门 计算机 2 RETURNED 教师 教师 90 2027-01-09 10:00:00.000 0
+4 R001 测试读者甲 1 数据库设计入门 计算机 2 BORROWED 本科生 本科生 30 2026-11-13 10:00:00.000 1
+5 R001 测试读者甲 2 山海随笔 文学 7 BORROWED 本科生 本科生 30 2026-12-01 10:00:00.000 0
+6 R001 测试读者甲 2 山海随笔 文学 8 BORROWED 本科生 本科生 30 2026-12-01 10:01:00.000 0
+7 R001 测试读者甲 2 山海随笔 文学 9 BORROWED 本科生 本科生 30 2026-12-01 10:02:00.000 0
+8 R001 测试读者甲 2 山海随笔 文学 10 BORROWED 本科生 本科生 30 2026-12-01 10:03:00.000 0
+DatabaseName AsOfUtc VerificationResult
+------------ ------- ------------------
+LibrarySystem_Test_R2A 2026-11-15 10:00:00.000 PASS
+
+--- replay.log ---
+Database LibrarySystem_Test_R2A already exists. No changes made.
+消息 51001，级别 16，状态 1，服务器 .\SQLEXPRESS，第 15 行
+数据库非空，停止建表。
+消息 51003，级别 16，状态 1，服务器 .\SQLEXPRESS，第 23 行
+已有数据或标识列已使用，拒绝重复导入。
+
+--- migration.log ---
+Created LibrarySystem_Test_R2A_Migration from v0.1.0 schema and seed (synthetic only)
+Rejected as expected: 51204 (no partial version)
+Rejected as expected: 547 (no partial version)
+Rejected as expected: 51200 (no partial version)
+DB-06 PASS: 7 old projections unchanged, rules and synthetic evidence matched, replay refused
+
+--- migration-verify.log ---
+TableName NumRows
+--------- -------
+Accounts 4
+BookCategories 3
+BookCopies 6
+Books 4
+Loans 4
+ReaderCategories 3
+Readers 3
+警告: 聚合或其他 SET 操作消除了 Null 值。
+BookID Title BookCategoryName TotalCopies AvailableCopies
+------ ----- ---------------- ----------- ---------------
+1 数据库设计入门 计算机 3 2
+2 山海随笔 文学 2 2
+3 电机控制实验 工程技术 1 1
+4 程序设计习题 计算机 0 0
+ReaderNumber CurrentReaderCategoryName MaxBorrowCount BorrowPeriodDays ActiveCount
+------------ ------------------------- -------------- ---------------- -----------
+R001 本科生 5 30 1
+R002 研究生 10 60 0
+R003 教职工 20 90 0
+LoanID ReaderNumber DisplayName BookID Title BookCategoryName CopyID LoanStatus CurrentReaderCategoryName ReaderCategorySnapshot BorrowPeriodDaysSnapshot DueAt IsOverdue
+------ ------------ ----------- ------ ----- ---------------- ------ ---------- ------------------------- ---------------------- ------------------------ ----- ---------
+1 R001 测试读者甲 1 数据库设计入门 计算机 1 RETURNED 本科生 短期访客 7 2026-10-08 08:00:00.000 0
+2 R002 测试读者乙 2 山海随笔 文学 4 CANCELLED 研究生 研究生 60 2026-12-09 10:00:00.000 0
+3 R003 测试读者丙 1 数据库设计入门 计算机 2 RETURNED 教职工 教职工 90 2027-01-09 10:00:00.000 0
+4 R001 测试读者甲 1 数据库设计入门 计算机 2 BORROWED 本科生 本科生 30 2026-11-13 10:00:00.000 1
+DatabaseName AsOfUtc VerificationResult
+------------ ------- ------------------
+LibrarySystem_Test_R2A_Migration 2026-11-15 10:00:00.000 PASS
+
+--- db-races.log ---
+DB-07 PASS: seed projections, disabled accounts, repeated preset preserves admin ID
+DB-02 PASS: 30 invalid writes, inventory, categories, FK rollback
+DB-08/09 PASS: UTC 599000/600000/600001 ms, immutable terms, live joins, overdue and limit
+DB-10/11 PASS: duplicate login rolls back reader, 1000 copies, failed second row rolls back batch
+Test UTC 2026-11-14T00:02:00, loans 8 -> 10, both new fixtures returned and preserved. No history removed.
+
+--- db-rerun.log ---
+DB-07 PASS: seed projections, disabled accounts, repeated preset preserves admin ID
+DB-02 PASS: 30 invalid writes, inventory, categories, FK rollback
+DB-08/09 PASS: UTC 599000/600000/600001 ms, immutable terms, live joins, overdue and limit
+DB-10/11 PASS: duplicate login rolls back reader, 1000 copies, failed second row rolls back batch
+DB-03 last copy PASS: SQL sessions 55 / 67, observed LCK wait, first=1 second=0
+DB-04 return vs cancel PASS: SQL sessions 55 / 67, observed LCK wait, first=1 second=0
+DB-05 same reader, different books PASS: SQL sessions 55 / 67, observed LCK wait, first=1 second=0
+Test UTC 2026-11-14T00:04:00, loans 10 -> 12, both new fixtures returned and preserved. No history removed.
+
+--- after.log ---
+TableName NumRows
+--------- -------
+Accounts 5
+BookCategories 3
+BookCopies 10
+Books 4
+Loans 12
+ReaderCategories 4
+Readers 4
+警告: 聚合或其他 SET 操作消除了 Null 值。
+BookID Title BookCategoryName TotalCopies AvailableCopies
+------ ----- ---------------- ----------- ---------------
+1 数据库设计入门 计算机 3 2
+2 山海随笔 文学 6 2
+3 电机控制实验 工程技术 1 1
+4 程序设计习题 计算机 0 0
+ReaderNumber CurrentReaderCategoryName MaxBorrowCount BorrowPeriodDays ActiveCount
+------------ ------------------------- -------------- ---------------- -----------
+R001 本科生 5 30 5
+R002 研究生 10 60 0
+R003 教师 20 90 0
+R004 短期访客 1 7 0
+LoanID ReaderNumber DisplayName BookID Title BookCategoryName CopyID LoanStatus CurrentReaderCategoryName ReaderCategorySnapshot BorrowPeriodDaysSnapshot DueAt IsOverdue
+------ ------------ ----------- ------ ----- ---------------- ------ ---------- ------------------------- ---------------------- ------------------------ ----- ---------
+1 R001 测试读者甲 1 数据库设计入门 计算机 1 RETURNED 本科生 短期访客 7 2026-10-08 08:00:00.000 0
+2 R002 测试读者乙 2 山海随笔 文学 4 CANCELLED 研究生 研究生 60 2026-12-09 10:00:00.000 0
+3 R003 测试读者丙 1 数据库设计入门 计算机 2 RETURNED 教师 教师 90 2027-01-09 10:00:00.000 0
+4 R001 测试读者甲 1 数据库设计入门 计算机 2 BORROWED 本科生 本科生 30 2026-11-13 10:00:00.000 1
+5 R001 测试读者甲 2 山海随笔 文学 7 BORROWED 本科生 本科生 30 2026-12-01 10:00:00.000 0
+6 R001 测试读者甲 2 山海随笔 文学 8 BORROWED 本科生 本科生 30 2026-12-01 10:01:00.000 0
+7 R001 测试读者甲 2 山海随笔 文学 9 BORROWED 本科生 本科生 30 2026-12-01 10:02:00.000 0
+8 R001 测试读者甲 2 山海随笔 文学 10 BORROWED 本科生 本科生 30 2026-12-01 10:03:00.000 0
+13 R002 测试读者乙 3 电机控制实验 工程技术 6 RETURNED 研究生 研究生 60 2027-01-13 00:02:00.000 0
+14 R004 测试读者丁 1 数据库设计入门 计算机 1 RETURNED 短期访客 短期访客 7 2026-11-21 00:02:00.000 0
+17 R002 测试读者乙 3 电机控制实验 工程技术 6 RETURNED 研究生 研究生 60 2027-01-13 00:04:00.000 0
+18 R004 测试读者丁 1 数据库设计入门 计算机 1 RETURNED 短期访客 短期访客 7 2026-11-21 00:04:00.000 0
+DatabaseName AsOfUtc VerificationResult
+------------ ------- ------------------
+LibrarySystem_Test_R2A 2026-11-15 10:00:00.000 PASS
+
+--- metadata.log ---
+DbName Engine Edition compatibility_level collation_name is_read_committed_snapshot_on
+------ ------ ------- ------------------- -------------- -----------------------------
+LibrarySystem_Test_R1 16.0.1000.6 Express Edition (64-bit) 160 Chinese_PRC_CI_AS 0
+LoanStatus NumLoans
+---------- --------
+BORROWED 1
+CANCELLED 1
+RETURNED 2
+Accounts DisabledWithoutCredentials
+-------- --------------------------
+4 4
+TableName NumColumns
+--------- ----------
+Accounts 6
+BookCategories 2
+BookCopies 4
+Books 6
+Loans 7
+ReaderCategories 2
+Readers 5
+DbName Engine Edition compatibility_level collation_name is_read_committed_snapshot_on
+------ ------ ------- ------------------- -------------- -----------------------------
+LibrarySystem_Test_R2A 16.0.1000.6 Express Edition (64-bit) 160 Chinese_PRC_CI_AS 0
+LoanStatus NumLoans
+---------- --------
+BORROWED 5
+CANCELLED 1
+RETURNED 6
+Accounts DisabledWithoutCredentials
+-------- --------------------------
+5 5
+TableName NumColumns
+--------- ----------
+Accounts 6
+BookCategories 2
+BookCopies 4
+Books 6
+Loans 10
+ReaderCategories 4
+Readers 5
+DbName Engine Edition compatibility_level collation_name is_read_committed_snapshot_on
+------ ------ ------- ------------------- -------------- -----------------------------
+LibrarySystem_Test_R2A_Migration 16.0.1000.6 Express Edition (64-bit) 160 Chinese_PRC_CI_AS 0
+LoanStatus NumLoans
+---------- --------
+BORROWED 1
+CANCELLED 1
+RETURNED 2
+Accounts DisabledWithoutCredentials
+-------- --------------------------
+4 4
+TableName NumColumns
+--------- ----------
+Accounts 6
+BookCategories 2
+BookCopies 4
+Books 6
+Loans 10
+ReaderCategories 4
+Readers 5

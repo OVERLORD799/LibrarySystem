@@ -1,0 +1,37 @@
+LibrarySystem R2-A · 历史基线 / 新装 / 升级元数据与文档、Git 复核
+本机 2026-12-26，UTC+08:00。按下列文件名汇集实际控制台输出，省略本机绝对路径、主机名及行尾空格。
+
+--- design-r1.log ---
+DDL / ER / dictionary: 32 columns, 6 NO ACTION relationships
+DB-12: LibrarySystem_Test_R1 metadata {'C': 10, 'D': 5, 'F': 6, 'PK': 7, 'U': 7, 'UQ': 4, 'V': 1} indexes 19 filtered 3
+Disabled accounts without credentials: 4
+Fixture seed {'Accounts': 4, 'BookCategories': 3, 'BookCopies': 6, 'Books': 4, 'Loans': 4, 'ReaderCategories': 3, 'Readers': 3} total 27
+DOC-01: 18 Markdown files, 209 local links/images, 21 unique requirements, 3 draw.io pages (XML/references)
+
+--- design.log ---
+DDL / ER / dictionary: 37 columns, 6 NO ACTION relationships
+DB-12: LibrarySystem_Test_R2A metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Disabled accounts without credentials: 5
+Fixture after {'Accounts': 5, 'BookCategories': 3, 'BookCopies': 10, 'Books': 4, 'Loans': 12, 'ReaderCategories': 4, 'Readers': 4} total 42
+DB-12: LibrarySystem_Test_R2A_Migration metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+DB-12: fresh and upgraded definitions match: {'columns': 37, 'constraints': 20, 'index parts': 33, 'foreign keys': 6, 'modules': 2}
+Decisions: 16 P1=10. Trace links: 195 cases: {'PASS': 25, 'PLANNED': 36}
+DOC-01: 24 Markdown files, 463 local links/images, 31 unique requirements, 3 draw.io pages (XML/references)
+
+--- design-migration.log ---
+DDL / ER / dictionary: 37 columns, 6 NO ACTION relationships
+DB-12: LibrarySystem_Test_R2A_Migration metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Disabled accounts without credentials: 4
+Fixture migration {'Accounts': 4, 'BookCategories': 3, 'BookCopies': 6, 'Books': 4, 'Loans': 4, 'ReaderCategories': 3, 'Readers': 3} total 27
+Decisions: 16 P1=10. Trace links: 195 cases: {'PASS': 25, 'PLANNED': 36}
+DOC-01: 24 Markdown files, 463 local links/images, 31 unique requirements, 3 draw.io pages (XML/references)
+
+--- git.log ---
+Ignore probes 19 excluded, 5 retained. Index 112, untracked 0, candidate paths 112, PNG files for visual review 12. No credential matches.
+R2-A: main = v0.1.0 = 034df1a421320289bfb5a9e40166a7022c31dfc9, feature/design-sync descends from baseline. 78 original paths retained. R1 evidence and application sources protected. No merges or remotes.
+GIT-01 PASS
+
+--- manifest-check.log ---
+Manifest vs index: exact 75 = {'M': 41, 'A': 34}. No unstaged or untracked files.
+Review tables: P1-01..10 and AC-01..20 unique. All changed text decodes as UTF-8. Markdown table columns consistent.
+Parsed 12 recent SVG files. 6 report images and 3 Qt screenshots byte-identical to local outputs.

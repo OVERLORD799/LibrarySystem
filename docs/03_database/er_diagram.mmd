@@ -1,3 +1,4 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Segoe UI, sans-serif","fontSize":"16px","primaryColor":"#EAF1FC","primaryTextColor":"#17324D","primaryBorderColor":"#53759A","lineColor":"#506B82","secondaryColor":"#DBF3E9","tertiaryColor":"#FFF3D9","edgeLabelBackground":"#FFFFFF","actorBkg":"#EAF1FC","actorBorder":"#53759A","actorTextColor":"#17324D","signalColor":"#17324D","signalTextColor":"#17324D","noteBkgColor":"#FFF3D9","noteBorderColor":"#B17A25","noteTextColor":"#684211"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":32,"wrappingWidth":400,"padding":12}}}%%
 erDiagram
     direction TB
     BookCategories["图书类别 · BookCategories"] {
@@ -21,6 +22,8 @@ erDiagram
     ReaderCategories["读者类别 · ReaderCategories"] {
         int ReaderCategoryID PK
         nvarchar CategoryName UK
+        smallint MaxBorrowCount
+        smallint BorrowPeriodDays
     }
     Readers["读者资料 · Readers"] {
         int ReaderID PK
@@ -45,12 +48,15 @@ erDiagram
         datetime2 BorrowedAt
         datetime2 ReturnedAt
         datetime2 CancelledAt
+        datetime2 DueAt
+        nvarchar ReaderCategorySnapshot
+        smallint BorrowPeriodDaysSnapshot
     }
 
     BookCategories ||..o{ Books : "归类"
     Books ||..o{ BookCopies : "馆藏"
     ReaderCategories ||..o{ Readers : "归类"
-    Readers |o..o| Accounts : "绑定"
+    Readers |o..|| Accounts : "同步开通"
     BookCopies ||..o{ Loans : "历次借出"
     Readers ||..o{ Loans : "办理"
 

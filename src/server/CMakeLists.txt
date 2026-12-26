@@ -16,8 +16,10 @@ add_executable(LibraryServer main.cpp)
 target_link_libraries(LibraryServer PRIVATE health_http server_infra)
 set_target_properties(LibraryServer PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin")
 set(example "${PROJECT_SOURCE_DIR}/config/server.example.json")
-set_property(TARGET LibraryServer APPEND PROPERTY LINK_DEPENDS "${example}")
-add_custom_command(TARGET LibraryServer POST_BUILD
+# MSBuild 增量构建也应同步示例配置，避免仅改 JSON 时沿用旧库名。
+add_custom_target(server_config
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${PROJECT_BINARY_DIR}/bin/$<CONFIG>"
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-        "${example}" "$<TARGET_FILE_DIR:LibraryServer>/server.example.json"
+        "${example}" "${PROJECT_BINARY_DIR}/bin/$<CONFIG>/server.example.json"
     VERBATIM)
+add_dependencies(LibraryServer server_config)

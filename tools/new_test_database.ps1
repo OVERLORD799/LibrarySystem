@@ -2,12 +2,13 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('^LibrarySystem_Test_[a-zA-Z0-9_]{1,64}$')]
-    [string]$Database = 'LibrarySystem_Test_R1',
+    [string]$Database = 'LibrarySystem_Test_R2A',
     [ValidatePattern('^\.\\[A-Za-z0-9_]+$')]
     [string]$Server = '.\SQLEXPRESS'
 )
 $ErrorActionPreference = 'Stop'
 $schema = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../database/scripts/01_schema.sql') -Raw -Encoding utf8
+$admin = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../database/scripts/01a_admin.sql') -Raw -Encoding utf8
 $seed = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../database/scripts/02_seed.sql') -Raw -Encoding utf8
 $connection = [System.Data.Odbc.OdbcConnection]::new(
     "Driver={ODBC Driver 18 for SQL Server};Server=$Server;Database=master;Trusted_Connection=Yes;Encrypt=Yes;TrustServerCertificate=Yes;")
@@ -29,6 +30,9 @@ try {
     $cmd.CommandText = $schema
     [void]$cmd.ExecuteNonQuery()
     Write-Output '01_schema.sql OK'
+    $cmd.CommandText = $admin
+    [void]$cmd.ExecuteNonQuery()
+    Write-Output '01a_admin.sql OK (disabled, no credentials)'
     $cmd.CommandText = $seed
     [void]$cmd.ExecuteNonQuery()
     Write-Output '02_seed.sql OK'

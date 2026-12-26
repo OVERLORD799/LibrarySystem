@@ -1,0 +1,286 @@
+LibrarySystem R2-A · 配置、编译、独立链接、CTest 与双进程联调。cold 使用新构建目录。
+本机 2026-12-26，UTC+08:00。按下列文件名汇集实际控制台输出，省略本机绝对路径、主机名及行尾空格。
+
+--- build.log ---
+cmake version 4.3.1-msvc1
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+6.12.1
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR)
+-- Configuring done (0.6s)
+-- Generating done (0.3s)
+-- Build files have been written to: <project>/build/msvc-x64
+适用于 .NET Framework MSBuild 版本 18.13.2-1.26607.2+b9476667e
+
+  Automatic UIC for target LibraryClient
+  health_service.vcxproj -> <project>\build\msvc-x64\src\server\Debug\health_service.lib
+  server_infra.vcxproj -> <project>\build\msvc-x64\src\server\Debug\server_infra.lib
+  LibraryClient.vcxproj -> <project>\build\msvc-x64\bin\Debug\LibraryClient.exe
+  Building Custom Rule <project>/src/server/CMakeLists.txt
+  health_http.vcxproj -> <project>\build\msvc-x64\src\server\Debug\health_http.lib
+  health_service_test.vcxproj -> <project>\build\msvc-x64\tests\Debug\health_service_test.exe
+  LibraryServer.vcxproj -> <project>\build\msvc-x64\bin\Debug\LibraryServer.exe
+  contracts_test.cpp
+  contracts_test.vcxproj -> <project>\build\msvc-x64\tests\Debug\contracts_test.exe
+Test project <project>/build/msvc-x64
+    Start 1: health_service
+1/2 Test #1: health_service ...................   Passed    0.05 sec
+    Start 2: module_contracts
+2/2 Test #2: module_contracts .................   Passed    0.88 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.93 sec
+适用于 .NET Framework MSBuild 版本 18.13.2-1.26607.2+b9476667e
+
+  Automatic UIC for target LibraryClient
+  server_infra.vcxproj -> <project>\build\msvc-x64\src\server\Release\server_infra.lib
+  health_service.vcxproj -> <project>\build\msvc-x64\src\server\Release\health_service.lib
+  Building Custom Rule <project>/src/server/CMakeLists.txt
+  contracts_test.cpp
+  LibraryClient.vcxproj -> <project>\build\msvc-x64\bin\Release\LibraryClient.exe
+  health_service_test.vcxproj -> <project>\build\msvc-x64\tests\Release\health_service_test.exe
+  health_http.vcxproj -> <project>\build\msvc-x64\src\server\Release\health_http.lib
+  LibraryServer.vcxproj -> <project>\build\msvc-x64\bin\Release\LibraryServer.exe
+  contracts_test.vcxproj -> <project>\build\msvc-x64\tests\Release\contracts_test.exe
+Test project <project>/build/msvc-x64
+    Start 1: health_service
+1/2 Test #1: health_service ...................   Passed    0.05 sec
+    Start 2: module_contracts
+2/2 Test #2: module_contracts .................   Passed    0.47 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.54 sec
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- Configuring done (0.1s)
+-- Generating done (0.1s)
+-- Build files have been written to: <project>/build/server-only
+适用于 .NET Framework MSBuild 版本 18.13.2-1.26607.2+b9476667e
+
+  Building Custom Rule <project>/src/server/CMakeLists.txt
+  server_infra.vcxproj -> <project>\build\server-only\src\server\Release\server_infra.lib
+  health_service.vcxproj -> <project>\build\server-only\src\server\Release\health_service.lib
+  health_http.vcxproj -> <project>\build\server-only\src\server\Release\health_http.lib
+  health_service_test.vcxproj -> <project>\build\server-only\tests\Release\health_service_test.exe
+  contracts_test.cpp
+  LibraryServer.vcxproj -> <project>\build\server-only\bin\Release\LibraryServer.exe
+  contracts_test.vcxproj -> <project>\build\server-only\tests\Release\contracts_test.exe
+Test project <project>/build/server-only
+    Start 1: health_service
+1/2 Test #1: health_service ...................   Passed    0.05 sec
+    Start 2: module_contracts
+2/2 Test #2: module_contracts .................   Passed    0.49 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.58 sec
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR)
+-- Configuring done (0.3s)
+-- Generating done (0.2s)
+-- Build files have been written to: <project>/build/client-only
+适用于 .NET Framework MSBuild 版本 18.13.2-1.26607.2+b9476667e
+
+  Automatic UIC for target LibraryClient
+  LibraryClient.vcxproj -> <project>\build\client-only\bin\Release\LibraryClient.exe
+LibraryServer dependencies
+    WS2_32.dll
+    ODBC32.dll
+    KERNEL32.dll
+    MSVCP140.dll
+    VCRUNTIME140.dll
+    VCRUNTIME140_1.dll
+    api-ms-win-crt-runtime-l1-1-0.dll
+    api-ms-win-crt-heap-l1-1-0.dll
+    api-ms-win-crt-string-l1-1-0.dll
+    api-ms-win-crt-stdio-l1-1-0.dll
+    api-ms-win-crt-filesystem-l1-1-0.dll
+    api-ms-win-crt-time-l1-1-0.dll
+    api-ms-win-crt-math-l1-1-0.dll
+    api-ms-win-crt-locale-l1-1-0.dll
+    api-ms-win-crt-convert-l1-1-0.dll
+LibraryClient dependencies
+    Qt6Widgets.dll
+    Qt6Network.dll
+    Qt6Gui.dll
+    Qt6Core.dll
+    VCRUNTIME140.dll
+    VCRUNTIME140_1.dll
+    api-ms-win-crt-string-l1-1-0.dll
+    api-ms-win-crt-heap-l1-1-0.dll
+    api-ms-win-crt-runtime-l1-1-0.dll
+    api-ms-win-crt-math-l1-1-0.dll
+    api-ms-win-crt-stdio-l1-1-0.dll
+    api-ms-win-crt-locale-l1-1-0.dll
+    SHELL32.dll
+    KERNEL32.dll
+
+--- cold.log ---
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- The CXX compiler identification is MSVC 19.52.37032.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found ODBC: odbc32.lib
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+-- Looking for pthread_create in pthreads
+-- Looking for pthread_create in pthreads - not found
+-- Looking for pthread_create in pthread
+-- Looking for pthread_create in pthread - not found
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR)
+-- Configuring done (10.6s)
+-- Generating done (0.2s)
+-- Build files have been written to: <project>/build/verification/round2a/cold
+适用于 .NET Framework MSBuild 版本 18.13.2-1.26607.2+b9476667e
+
+  1>Checking Build System
+  Automatic UIC for target LibraryClient
+  Building Custom Rule <project>/src/server/CMakeLists.txt
+  Building Custom Rule <project>/src/server/CMakeLists.txt
+  Building Custom Rule <project>/tests/CMakeLists.txt
+  Building Custom Rule <project>/src/server/CMakeLists.txt
+  1>
+  Building Custom Rule <project>/src/client/CMakeLists.txt
+  health_service.cpp
+  contracts_test.cpp
+  main.cpp
+  config.cpp
+  health_service.vcxproj -> <project>\build\verification\round2a\cold\src\server\Debug\health_service.lib
+  Building Custom Rule <project>/tests/CMakeLists.txt
+  Building Custom Rule <project>/src/server/CMakeLists.txt
+  health_handler.cpp
+  health_service_test.cpp
+  health_service_test.vcxproj -> <project>\build\verification\round2a\cold\tests\Debug\health_service_test.exe
+  contracts_test.vcxproj -> <project>\build\verification\round2a\cold\tests\Debug\contracts_test.exe
+  odbc_health_store.cpp
+  正在生成代码...
+  server_infra.vcxproj -> <project>\build\verification\round2a\cold\src\server\Debug\server_infra.lib
+  LibraryClient.vcxproj -> <project>\build\verification\round2a\cold\bin\Debug\LibraryClient.exe
+  health_http.vcxproj -> <project>\build\verification\round2a\cold\src\server\Debug\health_http.lib
+  Building Custom Rule <project>/src/server/CMakeLists.txt
+  main.cpp
+  LibraryServer.vcxproj -> <project>\build\verification\round2a\cold\bin\Debug\LibraryServer.exe
+  Building Custom Rule <project>/CMakeLists.txt
+Test project <project>/build/verification/round2a/cold
+    Start 1: health_service
+1/2 Test #1: health_service ...................   Passed    0.46 sec
+    Start 2: module_contracts
+2/2 Test #2: module_contracts .................   Passed    0.64 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   1.11 sec
+Debug configuration matches the source template.
+适用于 .NET Framework MSBuild 版本 18.13.2-1.26607.2+b9476667e
+
+  1>Checking Build System
+  Automatic UIC for target LibraryClient
+  Building Custom Rule <project>/src/server/CMakeLists.txt
+  Building Custom Rule <project>/tests/CMakeLists.txt
+  Building Custom Rule <project>/src/server/CMakeLists.txt
+  1>
+  Building Custom Rule <project>/src/server/CMakeLists.txt
+  Building Custom Rule <project>/src/client/CMakeLists.txt
+  contracts_test.cpp
+  health_service.cpp
+  config.cpp
+  main.cpp
+  health_service.vcxproj -> <project>\build\verification\round2a\cold\src\server\Release\health_service.lib
+  Building Custom Rule <project>/src/server/CMakeLists.txt
+  Building Custom Rule <project>/tests/CMakeLists.txt
+  health_service_test.cpp
+  health_handler.cpp
+  health_service_test.vcxproj -> <project>\build\verification\round2a\cold\tests\Release\health_service_test.exe
+  contracts_test.vcxproj -> <project>\build\verification\round2a\cold\tests\Release\contracts_test.exe
+  odbc_health_store.cpp
+  正在生成代码...
+  LibraryClient.vcxproj -> <project>\build\verification\round2a\cold\bin\Release\LibraryClient.exe
+  server_infra.vcxproj -> <project>\build\verification\round2a\cold\src\server\Release\server_infra.lib
+  health_http.vcxproj -> <project>\build\verification\round2a\cold\src\server\Release\health_http.lib
+  Building Custom Rule <project>/src/server/CMakeLists.txt
+  main.cpp
+  LibraryServer.vcxproj -> <project>\build\verification\round2a\cold\bin\Release\LibraryServer.exe
+  Building Custom Rule <project>/CMakeLists.txt
+Test project <project>/build/verification/round2a/cold
+    Start 1: health_service
+1/2 Test #1: health_service ...................   Passed    0.48 sec
+    Start 2: module_contracts
+2/2 Test #2: module_contracts .................   Passed    0.58 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   1.06 sec
+Release configuration matches the source template.
+
+--- debug-smoke.log ---
+Integration: Debug 2026-12-26T23:48:34.5374857+08:00
+ODBC OK: DB_NAME() matched master, SELECT 1 = 1
+ODBC OK: DB_NAME() matched LibrarySystem_Test_R2A, SELECT 1 = 1
+GET http://127.0.0.1:59356/api/health HTTP/1.1 200 {"database":"up","status":"ok"}
+Planned or unknown route /api/books returned 404
+Qt ready exit=0 snapshot=ready.png
+Server confirmed independent HTTP and Qt requests with status 200
+GET http://127.0.0.1:52581/api/health HTTP/1.1 503 {"database":"down","error":{"code":"DB_UNAVAILABLE","message":"数据库暂不可用"},"status":"degraded"}
+Planned or unknown route /api/books returned 404
+Qt unavailable exit=3 snapshot=unavailable.png
+Server confirmed independent HTTP and Qt requests with status 503
+Qt offline exit=4 snapshot=offline.png
+Invalid port rejected. Negative route check passed. PASS
+
+--- release-smoke.log ---
+Integration: Release 2026-12-26T23:48:41.6357325+08:00
+ODBC OK: DB_NAME() matched master, SELECT 1 = 1
+ODBC OK: DB_NAME() matched LibrarySystem_Test_R2A, SELECT 1 = 1
+GET http://127.0.0.1:18080/api/health HTTP/1.1 200 {"database":"up","status":"ok"}
+Planned or unknown route /api/books returned 404
+Qt ready exit=0 snapshot=ready.png
+Server confirmed independent HTTP and Qt requests with status 200
+GET http://127.0.0.1:54909/api/health HTTP/1.1 503 {"database":"down","error":{"code":"DB_UNAVAILABLE","message":"数据库暂不可用"},"status":"degraded"}
+Planned or unknown route /api/books returned 404
+Qt unavailable exit=3 snapshot=unavailable.png
+Server confirmed independent HTTP and Qt requests with status 503
+Qt offline exit=4 snapshot=offline.png
+Invalid port rejected. Negative route check passed. PASS
+
+--- Debug/ready.stdout.log ---
+Listening on http://127.0.0.1:59356/api/health
+HTTP GET /api/health 200
+Qt GET /api/health 200
+
+--- Debug/unavailable.stdout.log ---
+Listening on http://127.0.0.1:52581/api/health
+HTTP GET /api/health 503
+Qt GET /api/health 503
+
+--- Debug/unavailable.stderr.log ---
+ODBC SQLSTATE=28000 native=18456
+ODBC SQLSTATE=28000 native=18456
+
+--- Debug/invalid-config.log ---
+Startup failed: Configuration number out of range
+
+--- Release/ready.stdout.log ---
+Listening on http://127.0.0.1:18080/api/health
+HTTP GET /api/health 200
+Qt GET /api/health 200
+
+--- Release/unavailable.stdout.log ---
+Listening on http://127.0.0.1:54909/api/health
+HTTP GET /api/health 503
+Qt GET /api/health 503
+
+--- Release/unavailable.stderr.log ---
+ODBC SQLSTATE=28000 native=18456
+ODBC SQLSTATE=28000 native=18456
+
+--- Release/invalid-config.log ---
+Startup failed: Configuration number out of range

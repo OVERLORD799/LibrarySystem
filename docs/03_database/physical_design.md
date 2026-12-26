@@ -2,9 +2,29 @@
 
 ## 1. 环境与部署边界
 
-本轮验证实例为本机 `.\SQLEXPRESS`，SQL Server 2022 Express x64，独立库 `LibrarySystem_Test_R1`。实测兼容级别 160、默认排序规则 `Chinese_PRC_CI_AS`，READ_COMMITTED_SNAPSHOT 关闭。沿用实例默认文件路径、文件组和增长配置，不改实例设置或现有库。中文用 nvarchar，角色、状态和 ISBN 使用二进制排序规则区分大小写，时间统一为 UTC datetime2(3)。
+本轮验证实例为本机 `.\SQLEXPRESS`，SQL Server 2022 Express x64，新装库 `LibrarySystem_Test_R2A` 和升级演练库 `LibrarySystem_Test_R2A_Migration`。实测兼容级别 160、默认排序规则 `Chinese_PRC_CI_AS`，READ_COMMITTED_SNAPSHOT 关闭。沿用实例默认文件路径、文件组和增长配置，不改实例设置或现有库。中文用 nvarchar，角色、状态和 ISBN 使用二进制排序规则区分大小写，时间统一为 UTC datetime2(3)。
 
-[初始化工具](../../tools/new_test_database.ps1)通过 Windows 身份验证连接 master，仅接受本机命名实例和特定前缀的新库名。同名即中止，建库成功切换上下文后才执行[结构脚本](../../database/scripts/01_schema.sql)和[种子脚本](../../database/scripts/02_seed.sql)。两批各自使用显式事务，出错回滚该批，保留新库供排查。结构脚本要求空库，种子脚本检查项目标记、已有行和标识列使用情况。勿对已有业务数据库执行。独立脚本和验证命令见[开发环境](../05_workflows/development_environment.md)。
+### 1.1 全新安装
+
+[建库入口](../../tools/new_test_database.ps1)只在本机创建不存在的 LibrarySystem_Test_ 前缀测试库。先连接 master 并检查重名，创建成功后才切换目标，复核 DB_NAME()。各阶段为独立事务，失败立即停止，保留现场。严禁清空旧库后重跑。
+
+1. [01_schema.sql](../../database/scripts/01_schema.sql)只接受新空库，建立 7 表、视图、约束、索引、历史保护触发器和 `round2a` 版本标记。无账户和测试行。
+2. [01a_admin.sql](../../database/scripts/01a_admin.sql)串行核对是否已有管理员，仅在没有管理员且预留名未被占用时插入一条禁用账户。重复执行不更新任何账户。登录名冲突中止，不能提升现有账户权限。
+3. [02_seed.sql](../../database/scripts/02_seed.sql)仅供测试。要求一条未激活预置管理员且其他表为空并未使用标识，写入虚构资料、禁用读者账户、借阅与规则。失败时保留已建立的管理员。标识可能已跳号，另用新名复现。`LibrarySystemFixture` 标记只用于识别可写的演练数据。
+4. [03_verify.sql](../../database/scripts/03_verify.sql)只读核查。它要求课程规模的样例数据。凭据设置是后续独立步骤，见[认证流程](../05_workflows/business_flows.md)。本阶段从未激活任何账户。
+
+### 1.2 有来源的 R1 升级
+
+[04_upgrade_r1_to_r2a.sql](../../database/scripts/04_upgrade_r1_to_r2a.sql)只接受 `LibrarySystem_Test_R2A_Migration` 开头且标记为 round1 的演练副本。与新装互斥，不能在 R1 原库上运行。先从本地 v0.1.0 读出旧结构和旧种子在新库重建。由同一连接提供两张临时表，字段类型及可执行模拟见[迁移测试](../../tests/migration.ps1)。
+
+| 临时输入 | 必需列与来源 |
+| --- | --- |
+| #CategoryRules | ReaderCategoryID、CategoryName、MaxBorrowCount、BorrowPeriodDays、SourceNote。每个类别一条获确认的新规则 |
+| #LoanEvidence | LoanID、ReaderID、CopyID、BorrowedAt、DueAt、ReaderCategorySnapshot、BorrowPeriodDaysSnapshot、SourceNote。每笔均须有可信账据，不得以今天的类别填充 |
+
+升级须独占维护时段。在一笔事务中锁定旧资料、账户、类别、副本和借阅，核对一人一账户、占用状态、来源非空、业务键及覆盖范围。先加五列可空字段，按证据回填，再改为非空，检查全部旧行、创建索引和历史保护，最后更新版本。缺失来源、旧撤销时间不合规则、老账户缺失或任何约束失败都停下并回滚。已完成的版本拒绝重放。旧登录名与原凭据不改，老类别名称保留。
+
+演练用独立定义的模拟台账，证明脚本能保留原有列并搬运提供的事实。原 R1 的真实借期并无可靠记录，不据此推断其历史。若将来处理真实数据，先备份验证恢复，书面核准来源并另行授权适用于该环境的发布脚本。没有依据的旧库继续保留原版只读档案，禁止补猜或冒用模拟台账。
 
 ## 2. 访问路径
 
@@ -20,6 +40,7 @@
 | IX_Books_Category_Title | BookCategoryID, Title | 按类别过滤书目及书名前缀检索 |
 | IX_Readers_Category | ReaderCategoryID, ReaderID | 按类别列出读者，核对类别引用 |
 | IX_BookCopies_Allocation | BookID, IsBorrowed, CopyID | 按书目和可借标志定位首册，支持动态库存聚合 |
+| IX_Loans_ActiveReader | ReaderID，仅 BORROWED，非唯一 | 按读者计数，不扫描终态历史。额度由读者行锁保护 |
 | IX_Loans_Reader_History | ReaderID, LoanID 降序，包含 CopyID、状态和三个时间 | 按读者倒序查询借阅 |
 | IX_Loans_Copy_History | CopyID, LoanID 降序，包含 ReaderID、状态 | 通过副本查看历史，支持按书目联查 |
 
@@ -31,8 +52,9 @@
 
 ### 3.1 借出一册
 
-1. 校验读者角色，事务内核实读者状态和目标书目。持有必要读锁直至提交，防止资格并发变化。先检查读者，再操作副本。
-2. 在目标书目中按 CopyID 顺序条件更新至多一册。例如下列参数化片段，实际事务测试见[双连接验证](../../tests/database.ps1)。
+1. 认证后检查读者角色与本人范围。开启事务，按 ReaderID 在 Readers 主键取得 `UPDLOCK,HOLDLOCK,INDEX(PK_Readers)`，读 IsActive 和类别编号。读者写路径须锁同一键，不能各自选不同覆盖索引充当互斥锁。对当前类别用 HOLDLOCK 读名称、MaxBorrowCount、BorrowPeriodDays，直到事务结束，防止规则在借出途中变化。
+2. 仍持读者锁，执行 `SELECT COUNT(*) FROM dbo.Loans WHERE ReaderID=? AND LoanStatus='BORROWED'`。达到或超过上限即返回 BORROW_LIMIT_REACHED。即使两请求选择不同书目，后者也须等待前者提交并重新计数。降额不回写历史，逾期者在借仍占名额。
+3. 按 BookID 验证书目。以下条件更新必须仅得到 1 个 CopyID。零行表示无可借副本。ROWLOCK 仅是粒度提示，不跳过临时阻塞的最后一册。
 
 ```sql
 ;WITH Candidate AS (
@@ -41,31 +63,33 @@
     WHERE BookID = ? AND IsBorrowed = 0
     ORDER BY CopyID
 )
-UPDATE Candidate SET IsBorrowed = 1 OUTPUT inserted.CopyID;
+UPDATE Candidate SET IsBorrowed=1 OUTPUT inserted.CopyID;
 ```
 
-3. 仅取得一个实际 CopyID 时，写入指向该册的 BORROWED 记录。无结果表示没有可借副本。发生外键、唯一冲突或其他异常时回滚占用。
-4. 两个会话争同一册时，后到者等前一事务结束再按条件判断。ROWLOCK 仅是锁粒度提示，正确性依靠条件写、同一事务和过滤唯一索引。未用跳过锁定行的方式将暂时被锁的副本误报为无库存。[锁提示参考](https://learn.microsoft.com/en-us/sql/t-sql/queries/hints-transact-sql-table?view=sql-server-ver16)
+4. 取得一次 `CONVERT(datetime2(3),SYSUTCDATETIME())`。按该值加规则天数计算 DueAt，同时写入 BorrowedAt、实际 CopyID、ReaderID、类别名和天数快照。时差用 DATEDIFF_BIG 按毫秒核对，防止天界截断或整数乘法溢出。冲突、写入失败均回滚本次占用。确认提交后才报成功。
 
-### 3.2 归还和撤销
+### 3.2 归还与逻辑撤销
 
-先限定本人记录并锁定原借阅，校验在借状态及已确认的业务条件。归还时从条件更新取得原副本。
+先按同一读者主键顺序加锁，再按会话 ReaderID、LoanID 锁本人记录。终态拒绝，非本人不可见。勿以新借资格或额度阻止归还。等待锁后取一次数据库 UTC，用同一毫秒值判定和写入。以下为撤销条件写的核心片段，参数由 Store 绑定。归还改写 ReturnedAt 与 RETURNED，去掉窗口谓词。存在 AFTER 触发器，SQL Server 的 OUTPUT 应写入表变量。
 
 ```sql
-UPDATE dbo.Loans SET LoanStatus='RETURNED', ReturnedAt=SYSUTCDATETIME()
-OUTPUT inserted.CopyID
-WHERE LoanID=? AND ReaderID=? AND LoanStatus='BORROWED';
+DECLARE @now datetime2(3) = CONVERT(datetime2(3),SYSUTCDATETIME());
+DECLARE @closed TABLE(CopyID int);
+UPDATE dbo.Loans SET LoanStatus='CANCELLED', CancelledAt=@now
+OUTPUT inserted.CopyID INTO @closed
+WHERE ReaderID=? AND LoanID=? AND LoanStatus='BORROWED'
+  AND @now BETWEEN BorrowedAt AND DATEADD(minute,10,BorrowedAt);
 ```
 
-撤销时将目标状态改为 CANCELLED，时间列改为 CancelledAt。只有更新一条记录才可执行 `UPDATE dbo.BookCopies SET IsBorrowed=0 WHERE CopyID=? AND IsBorrowed=1`。第二步也必须恰好一行，否则回滚。两次请求只能有一次从 BORROWED 转换。账户、借阅和副本关联不得由请求体改写。
+只有命中一行才按原 CopyID 条件更新 `IsBorrowed=1` 为 0，亦必须恰好一行。否则整笔回滚。借出后 600000 毫秒可撤销，600001 毫秒只能归还。TR_Loans_PreserveHistory 对整组新旧行核查，只允许在借转归还或撤销，拒绝删行、终态变更或更改主体、时刻及快照。仅靠 CHECK 不能比较修改前后的值，因此引入这一触发器。应用身份不授予 DDL 或清空表的能力。
 
-### 3.3 其他事务与失败
+### 3.3 跨表写与竞争风险
 
-- 书目与首批副本整体提交，批量增加任一行失败即回滚。普通编辑只改书目信息或副本位置。
-- 有历史时保留关联记录。无历史的读者删除与绑定账户清理同事务完成，登录资格的复核与会话失效由服务端负责。
-- 死锁或锁超时先结束事务并检查回滚结果。提交期间断线时标记结果未知，丢弃该连接，引导用户先查记录。不得盲目重放写请求。
-- 数据层用 Windows 集成身份。示例仅适用于本机测试，开启加密并信任本机测试证书。部署应使用受信任证书并关闭免校验选项。建库与观察锁使用的权限不代表应用账户应有的权限。连接关键字见[ODBC 文档](https://learn.microsoft.com/en-us/sql/connect/odbc/dsn-connection-string-attribute?view=sql-server-ver16)。
+- 资料建档由认证模块先完成密码处理，读者 Store 用一个连接插入资料、取 ReaderID、写绑定账户。无历史删除按读者主键锁、查全部历史、删除账户、删除资料、确认提交、撤销内存会话的顺序执行。FK NO ACTION 为并发冲突破口的最后保障。认证会再次读库核实账户。
+- GUI 和 CSV 共用批次。服务端核对记录数、各数量和累加值、位置。预览不做写入承诺。提交时按去重 BookID 升序逐键锁定并核实存在，再按原顺序创建各册并收集 CopyID，最后只提交一次。新书与首批副本同事务。预处理不依赖客户端校验。普通副本更新不碰 IsBorrowed。
+- 不在持有数据库锁时读 CSV、等待界面输入或持有会话互斥锁。借出先读者、类别、在借数，再副本和新增借阅。终结先读者和本人借阅，再原副本。相同读者由首锁串行化。异读者的历史扫描、外键检查、批量写或锁升级仍可能死锁，不能宣称绝无死锁。保持短事务，失败先回滚，核实后才允许重新发起。提交期间断线返回 COMMIT_UNKNOWN，丢弃连接并先核对实际结果，不自动重放。
+- Windows 集成身份，测试配置只信任本机测试证书。部署应核验证书。建库和观察锁的权限与应用最小权限分开。参见[锁提示](https://learn.microsoft.com/en-us/sql/t-sql/queries/hints-transact-sql-table?view=sql-server-ver16)与[ODBC 选项](https://learn.microsoft.com/en-us/sql/connect/odbc/dsn-connection-string-attribute?view=sql-server-ver16)。
 
-## 4. 检查与交付
+## 4. 验收边界
 
-以[只读核查脚本](../../database/scripts/03_verify.sql)检查各表行数、约束信任状态、在借唯一性、占用标志及关联结果。约束、回滚和并发均用测试库验证，详见[本轮验证报告](../06_testing/round1_verification.md)。本轮未实现业务写接口。课程交付前另做完整备份，在新库名和独立文件路径下恢复，再比对表结构、数据一致性及每表至少三行的要求。备份不进入 Git。
+[约束测试](../../tests/sql_constraints.sql)回滚试写。[双连接竞争](../../tests/database.ps1)实测最后一册、归还与撤销、同读者最后额度。每次成功增加两条已归还的专用历史并保留，库存与有效在借数复原。标识允许跳号。详见[R2-A 验证](../06_testing/round2a_verification.md)。业务权限、密码功能与完整备份恢复仍须后续独立验证。

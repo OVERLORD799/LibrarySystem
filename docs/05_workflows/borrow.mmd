@@ -1,0 +1,26 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Segoe UI, sans-serif","fontSize":"16px","primaryColor":"#EAF1FC","primaryTextColor":"#17324D","primaryBorderColor":"#53759A","lineColor":"#506B82","secondaryColor":"#DBF3E9","tertiaryColor":"#FFF3D9","edgeLabelBackground":"#FFFFFF","actorBkg":"#EAF1FC","actorBorder":"#53759A","actorTextColor":"#17324D","signalColor":"#17324D","signalTextColor":"#17324D","noteBkgColor":"#FFF3D9","noteBorderColor":"#B17A25","noteTextColor":"#684211"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":32,"wrappingWidth":400,"padding":12}}}%%
+flowchart TB
+    Start["读者提交书目编号"] --> Identity{"有效读者会话？"}
+    Identity -->|否| Denied["拒绝，不开启事务"]
+    Identity -->|是| Lock["开启事务，锁定读者<br/>读取当前类别、上限与借期"]
+    Lock --> Count{"符合借阅条件<br/>且仍有名额？"}
+    Count -->|是| Claim["按书目条件占用一册<br/>取得实际副本编号"]
+    Claim --> Available{"占用恰好一册？"}
+    Count -->|否| Roll["回滚并报告原因"]
+    Available -->|否| Roll
+    Available -->|是| Write["记录可信借出时间与应还时间<br/>保存类别名、借期和副本编号"]
+    Write -->|写入失败| Roll
+    Write -->|写入成功| Commit["提交同一连接上的事务"]
+    Commit -->|确认成功| Done["显示借阅记录并刷新库存"]
+    Commit -->|结果不明| Unknown["先查本人历史，不盲目重试"]
+    class Start primary
+    class Identity,Count,Available check
+    class Lock,Claim,Write,Commit action
+    class Done success
+    class Roll,Denied,Unknown stop
+    classDef primary fill:#17324D,stroke:#17324D,color:#FFFFFF,font-weight:bold
+    classDef action fill:#EAF1FC,stroke:#5879A4,color:#193D65
+    classDef check fill:#FFF3D9,stroke:#B17A25,color:#684211
+    classDef success fill:#D9F4EA,stroke:#197969,color:#094F45
+    classDef stop fill:#FFF0EB,stroke:#B4543A,color:#832C1F
+    linkStyle default stroke:#5B7287,stroke-width:1.6px

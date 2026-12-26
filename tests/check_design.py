@@ -1,48 +1,102 @@
-"""Round 1 read-only consistency checks. Python standard library, optional local sqlcmd."""
+"""Read-only contract, traceability and optional SQL Server metadata verification."""
 import argparse
+import collections
 import re
 import subprocess
-from pathlib import Path
+import xml.etree.ElementTree as ET
 from urllib.parse import unquote, urlsplit
 
-ROOT = Path(__file__).resolve().parents[1]
+from stage import ROOT, MANIFEST, CURRENT, Baseline
+
 DOCS = ROOT / 'docs'
 DB = DOCS / '03_database'
+REQ = DOCS / '01_requirements'
+TEST = DOCS / '06_testing'
+ID = r'(?:FR|BR|NFR|CR)-\d{3}'
+CASE = r'(?:BUILD|UNIT|ODBC|CFG|HTTP|DB|API|DOC|GIT|UT|IT|UI|E2E)-\d{2,3}'
 
 
-def text(file):
-    return file.read_text(encoding='utf-8-sig')
+def rows(body, first):
+    return [line[2:-2].split(' | ') for line in body.splitlines()
+            if re.match(r'^\| ' + first + r' \|', line)]
 
 
-def check_docs():
-    documents = [ROOT / 'README.md', ROOT / 'AGENTS.md', *DOCS.rglob('*.md')]
+def check_docs(base):
+    documents = base.documents()
     links = 0
     for file in documents:
         source = re.sub(r'^' + chr(96) * 3 + r'.*?^' + chr(96) * 3, '',
-                        text(file), flags=re.S | re.M)
+                        base.read(file), flags=re.S | re.M)
         for raw in re.findall(r'\[[^\]\n]*\]\(([^)\n]+)\)', source):
             target = urlsplit(raw)
             if target.scheme in ('http', 'https'):
                 continue
-            path = (file.parent / unquote(target.path)).resolve()
-            assert path.is_relative_to(ROOT) and path.exists(), (file, raw)
+            path = (file.parent / unquote(target.path)).resolve() if target.path else file
+            assert path.is_relative_to(ROOT) and base.exists(path), (file, raw)
+            if target.fragment:
+                anchors = {re.sub(r'[^\w\- ]', '', s.lower()).replace(' ', '-')
+                           for s in re.findall(r'^#+ (.+)$', base.read(path), re.M)}
+                assert unquote(target.fragment) in anchors, (file, raw)
             links += 1
-    requirements = text(DOCS / '01_requirements/requirements.md')
-    matrix = text(DOCS / '01_requirements/traceability_matrix.md')
-    defined = re.findall(r'^(?:#### (FR-\d{3}) |\| ((?:NFR|BR|CR)-\d{3}) \|)', requirements, re.M)
-    keys = [a or b for a, b in defined]
-    rows = re.findall(r'^\| ([A-Z]+-\d{3}) \|', matrix, re.M)
-    assert len(keys) == len(set(keys)) and keys == rows, (keys, rows)
-    assert len(rows) == 21, rows
-    report = text(DOCS / '06_testing/round1_verification.md')
-    for test in set(re.findall(r'\b(?:BUILD|HTTP|DB|ODBC|CFG|UNIT|API|DOC)-\d{2}\b', matrix)):
-        assert test in report, test
-    print(f'DOC-01: {len(documents)} Markdown documents, {links} local links/images, {len(rows)} unique requirement rows')
+    requirements = base.read(REQ / 'requirements.md')
+    matrix = base.read(REQ / 'traceability_matrix.md')
+    keys = [a or b for a, b in re.findall(
+        r'^(?:#### (FR-\d{3}) |\| ((?:NFR|BR|CR)-\d{3}) \|)', requirements, re.M)]
+    entries = rows(matrix, ID)
+    assert len(keys) == len(set(keys)) and set(keys) == base.expected_ids()
+    assert keys == [row[0] for row in entries] and all(len(row) == 6 for row in entries)
+    if base.name == 'R1':
+        report = base.read(TEST / 'round1_verification.md')
+        for test in set(re.findall(r'\b(?:BUILD|HTTP|DB|ODBC|CFG|UNIT|API|DOC)-\d{2}\b', matrix)):
+            assert test in report, test
+    else:
+        cases = rows(base.read(TEST / 'test_cases.md'), CASE)
+        assert cases and len(cases) == len({row[0] for row in cases})
+        forward, reverse = set(), set()
+        for entry in entries:
+            tests = entry[4].split('、')
+            assert all(re.fullmatch(CASE, c) for c in tests) and len(tests) == len(set(tests)), (entry[0], tests)
+            if base.name == 'R2-A' and entry[0].startswith('FR-'):
+                assert '未实现' in entry[-1], entry
+            forward.update((entry[0], case) for case in tests)
+        for row in cases:
+            assert len(row) == 9 and all(row), row
+            assert row[-1] in {'PASS', 'FAIL', 'PLANNED', 'BLOCKED', 'NOT RUN'}, row
+            reverse.update((req, row[0]) for req in row[1].split('、'))
+        assert forward == reverse, forward ^ reverse
+        decisions = rows(base.read(DOCS / '02_architecture/design_decisions.md'), r'P[01]-\d{2}')
+        approved = {row[0] for row in decisions}
+        expected = {f'P1-{i:02d}' for i in range(1, 11)} | {'P0-01','P0-02','P0-03','P0-05','P0-17','P0-18'}
+        assert expected == approved and len(approved) == len(decisions), expected ^ approved
+        for i in range(1, 11):
+            decision_id = f'P1-{i:02d}'
+            requirement_id = f'BR-{i+3:03d}' if i < 10 else 'NFR-006'
+            record = next(r for r in decisions if r[0] == decision_id)
+            assert requirement_id in record[7], decision_id
+            assert re.search(r'^\| ' + requirement_id + r' \| ' + decision_id + '，', requirements, re.M)
+            assert any(r[0] == requirement_id and decision_id in r[1] for r in entries)
+        for decision in decisions:
+            assert len(decision) == 11 and decision[2] == 'ACCEPTED' and all(decision), decision
+            assert set(re.findall(ID, decision[7])) and set(re.findall(ID, decision[7])) <= set(keys)
+            assert set(re.findall(CASE, decision[-1])) and set(re.findall(CASE, decision[-1])) <= {c[0] for c in cases}
+        print('Decisions:', len(decisions), 'P1=10. Trace links:', len(forward),
+              'cases:', dict(collections.Counter(c[-1] for c in cases)))
+    draw = ET.fromstring(base.read(DOCS / '02_architecture/library_layers.drawio'))
+    pages = draw.findall('diagram')
+    assert len(pages) == 3
+    for page in pages:
+        cells = page.findall('.//mxCell')
+        identifiers = {c.get('id') for c in cells}
+        assert len(cells) == len(identifiers)
+        for cell in cells:
+            assert all(cell.get(k) in identifiers for k in ('source','target','parent') if k in cell.attrib)
+    print(f'DOC-01: {len(documents)} Markdown files, {links} local links/images, '
+          f'{len(keys)} unique requirements, {len(pages)} draw.io pages (XML/references)')
 
 
-def dictionary():
+def dictionary(base):
     result = {}
-    for section in re.split(r'^## \d+\. ', text(DB / 'data_dictionary.md'), flags=re.M)[1:]:
+    for section in re.split(r'^## \d+\. ', base.read(DB / 'data_dictionary.md'), flags=re.M)[1:]:
         name = section.split(' ', 1)[0]
         if name == 'BookInventory':
             continue
@@ -54,24 +108,78 @@ def dictionary():
     return result
 
 
-def check_entities(fields):
-    source = text(DB / 'er_diagram.mmd')
-    diagram = {}
+def check_entities(base, fields):
+    source = base.read(DB / 'er_diagram.mmd')
+    ddl = base.read('database/scripts/01_schema.sql')
+    diagram, declared, links = {}, {}, set()
     for name, lines in re.findall(r'^    (\w+)\[.*?\] \{\n(.*?)^    \}', source, re.S | re.M):
         for dtype, column in re.findall(r'^        (\w+) (\w+)', lines, re.M):
+            assert (name, column) not in diagram
             diagram[name, column] = dtype
-    assert diagram == {key: value[0].split('(')[0] for key, value in fields.items()}, 'ER/dictionary mismatch'
-    relations = set(re.findall(r'^    (\w+) [|o]{2}\.\.[o|{]+ (\w+) :', source, re.M))
-    assert len(relations) == 6 and len(diagram) == 32
-    print(f'ER/dictionary: {len(diagram)} columns and {len(relations)} relationships')
-    return relations
+    for name, lines in re.findall(r'CREATE TABLE dbo\.(\w+) \(\n(.*?)^    \);', ddl, re.S | re.M):
+        for col, dtype, null in re.findall(
+                r'^        (\w+) ([a-z0-9()]+)(?: IDENTITY\(1,1\)| COLLATE \w+)? (NOT NULL|NULL)\b', lines, re.M):
+            declared[name, col] = dtype, int(null == 'NULL')
+        for col, parent, key in re.findall(r'FOREIGN KEY \((\w+)\)\s+REFERENCES dbo\.(\w+)\((\w+)\) ON DELETE NO ACTION',lines):
+            links.add(f'{name}.{col}>{parent}.{key}')
+    assert declared == fields, declared.items() ^ fields.items()
+    assert diagram == {k: v[0].split('(')[0] for k,v in fields.items()}, 'ER/dictionary mismatch'
+    relations = re.findall(r'^    (\w+) ([|o]{2}\.\.[o|{]+) (\w+) :', source, re.M)
+    assert links == set(base.expected.get('references', MANIFEST['references'])), links
+    expected = {(x.split('>')[1].split('.')[0], x.split('.')[0]) for x in links}
+    assert len(relations) == len(expected) and {(p,c) for p,_,c in relations} == expected
+    for parent, card, child in relations:
+        assert card == (('|o..o|' if base.name == 'R1' else '|o..||') if child == 'Accounts' else '||..o{')
+    assert len(fields) == base.expected['columns'] and set(base.expected['seed']) == {t for t,_ in fields}
+    print('DDL / ER / dictionary:',len(fields),'columns,',len(links),'NO ACTION relationships')
+    return links
 
-
-def check_database(database, fields, relations):
+def database_reader(database):
     if not re.fullmatch(r'LibrarySystem_Test_[a-zA-Z0-9_]{1,64}', database):
         raise ValueError('Use only the local LibrarySystem_Test_ database')
-    query = """
-        SET NOCOUNT ON;
+    def query(sql):
+        result = subprocess.check_output(['sqlcmd','-S',r'.\SQLEXPRESS','-E','-C','-l','5',
+            '-b','-d',database,'-h','-1','-W','-w','65535','-s','|','-Q','SET NOCOUNT ON; '+sql])
+        return [line.strip().split('|') for line in result.decode('ascii').splitlines() if line.strip()]
+    return query
+
+
+def compare_databases(first, second):
+    """Check both install paths down to definitions, including index key order and included columns."""
+    assert first.casefold() != second.casefold(), 'Compare two distinct databases'
+    readers = [database_reader(db) for db in (first, second)]
+    checks = {
+        'columns': """SELECT t.name,c.column_id,c.name,TYPE_NAME(c.user_type_id),c.max_length,
+            c.precision,c.scale,c.is_nullable,c.is_identity,ISNULL(c.collation_name,'-')
+            FROM sys.tables t JOIN sys.columns c ON t.object_id=c.object_id""",
+        'constraints': """SELECT OBJECT_NAME(parent_object_id),name,definition
+            FROM sys.check_constraints UNION ALL
+            SELECT OBJECT_NAME(parent_object_id),name,definition FROM sys.default_constraints""",
+        'index parts': """SELECT t.name,i.name,i.type_desc,i.is_unique,i.is_primary_key,i.is_unique_constraint,
+            ISNULL(i.filter_definition,'-'),k.index_column_id,k.key_ordinal,k.is_descending_key,
+            k.is_included_column,COL_NAME(t.object_id,k.column_id)
+            FROM sys.tables t JOIN sys.indexes i ON i.object_id=t.object_id
+            JOIN sys.index_columns k ON i.object_id=k.object_id AND i.index_id=k.index_id""",
+        'foreign keys': """SELECT f.name,OBJECT_NAME(k.parent_object_id),
+            COL_NAME(k.parent_object_id,k.parent_column_id),OBJECT_NAME(k.referenced_object_id),
+            COL_NAME(k.referenced_object_id,k.referenced_column_id),f.delete_referential_action_desc,
+            f.update_referential_action_desc,f.is_disabled,f.is_not_trusted
+            FROM sys.foreign_keys f JOIN sys.foreign_key_columns k ON f.object_id=k.constraint_object_id""",
+        'modules': """SELECT OBJECT_NAME(object_id),uses_ansi_nulls,uses_quoted_identifier,
+            CONVERT(varchar(64),HASHBYTES('SHA2_256',REPLACE(definition,CHAR(13),'')),2)
+            FROM sys.sql_modules WHERE OBJECTPROPERTY(object_id,'IsMSShipped')=0""",
+    }
+    totals = {}
+    for label, sql in checks.items():
+        a, b = (sorted(read(sql)) for read in readers)
+        assert a and a == b, (label, [v for v in a if v not in b], [v for v in b if v not in a])
+        totals[label] = len(a)
+    print('DB-12: fresh and upgraded definitions match:', totals)
+
+
+def check_database(base, database, fields, links, fixture):
+    query = database_reader(database)
+    metadata = query("""
         SELECT t.name,c.name,ty.name +
             CASE WHEN ty.name='nvarchar' THEN CONCAT('(',c.max_length/2,')')
                  WHEN ty.name='varchar' THEN CONCAT('(',c.max_length,')')
@@ -79,35 +187,76 @@ def check_database(database, fields, relations):
             CONVERT(int,c.is_nullable)
         FROM sys.tables t JOIN sys.columns c ON t.object_id=c.object_id
         JOIN sys.types ty ON ty.user_type_id=c.user_type_id WHERE t.schema_id=SCHEMA_ID('dbo');
-        SELECT 'FK', OBJECT_NAME(referenced_object_id), OBJECT_NAME(parent_object_id),
-               delete_referential_action_desc FROM sys.foreign_keys;
-    """
-    output = subprocess.check_output(
-        ['sqlcmd', '-S', r'.\SQLEXPRESS', '-E', '-C', '-l', '5', '-b', '-d', database,
-         '-h', '-1', '-W', '-s', '|', '-Q', query])
-    sql_fields, sql_relations = {}, set()
-    for line in output.decode('ascii').splitlines():
-        if not line.strip():
-            continue
-        table, col, dtype, flag = line.strip().split('|')
-        if table == 'FK':
-            assert flag == 'NO_ACTION'
-            sql_relations.add((col, dtype))
-        else:
-            sql_fields[table, col] = dtype, int(flag)
-    assert fields == sql_fields, set(fields.items()) ^ set(sql_fields.items())
-    assert sql_relations == relations, sql_relations ^ relations
-    print(f'{database}: SQL types, sizes, NULL flags and FK relationships match; all deletes NO_ACTION')
+    """)
+    sql_fields = {(t,c):(ty,int(n)) for t,c,ty,n in metadata}
+    assert sql_fields == fields, sql_fields.items() ^ fields.items()
+    fk = query("""
+        SELECT CONCAT(OBJECT_NAME(k.parent_object_id),'.',COL_NAME(k.parent_object_id,k.parent_column_id),
+            '>',OBJECT_NAME(k.referenced_object_id),'.',COL_NAME(k.referenced_object_id,k.referenced_column_id)),
+            f.delete_referential_action_desc,f.is_disabled,f.is_not_trusted
+        FROM sys.foreign_key_columns k JOIN sys.foreign_keys f ON f.object_id=k.constraint_object_id;
+    """)
+    assert len(fk) == len(links) and {row[0] for row in fk} == links
+    assert all(row[1:] == ['NO_ACTION','0','0'] for row in fk)
+    objects = query("""SELECT type,COUNT(*) FROM sys.objects WHERE is_ms_shipped=0 GROUP BY type""")
+    actual = {k.strip():int(n) for k,n in objects}
+    wanted = base.expected
+    ddl = base.read('database/scripts/01_schema.sql')
+    assert actual['U'] == actual['PK'] == len(wanted['seed']) and actual['F']==len(links)
+    assert actual['C']==wanted['checks'] and actual['V']==1
+    assert actual['UQ']==len(re.findall(r'CONSTRAINT UQ_',ddl))
+    assert query("SELECT COUNT(*) FROM sys.check_constraints WHERE is_disabled=1 OR is_not_trusted=1")==[['0']]
+    assert query("SELECT CONVERT(nvarchar(32),value) FROM sys.extended_properties WHERE class=0 AND name='LibrarySystemSchema'")==[[wanted['schema']]]
+    assert query("SELECT name FROM sys.views WHERE is_ms_shipped=0")==[['BookInventory']]
+    assert query("SELECT name FROM sys.triggers WHERE is_disabled=0")==[[n] for n in wanted['checkTriggers']]
+    indexes = query("""SELECT i.name, i.is_unique,ISNULL(i.filter_definition,'-'),
+        STRING_AGG(COL_NAME(i.object_id,k.column_id),',') WITHIN GROUP (ORDER BY k.key_ordinal)
+        FROM sys.indexes i JOIN sys.tables t ON i.object_id=t.object_id
+        JOIN sys.index_columns k ON i.object_id=k.object_id AND i.index_id=k.index_id
+        WHERE k.key_ordinal>0 AND i.is_disabled=0 GROUP BY i.name,i.is_unique,i.filter_definition;""")
+    names=set(re.findall(r'(?:CONSTRAINT |INDEX )((?:IX|UX|PK|UQ)_\w+)',ddl))
+    assert len(indexes)==wanted['indexes'] and {row[0] for row in indexes} == names
+    filtered={'UX_Books_ISBN':('1','[ISBN] IS NOT NULL','ISBN'),
+              'UX_Accounts_Reader':('1','[ReaderID] IS NOT NULL','ReaderID'),
+              'UX_Loans_ActiveCopy':('1',"[LoanStatus]='BORROWED'",'CopyID')}
+    if base.name!='R1':
+        filtered['IX_Loans_ActiveReader']=('0',"[LoanStatus]='BORROWED'",'ReaderID')
+    assert {name:(uq,f.strip('()'),cols) for name,uq,f,cols in indexes if f!='-'}==filtered
+    print('DB-12:',database,'metadata',actual,'indexes',len(indexes),'filtered',len(filtered))
+    if fixture:
+        seed = MANIFEST['stages']['R1']['seed'] if fixture == 'migration' else wanted['seed']
+        counts = {k:int(n) for k,n in query(' UNION ALL '.join(
+            f"SELECT '{table}',COUNT(*) FROM dbo.[{table}]" for table in seed))}
+        assert min(counts.values())>=3
+        for table,n in seed.items():
+            if fixture=='after' and table=='Loans':
+                assert counts[table] >= n + 2 and (counts[table]-n)%2 == 0
+                assert query(f"SELECT COUNT(*) FROM dbo.Loans WHERE LoanID>{n} AND LoanStatus<>'RETURNED'")==[['0']]
+            else:
+                assert counts[table]==n,(table,n,counts[table])
+        if base.name in ('R1', 'R2-A'):
+            assert query("SELECT COUNT(*) FROM dbo.Accounts WHERE IsEnabled<>0 OR PasswordHash IS NOT NULL")==[['0']]
+            print('Disabled accounts without credentials:', counts['Accounts'])
+        print('Fixture',fixture,counts,'total',sum(counts.values()))
 
 
 if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('Run without -O to enable assertions')
     parser = argparse.ArgumentParser()
-    parser.add_argument('--database', help='Inspect a local SQL Server Express test database via sqlcmd')
-    args = parser.parse_args()
-    metadata = dictionary()
-    edges = check_entities(metadata)
+    parser.add_argument('--database')
+    parser.add_argument('--compare-database', help='Second isolated DB for installation/upgrade parity')
+    parser.add_argument('--fixture',choices=['seed','after','migration'])
+    parser.add_argument('--stage',default=CURRENT,choices=MANIFEST['stages'])
+    args=parser.parse_args()
+    if (args.fixture or args.compare_database) and not args.database:
+        parser.error('--fixture and --compare-database require --database')
+    base=Baseline(args.stage)
+    fields=dictionary(base)
+    edges=check_entities(base,fields)
     if args.database:
-        check_database(args.database, metadata, edges)
-    check_docs()
+        check_database(base,args.database,fields,edges,args.fixture)
+    if args.compare_database:
+        check_database(base, args.compare_database, fields, edges, None)
+        compare_databases(args.database, args.compare_database)
+    check_docs(base)

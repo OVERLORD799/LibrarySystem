@@ -1,6 +1,6 @@
 # 客户端与服务端接口约定
 
-**本轮只实现 GET /api/health。** 下表另有 34 项待实现契约，均未注册为路由。参数、请求体、响应、例子和错误码以 [OpenAPI 3.1.0 文件](openapi.yaml) 为准，格式依据 [OpenAPI 3.1 规范](https://spec.openapis.org/oas/v3.1.0.html)。内部调用见[模块接口](module_interfaces.md)。
+**本轮只实现 GET /api/health。** 下表另有 35 项待实现契约，均未注册为路由。参数、请求体、响应、例子和错误码以 [OpenAPI 3.1.0 文件](openapi.yaml) 为准，格式依据 [OpenAPI 3.1 规范](https://spec.openapis.org/oas/v3.1.0.html)。内部调用见[模块接口](module_interfaces.md)。
 
 ## 1. 请求与返回
 
@@ -9,11 +9,11 @@
 - 正整数标识范围 1 到 2147483647。路径参数不可省略。UTC 时间采用带 Z 的 RFC 3339 字符串，数据库保留毫秒。可空字段用 JSON null。字符串同时按数据字典核对 UTF-16 长度，空白名称无效。
 - 资源新增成功用 201，其他成功用 200。响应直接返回对应对象，普通删除和退出返回 `{"ok":true}`。借阅撤销会返回完整 CANCELLED 记录。错误为 `{"error":{"code":"...","message":"..."}}`，健康检查失败还包含健康状态。详见[错误码](error_codes.md)。
 - 分页使用 `page`（从 1 开始）和 `pageSize`（默认 20，范围 1 至 100）。响应包含 page、pageSize、total、items。超出末页返回空列表。目录按主键升序，借阅按 LoanID 降序。keyword 用于文字匹配，客户端按 UTF-8 编码查询参数，服务端参数化绑定。下拉列表分页加载时必须能遍历全部可选类别。
-- PUT 完整替换允许修改的业务属性，不能通过写请求改变 ID、库存、借出标志或历史状态。书目创建可选 initialCopies，副本批量录入每批 1 至 1000 册为本轮技术建议，未限制读者可借总数。没有设置借阅期限、额度或撤销分钟数。
+- PUT 完整替换允许修改的业务属性，不能通过写请求改变 ID、库存、借出标志或历史状态。书目创建可选 initialCopies，与建书目同一事务。批次总量、借阅规则与撤销窗口见后文。
 
 ## 2. 身份与数据范围
 
-只有健康检查及登录公开。其余契约携带 `Authorization: Bearer <accessToken>`，登录成功响应的 role 决定进入哪个主界面。令牌是不透明的服务端会话标识，退出后失效。会话期限、首次开通与密码管理方式留待确认。样例账户全部禁用，示例令牌和密码均无实际登录能力。
+健康检查及登录公开。其余契约用 `Authorization: Bearer <accessToken>`。登录请求只接收 loginName 和 password。成功后返回 accessToken、tokenType、expiresAt、accountId、role 和 readerId。ADMIN 的 readerId 必为 null。令牌不可预测，服务端内存保存，2 小时固定到期，不自动续期。注销立即失效当前令牌，服务端重启清空全部会话，账户停用或删除使其全部会话失效。每次验证复核账户、角色与归属，见[认证流程](../05_workflows/business_flows.md)。所有示例均无法登录。
 
 | x-permission | 使用范围 |
 | --- | --- |
@@ -28,45 +28,46 @@
 
 ## 3. 接口清单
 
-下表“—”表示无请求体，路径和查询参数仍按 OpenAPI 传递。x-requirements 对应[追踪矩阵](../01_requirements/traceability_matrix.md)，x-implementation-status 标记实现范围。
+下表 `—` 表示无参数或正文。大括号标识必填路径参数，其余为查询参数。成功列给出状态及响应模型，失败列为各操作的 HTTP 状态，具体业务码与正反例分别见[错误表](error_codes.md)和 [OpenAPI](openapi.yaml)。每项操作的 description、x-permission、x-requirements、x-implementation-status 为业务、权限、追踪与实现依据。预览与提交共享一条路径。
 
-| 方法 | 路径 | 功能 | 权限 | 请求体 → 成功结果 | 需求 |
-| --- | --- | --- | --- | --- | --- |
-| GET | `/api/health` | 健康检查 | 公开 | — → Health | NFR-001 NFR-002 NFR-003 NFR-004 |
-| POST | `/api/auth/login` | 登录 | 公开 | LoginRequest → Session | FR-001 FR-007 FR-008 BR-001 |
-| POST | `/api/auth/logout` | 退出登录 | 任一已登录用户 | — → Ack | FR-001 BR-001 |
-| GET | `/api/book-categories` | 图书类别列表 | 管理员及借阅选书的读者 | — → BookCategoryPage | FR-002 FR-006 |
-| POST | `/api/book-categories` | 新增图书类别 | 系统管理员 | CategoryInput → BookCategory | FR-002 |
-| GET | `/api/book-categories/{bookCategoryId}` | 查询图书类别 | 管理员及借阅选书的读者 | — → BookCategory | FR-002 FR-006 |
-| PUT | `/api/book-categories/{bookCategoryId}` | 修改图书类别 | 系统管理员 | CategoryInput → BookCategory | FR-002 |
-| DELETE | `/api/book-categories/{bookCategoryId}` | 删除图书类别 | 系统管理员 | — → Ack | FR-002 |
-| GET | `/api/books` | 书目列表 | 管理员及借阅选书的读者 | — → BookPage | FR-003 FR-006 |
-| POST | `/api/books` | 新增书目 | 系统管理员 | BookCreate → Book | FR-003 |
-| GET | `/api/books/{bookId}` | 查询书目 | 管理员及借阅选书的读者 | — → Book | FR-003 FR-006 |
-| PUT | `/api/books/{bookId}` | 修改书目 | 系统管理员 | BookUpdate → Book | FR-003 |
-| DELETE | `/api/books/{bookId}` | 删除书目 | 系统管理员 | — → Ack | FR-003 |
-| GET | `/api/books/{bookId}/copies` | 馆藏副本列表 | 系统管理员 | — → CopyPage | FR-003 |
-| POST | `/api/books/{bookId}/copies` | 批量新增副本 | 系统管理员 | CopyBatch → CreatedCopies | FR-003 |
-| GET | `/api/copies/{copyId}` | 查询副本 | 系统管理员 | — → Copy | FR-003 |
-| PUT | `/api/copies/{copyId}` | 修改副本位置 | 系统管理员 | CopyInput → Copy | FR-003 |
-| DELETE | `/api/copies/{copyId}` | 移除副本 | 系统管理员 | — → Ack | FR-003 BR-003 |
-| GET | `/api/reader-categories` | 读者类别列表 | 系统管理员 | — → ReaderCategoryPage | FR-004 |
-| POST | `/api/reader-categories` | 新增读者类别 | 系统管理员 | CategoryInput → ReaderCategory | FR-004 |
-| GET | `/api/reader-categories/{readerCategoryId}` | 查询读者类别 | 系统管理员 | — → ReaderCategory | FR-004 |
-| PUT | `/api/reader-categories/{readerCategoryId}` | 修改读者类别 | 系统管理员 | CategoryInput → ReaderCategory | FR-004 |
-| DELETE | `/api/reader-categories/{readerCategoryId}` | 删除读者类别 | 系统管理员 | — → Ack | FR-004 |
-| GET | `/api/readers` | 读者资料列表 | 系统管理员 | — → ReaderPage | FR-005 |
-| POST | `/api/readers` | 新增读者资料 | 系统管理员 | ReaderInput → Reader | FR-005 |
-| GET | `/api/readers/{readerId}` | 查询读者资料 | 系统管理员 | — → Reader | FR-005 |
-| PUT | `/api/readers/{readerId}` | 修改读者资料 | 系统管理员 | ReaderInput → Reader | FR-005 |
-| DELETE | `/api/readers/{readerId}` | 删除读者资料 | 系统管理员 | — → Ack | FR-005 |
-| GET | `/api/loans` | 本人借阅列表 | 读者，仅本人 | — → LoanPage | FR-006 BR-001 |
-| POST | `/api/loans` | 本人借书 | 读者，仅本人 | BorrowRequest → ActiveLoan | FR-006 BR-001 BR-003 |
-| GET | `/api/loans/{loanId}` | 本人借阅详情 | 读者，仅本人 | — → Loan | FR-006 BR-001 |
-| POST | `/api/loans/{loanId}/return` | 本人归还 | 读者，仅本人 | — → ReturnedLoan | FR-006 BR-001 BR-003 |
-| DELETE | `/api/loans/{loanId}` | 撤销本人误借 | 读者，仅本人 | — → CancelledLoan | FR-006 BR-001 BR-003 |
-| GET | `/api/admin/loans` | 全体借阅记录查询 | 系统管理员，只读 | — → LoanPage | FR-006 FR-007 BR-001 |
-| GET | `/api/admin/loans/{loanId}` | 全体借阅记录详情 | 系统管理员，只读 | — → Loan | FR-006 FR-007 BR-001 |
+| 方法 | 路径 | 功能 | 权限 | 参数 | 请求体 | 成功响应 | 失败状态 | 需求 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GET | `/api/health` | 健康检查 | public | — | — | 200 Health | 503 | NFR-001 NFR-002 NFR-003 NFR-004 | implemented |
+| POST | `/api/auth/login` | 登录 | public | — | LoginRequest | 200 Session | 400、401、413、415、500、503 | FR-001 FR-007 FR-008 BR-001 BR-004 BR-005 BR-006 | planned |
+| POST | `/api/auth/logout` | 退出登录 | session | — | — | 200 Ack | 401、500、503 | FR-001 BR-001 BR-006 | planned |
+| GET | `/api/book-categories` | 图书类别列表 | catalog | page、pageSize、keyword | — | 200 BookCategoryPage | 400、401、403、500、503 | FR-002 FR-006 | planned |
+| POST | `/api/book-categories` | 新增图书类别 | admin | — | CategoryInput | 201 BookCategory | 400、401、403、409、413、415、500、503 | FR-002 | planned |
+| GET | `/api/book-categories/{bookCategoryId}` | 查询图书类别 | catalog | {bookCategoryId} | — | 200 BookCategory | 400、401、403、404、500、503 | FR-002 FR-006 | planned |
+| PUT | `/api/book-categories/{bookCategoryId}` | 修改图书类别 | admin | {bookCategoryId} | CategoryInput | 200 BookCategory | 400、401、403、404、409、413、415、500、503 | FR-002 | planned |
+| DELETE | `/api/book-categories/{bookCategoryId}` | 删除图书类别 | admin | {bookCategoryId} | — | 200 Ack | 400、401、403、404、409、500、503 | FR-002 BR-003 BR-008 | planned |
+| GET | `/api/books` | 书目列表 | catalog | page、pageSize、keyword、bookCategoryId、availableOnly | — | 200 BookPage | 400、401、403、500、503 | FR-003 FR-006 | planned |
+| POST | `/api/books` | 新增书目 | admin | — | BookCreate | 201 Book | 400、401、403、404、409、413、415、500、503 | FR-003 BR-009 BR-011 | planned |
+| GET | `/api/books/{bookId}` | 查询书目 | catalog | {bookId} | — | 200 Book | 400、401、403、404、500、503 | FR-003 FR-006 | planned |
+| PUT | `/api/books/{bookId}` | 修改书目 | admin | {bookId} | BookUpdate | 200 Book | 400、401、403、404、409、413、415、500、503 | FR-003 BR-009 | planned |
+| DELETE | `/api/books/{bookId}` | 删除书目 | admin | {bookId} | — | 200 Ack | 400、401、403、404、409、500、503 | FR-003 BR-003 BR-008 | planned |
+| GET | `/api/books/{bookId}/copies` | 馆藏副本列表 | admin | {bookId}、page、pageSize、isBorrowed | — | 200 CopyPage | 400、401、403、404、500、503 | FR-003 | planned |
+| POST | `/api/books/{bookId}/copies` | 批量新增副本 | admin | {bookId} | CopyBatch | 201 CreatedCopies | 400、401、403、404、413、415、500、503 | FR-003 BR-011 | planned |
+| GET | `/api/copies/{copyId}` | 查询副本 | admin | {copyId} | — | 200 Copy | 400、401、403、404、500、503 | FR-003 | planned |
+| PUT | `/api/copies/{copyId}` | 修改副本位置 | admin | {copyId} | CopyInput | 200 Copy | 400、401、403、404、413、415、500、503 | FR-003 | planned |
+| DELETE | `/api/copies/{copyId}` | 移除副本 | admin | {copyId} | — | 200 Ack | 400、401、403、404、409、500、503 | FR-003 BR-003 BR-008 | planned |
+| GET | `/api/reader-categories` | 读者类别列表 | admin | page、pageSize、keyword | — | 200 ReaderCategoryPage | 400、401、403、500、503 | FR-004 BR-010 | planned |
+| POST | `/api/reader-categories` | 新增读者类别 | admin | — | ReaderCategoryInput | 201 ReaderCategory | 400、401、403、409、413、415、500、503 | FR-004 BR-010 | planned |
+| GET | `/api/reader-categories/{readerCategoryId}` | 查询读者类别 | admin | {readerCategoryId} | — | 200 ReaderCategory | 400、401、403、404、500、503 | FR-004 BR-010 | planned |
+| PUT | `/api/reader-categories/{readerCategoryId}` | 修改读者类别 | admin | {readerCategoryId} | ReaderCategoryInput | 200 ReaderCategory | 400、401、403、404、409、413、415、500、503 | FR-004 BR-010 | planned |
+| DELETE | `/api/reader-categories/{readerCategoryId}` | 删除读者类别 | admin | {readerCategoryId} | — | 200 Ack | 400、401、403、404、409、500、503 | FR-004 BR-003 BR-008 | planned |
+| GET | `/api/readers` | 读者资料列表 | admin | page、pageSize、keyword、readerCategoryId、isActive | — | 200 ReaderPage | 400、401、403、500、503 | FR-005 BR-005 | planned |
+| POST | `/api/readers` | 创建读者及账户 | admin | — | ReaderCreate | 201 Reader | 400、401、403、404、409、413、415、500、503 | FR-005 BR-005 BR-001 BR-003 | planned |
+| GET | `/api/readers/{readerId}` | 查询读者资料 | admin | {readerId} | — | 200 Reader | 400、401、403、404、500、503 | FR-005 BR-005 | planned |
+| PUT | `/api/readers/{readerId}` | 修改读者资料 | admin | {readerId} | ReaderInput | 200 Reader | 400、401、403、404、409、413、415、500、503 | FR-005 BR-005 | planned |
+| DELETE | `/api/readers/{readerId}` | 删除读者资料 | admin | {readerId} | — | 200 Ack | 400、401、403、404、409、500、503 | FR-005 BR-003 BR-008 BR-006 | planned |
+| GET | `/api/loans` | 本人借阅列表 | owner | page、pageSize、bookId、copyId、status、includeCancelled | — | 200 LoanPage | 400、401、403、500、503 | FR-006 BR-001 BR-010 BR-012 | planned |
+| POST | `/api/loans` | 本人借书 | owner | — | BorrowRequest | 201 ActiveLoan | 400、401、403、404、409、413、415、500、503 | FR-006 BR-001 BR-003 BR-010 BR-012 | planned |
+| GET | `/api/loans/{loanId}` | 本人借阅详情 | owner | {loanId} | — | 200 Loan | 400、401、403、404、500、503 | FR-006 BR-001 BR-010 BR-012 | planned |
+| DELETE | `/api/loans/{loanId}` | 撤销本人误借 | owner | {loanId} | — | 200 CancelledLoan | 400、401、403、404、409、500、503 | FR-006 BR-001 BR-003 BR-010 BR-012 BR-007 BR-008 | planned |
+| POST | `/api/loans/{loanId}/return` | 本人归还 | owner | {loanId} | — | 200 ReturnedLoan | 400、401、403、404、409、500、503 | FR-006 BR-001 BR-003 BR-010 BR-012 BR-007 | planned |
+| GET | `/api/admin/loans` | 全体借阅记录查询 | staff_read | page、pageSize、readerId、bookId、copyId、status | — | 200 LoanPage | 400、401、403、500、503 | FR-006 FR-007 BR-001 BR-010 BR-012 | planned |
+| GET | `/api/admin/loans/{loanId}` | 全体借阅记录详情 | staff_read | {loanId} | — | 200 Loan | 400、401、403、404、500、503 | FR-006 FR-007 BR-001 BR-010 BR-012 | planned |
+| POST | `/api/copies/batch` | 跨书目预览或整批录入副本 | admin | — | CopyBatchRequest | 200 BatchPreview、201 CreatedCopies | 400、401、403、413、415、500、503 | FR-003 BR-003 BR-011 | planned |
 
 ## 4. 联调与业务示例
 
@@ -99,3 +100,36 @@ Accept: application/json
 3. 对一条有效本人记录，可选 `POST /api/loans/4/return` 归还，或在符合条件时用 `DELETE /api/loans/4` 撤销。两者均无请求体。成功一种后，另一操作得到 409。若结果未知，先重新查询本人历史再决定后续操作。
 
 示例是独立场景，不能按顺序重复向种子数据库写入相同 ISBN。
+
+## 5. 身份、类别与历史
+
+- 管理员新增读者使用 ReaderCreate，包含 readerNumber、displayName、readerCategoryId、isActive 和只写 initialPassword。登录名默认取编号。PUT 仅用 ReaderInput，禁止传密码、绑定、角色和登录名。**PROPOSED** 改编号保留实际 loginName，响应明确回传。账户登录资格与新借资格分离。
+- 读者类别输入 ReaderCategoryInput 包含 categoryName、maxBorrowCount、borrowPeriodDays，两项规则为 1 至 32767 的整数。历史借阅不因管理员修改而重算。关联删除统一返回 409 IN_USE，读者删除同时清理账户与原会话。图书 ISBN 空串与纯空白转 null，非空重复 409，同版增加副本。
+- 申请借书只有 bookId。当前在借数大于或等于上限时返回 409 BORROW_LIMIT_REACHED。读者甲乙即使各有权限，对同一副本也只能一人成功。成功写入 readerCategorySnapshot、borrowPeriodDaysSnapshot、dueAt。currentReaderCategoryName 单指当前类别。title、bookCategoryName、displayName 取最新值。isOverdue 仅在 BORROWED 且当前 UTC 晚于 dueAt 时为 true。
+- 仅在借本人能发起终结。撤销窗口为 0 至 600000 毫秒，含两端。超过返回 409 CANCELLATION_WINDOW_EXPIRED，仍可归还。重复终结 409 LOAN_NOT_ACTIVE。两者逻辑互斥，不物理删除。
+
+## 6. 跨书目批次与容量
+
+原 `POST /api/books/{bookId}/copies` 只有一个路径书目。保留供单书目直接提交，转换为 sourceLine=1 的一条记录。多书目不能通过循环调用原路径保证原子性。新增 `POST /api/copies/batch`（planned）接收统一的 CopyBatchRequest。客户端读取 CSV 的规则见[批次流程](../05_workflows/business_flows.md)。
+
+```json
+{
+  "previewOnly": true,
+  "items": [
+    {"bookId": 1, "quantity": 100, "shelfLocation": "A区-01架", "sourceLine": 2},
+    {"bookId": 2, "quantity": 50, "shelfLocation": "A区-02架", "sourceLine": 3},
+    {"bookId": 3, "quantity": 30, "shelfLocation": "B区-05架", "sourceLine": 4},
+    {"bookId": 1, "quantity": 20, "shelfLocation": "C区-03架", "sourceLine": 5}
+  ]
+}
+```
+
+1. 必须显式指定 previewOnly。true 只校验并返回 200 与 `{"recordCount":4,"totalCopies":200}`。false 重验全批，在同一事务内逐册生成标识，201 返回 CreatedCopies，按输入顺序展开。GUI 可提交单项预览。服务器不接收原始 CSV。
+2. 每行数量为正整数，故合计不超过 1000 册时自然最多 1000 行。以宽整数逐项累加并提前拒绝超额，不能只校验单行。bookId 必须存在，位置非空白且原值至多 80 个 UTF-16 码元，补充字符占两码元。JSON Schema 的 maxLength 按字符数检查，服务端仍须核对存储长度。重复书目可对应不同位置。
+3. 错误中 recordNumber 是从 1 起的逻辑序号，不包括表头，sourceLine 为原始起始物理行，GUI 用 1，来源本身非法时返回 null。保留原顺序，禁止把行号用作权限或书目标识。格式错误由客户端直接报告。服务端返回字段、位置、原因，不回显整行。预览后书目被移除仍须整批失败。
+4. **PROPOSED** 当前 [服务端](../../src/server/main.cpp)全局上限 16384 字节，未开放批次。计划仅批次路由准许 655360 字节（640 KiB），普通 JSON 保持 16384 字节。启用时在读取前检查 Content-Length，分块读取累计实际字节，超限终止并返回 413，拒绝未支持的压缩编码。总上限有限，按路径另设更严格限制，禁止无限制缓冲。
+5. [容量测算](../../tests/verify_openapi.py)以千条单册、两个 10 位整数字段、每位置 80 个“架”、previewOnly=true 模拟紧凑报文。原生 UTF-8 为 318030 字节，全部位置转义为 558030 字节。保守按每码元最多 6 字节、每记录额外 96 字节、外层 64 字节计，1000 × (480 + 96) + 64 = 576064 字节，低于提议值。客户端用紧凑 JSON，不承诺接收任意缩进膨胀。此测算不含 HTTP 头，未验证真实上传。
+
+## 7. 兼容影响
+
+0.2.0 保留 R1 所有路径。读者创建、读者类别写入增加必填数据，读者及借阅返回中的当前类别字段改为 currentReaderCategoryName，借阅返回增加固定历史字段及动态逾期。旧的宽泛撤销失败码收窄为超时码。未来客户端需同步更新序列化、列表列名和错误提示。R1 Qt 只调用未改动的健康接口，无业务调用方需要迁移。

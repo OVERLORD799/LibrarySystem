@@ -19,10 +19,19 @@ struct Principal {
 };
 enum class ErrorCode {
     invalidArgument, unauthenticated, forbidden, notFound, duplicate, inUse,
-    readerInactive, noAvailableCopy, loanNotActive, cancellationNotAllowed,
+    readerInactive, noAvailableCopy, loanNotActive, cancellationWindowExpired,
+    duplicateLoginName, borrowLimitReached, invalidBatch, batchSizeExceeded, payloadTooLarge,
     unsupportedMediaType, internalError, databaseUnavailable, commitUnknown
 };
-struct Failure { ErrorCode code; };
+struct BatchIssue {
+    int recordNumber;  // 请求中从 1 起的逻辑记录序号，不计算表头。
+    std::optional<int> sourceLine;  // CSV 原始起始行，来源元数据非法时为空。
+    std::string field, reason;
+};
+struct Failure {
+    ErrorCode code;
+    std::vector<BatchIssue> issues{};
+};
 using Done = std::monostate;
 template<class T> using Result = std::variant<T, Failure>;
 
