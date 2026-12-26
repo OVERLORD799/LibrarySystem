@@ -1,0 +1,64 @@
+erDiagram
+    direction TB
+    BookCategories["图书类别 · BookCategories"] {
+        int BookCategoryID PK
+        nvarchar CategoryName UK
+    }
+    Books["书目 · Books"] {
+        int BookID PK
+        int BookCategoryID FK
+        nvarchar Title
+        nvarchar Author
+        nvarchar Publisher
+        varchar ISBN "非空值唯一"
+    }
+    BookCopies["馆藏副本 · BookCopies"] {
+        int CopyID PK
+        int BookID FK
+        nvarchar ShelfLocation
+        bit IsBorrowed
+    }
+    ReaderCategories["读者类别 · ReaderCategories"] {
+        int ReaderCategoryID PK
+        nvarchar CategoryName UK
+    }
+    Readers["读者资料 · Readers"] {
+        int ReaderID PK
+        int ReaderCategoryID FK
+        nvarchar ReaderNumber UK
+        nvarchar DisplayName
+        bit IsActive
+    }
+    Accounts["登录账户 · Accounts"] {
+        int AccountID PK
+        nvarchar LoginName UK
+        varchar RoleCode
+        int ReaderID FK "仅读者账户绑定"
+        varchar PasswordHash
+        bit IsEnabled
+    }
+    Loans["借阅记录 · Loans"] {
+        int LoanID PK
+        int ReaderID FK
+        int CopyID FK
+        varchar LoanStatus
+        datetime2 BorrowedAt
+        datetime2 ReturnedAt
+        datetime2 CancelledAt
+    }
+
+    BookCategories ||..o{ Books : "归类"
+    Books ||..o{ BookCopies : "馆藏"
+    ReaderCategories ||..o{ Readers : "归类"
+    Readers |o..o| Accounts : "绑定"
+    BookCopies ||..o{ Loans : "历次借出"
+    Readers ||..o{ Loans : "办理"
+
+    classDef category fill:#F2F6FB,stroke:#607E9D,color:#1B344C
+    classDef catalog fill:#E4F4F0,stroke:#29776F,color:#124F48
+    classDef people fill:#EAF1FF,stroke:#446BA8,color:#183765
+    classDef record fill:#FFF0D8,stroke:#B97823,color:#70420C
+    class BookCategories,ReaderCategories category
+    class Books,BookCopies catalog
+    class Readers,Accounts people
+    class Loans record

@@ -1,0 +1,14 @@
+{
+  "http": {
+    "port": 18080
+  },
+  "database": {
+    "driver": "ODBC Driver 18 for SQL Server",
+    "server": ".\\SQLEXPRESS",
+    "name": "LibrarySystem_Test_R1",
+    "trustedConnection": true,
+    "encrypt": true,
+    "trustServerCertificate": true,
+    "timeoutSeconds": 4
+  }
+}

@@ -1,0 +1,38 @@
+#pragma once
+
+#include <chrono>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <variant>
+#include <vector>
+
+namespace library {
+using Id = std::int32_t;
+using Instant = std::chrono::time_point<std::chrono::system_clock, std::chrono::milliseconds>;
+enum class Role { admin, reader };
+
+struct Principal {
+    Id accountId;
+    Role role;
+    std::optional<Id> readerId;  // 只从有效会话建立，管理员必须为空。
+};
+enum class ErrorCode {
+    invalidArgument, unauthenticated, forbidden, notFound, duplicate, inUse,
+    readerInactive, noAvailableCopy, loanNotActive, cancellationNotAllowed,
+    unsupportedMediaType, internalError, databaseUnavailable, commitUnknown
+};
+struct Failure { ErrorCode code; };
+using Done = std::monostate;
+template<class T> using Result = std::variant<T, Failure>;
+
+struct PageRequest { int page = 1; int pageSize = 20; };
+struct ListQuery { PageRequest paging; std::optional<std::string> keyword; };
+template<class T> struct Page {
+    PageRequest paging;
+    std::int32_t total;
+    std::vector<T> items;
+};
+
+struct Category { Id categoryId; std::string categoryName; };
+}  // namespace library

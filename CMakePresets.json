@@ -1,0 +1,37 @@
+{
+  "version": 5,
+  "cmakeMinimumRequired": { "major": 3, "minor": 24, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "msvc-x64",
+      "displayName": "LibrarySystem · MSVC x64",
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_CONFIGURATION_TYPES": "Debug;Release",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "server-only",
+      "inherits": "msvc-x64",
+      "cacheVariables": { "LIBRARY_BUILD_CLIENT": "OFF" }
+    },
+    {
+      "name": "client-only",
+      "inherits": "msvc-x64",
+      "cacheVariables": { "LIBRARY_BUILD_SERVER": "OFF" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "debug", "configurePreset": "msvc-x64", "configuration": "Debug" },
+    { "name": "release", "configurePreset": "msvc-x64", "configuration": "Release" },
+    { "name": "server-only", "configurePreset": "server-only", "configuration": "Release" },
+    { "name": "client-only", "configurePreset": "client-only", "configuration": "Release" }
+  ],
+  "testPresets": [
+    { "name": "debug", "configurePreset": "msvc-x64", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "release", "configurePreset": "msvc-x64", "configuration": "Release", "output": { "outputOnFailure": true } }
+  ]
+}

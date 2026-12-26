@@ -1,0 +1,80 @@
+# 数据字典
+
+本表以本轮 SQL Server 测试库元数据核对，覆盖 `dbo` 下七张表的 32 列。PK 为主键，FK 为外键，UQ 为唯一约束。IDENTITY 从 1 开始每次递增 1，允许跳号。nvarchar 的长度单位为 UTF-16 码元，varchar 仅存书号、枚举和编码后的摘要。服务端还需校验空白字符、长度和格式。
+
+## 1. BookCategories · 图书类别
+
+| 字段 | SQL 类型 | 允许 NULL | 默认或生成方式 | 含义与约束 |
+| --- | --- | --- | --- | --- |
+| BookCategoryID | int | 否 | IDENTITY(1,1) | PK，类别标识 |
+| CategoryName | nvarchar(60) | 否 | — | UQ，类别名称，去除两端空格后非空 |
+
+## 2. Books · 书目
+
+| 字段 | SQL 类型 | 允许 NULL | 默认或生成方式 | 含义与约束 |
+| --- | --- | --- | --- | --- |
+| BookID | int | 否 | IDENTITY(1,1) | PK，书目标识 |
+| BookCategoryID | int | 否 | — | FK → BookCategories.BookCategoryID，所属图书类别 |
+| Title | nvarchar(200) | 否 | — | 书名，去除两端空格后非空 |
+| Author | nvarchar(120) | 否 | — | 署名，去除两端空格后非空 |
+| Publisher | nvarchar(120) | 是 | — | 出版社，未知用 NULL，非空值不可全为空格 |
+| ISBN | varchar(13) | 是 | — | 不含分隔符的 10 位或 13 位书号，非 NULL 唯一。10 位尾位可为 X，只校验格式 |
+
+## 3. BookCopies · 馆藏副本
+
+| 字段 | SQL 类型 | 允许 NULL | 默认或生成方式 | 含义与约束 |
+| --- | --- | --- | --- | --- |
+| CopyID | int | 否 | IDENTITY(1,1) | PK，每一册的独立编号 |
+| BookID | int | 否 | — | FK → Books.BookID，所属书目，不允许调换 |
+| ShelfLocation | nvarchar(80) | 否 | — | 馆藏位置，去除两端空格后非空 |
+| IsBorrowed | bit | 否 | 0 | 0 可借，1 已占用。只有借阅事务可切换，副本维护接口不接收该值 |
+
+## 4. ReaderCategories · 读者类别
+
+| 字段 | SQL 类型 | 允许 NULL | 默认或生成方式 | 含义与约束 |
+| --- | --- | --- | --- | --- |
+| ReaderCategoryID | int | 否 | IDENTITY(1,1) | PK，读者类别标识 |
+| CategoryName | nvarchar(60) | 否 | — | UQ，类别名称，去除两端空格后非空 |
+
+## 5. Readers · 读者资料
+
+| 字段 | SQL 类型 | 允许 NULL | 默认或生成方式 | 含义与约束 |
+| --- | --- | --- | --- | --- |
+| ReaderID | int | 否 | IDENTITY(1,1) | PK，内部读者标识 |
+| ReaderCategoryID | int | 否 | — | FK → ReaderCategories.ReaderCategoryID，所属读者类别 |
+| ReaderNumber | nvarchar(32) | 否 | — | UQ，对外读者证编号，非空白，允许保留前导零 |
+| DisplayName | nvarchar(80) | 否 | — | 读者姓名或显示名，非空白 |
+| IsActive | bit | 否 | 1 | 是否可新增借阅。与账户能否登录分开管理 |
+
+## 6. Accounts · 登录账户
+
+| 字段 | SQL 类型 | 允许 NULL | 默认或生成方式 | 含义与约束 |
+| --- | --- | --- | --- | --- |
+| AccountID | int | 否 | IDENTITY(1,1) | PK，登录账户标识 |
+| LoginName | nvarchar(64) | 否 | — | UQ，统一登录名，非空白 |
+| RoleCode | varchar(6) | 否 | — | ADMIN 必须无 ReaderID，READER 必须绑定 ReaderID |
+| ReaderID | int | 是 | — | FK → Readers.ReaderID，非 NULL 唯一 |
+| PasswordHash | varchar(255) | 是 | — | 仅存编码后的口令验证摘要。启用时必填，样例账户均禁用且为 NULL，不经 API 返回 |
+| IsEnabled | bit | 否 | 0 | 0 禁用，1 可登录。新账户默认禁用 |
+
+## 7. Loans · 借阅记录
+
+| 字段 | SQL 类型 | 允许 NULL | 默认或生成方式 | 含义与约束 |
+| --- | --- | --- | --- | --- |
+| LoanID | int | 否 | IDENTITY(1,1) | PK，一次借阅事件的标识 |
+| ReaderID | int | 否 | — | FK → Readers.ReaderID，由服务端身份取得 |
+| CopyID | int | 否 | — | FK → BookCopies.CopyID，实际借出的副本。仅在 BORROWED 集合中唯一 |
+| LoanStatus | varchar(9) | 否 | 'BORROWED' | BORROWED 在借、RETURNED 已归还、CANCELLED 已撤销 |
+| BorrowedAt | datetime2(3) | 否 | SYSUTCDATETIME() | 借出时间，UTC |
+| ReturnedAt | datetime2(3) | 是 | — | 仅已归还时必填，时间不得早于 BorrowedAt |
+| CancelledAt | datetime2(3) | 是 | — | 仅已撤销时必填，时间不得早于 BorrowedAt |
+
+## 8. BookInventory · 动态库存视图
+
+| 字段 | SQL 类型 | 来源 |
+| --- | --- | --- |
+| BookID | int | Books.BookID，每条书目一行 |
+| TotalCopies | int | 对实际存在的 CopyID 计数 |
+| AvailableCopies | int | 对 IsBorrowed 为 0 的副本计数 |
+
+视图不可用于手工写入库存。跨表一致性、外键与索引见[逻辑设计](logical_design.md)及[物理设计](physical_design.md)。脚本见[建表](../../database/scripts/01_schema.sql)、[导入样例](../../database/scripts/02_seed.sql)和[只读验证](../../database/scripts/03_verify.sql)。

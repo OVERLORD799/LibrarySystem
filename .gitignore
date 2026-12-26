@@ -1,0 +1,47 @@
+# C++ 编译、链接与调试产物
+*.exe
+*.obj
+*.o
+*.ilk
+*.pdb
+*.pch
+*.idb
+*.tlog
+*.exp
+*.lib
+*.dll
+/build/
+/out/
+/Debug/
+/Release/
+/.vs/
+/CMakeUserPresets.json
+__pycache__/
+*.pyc
+
+# 保留现有的 VS Code 构建任务，排除本机编辑器设置
+/.vscode/*
+!/.vscode/tasks.json
+*.user
+*.suo
+Thumbs.db
+Desktop.ini
+~$*
+
+# 本机连接配置和凭据。仅保留占位文件与脱敏示例
+.env
+.env.*
+!.env.example
+/config/*
+!/config/.gitkeep
+!/config/*.example
+!/config/*.example.*
+
+# 数据文件和课程备份单独保管
+*.mdf
+*.ndf
+*.ldf
+*.bak
+*.trn
+/database/backups/*
+!/database/backups/.gitkeep

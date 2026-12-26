@@ -1,0 +1,430 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="01 三层职责" id="library1">
+    <mxGraphModel page="1" pageScale="1" pageWidth="1200" pageHeight="928" grid="1" gridSize="8" connect="1" arrows="1" background="#FFFFFF" guides="1" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="top" value="" style="rounded=0;fillColor=#076D67;strokeColor=none;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="26" width="8" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" value="LIBRARY SYSTEM    /    P0-17    /    三层架构决策" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontColor=#076D67;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="63" y="22" width="820" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" value="两个进程，服务端分三层" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=31;fontColor=#15344C;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="62" y="49" width="920" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" value="01   /   03" style="text;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontSize=16;fontColor=#495E71;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="940" y="25" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" value="NFR-002   /   NFR-003   /   NFR-004" style="text;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontSize=16;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="888" y="61" width="272" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="rule" value="" style="rounded=0;fillColor=#CFDBE4;strokeColor=none;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="115" width="1120" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="server" value="" style="rounded=0;fillColor=#F4F7FA;strokeColor=#CFDBE4;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="276" width="1120" height="458" as="geometry" />
+        </mxCell>
+        <mxCell id="n8" value="服务端     LibraryServer.exe" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontColor=#15344C;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="472" y="283" width="390" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" value="实线为调用方向，结果沿原路返回" style="text;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontSize=15;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="769" y="283" width="365" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="client" value="" style="rounded=0;fillColor=#EDF3F8;strokeColor=#15344C;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="70" y="143" width="354" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="n11" value="客户端" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=22;fontColor=#15344C;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="client" vertex="1">
+          <mxGeometry x="6" y="10" width="342" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="n12" value="LibraryClient.exe  ·  Qt Widgets" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#15344C;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="client" vertex="1">
+          <mxGeometry x="6" y="45" width="342" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="n13" value="收集输入，发起请求，显示业务结果" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=19;fontColor=#15344C;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="472" y="148" width="655" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n14" value="客户端可提示输入错误。服务端独立检查每次请求的权限。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=17;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="472" y="186" width="657" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="api" value="" style="rounded=0;fillColor=#EAF2FD;strokeColor=#205CA5;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="70" y="328" width="354" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="n16" value="01   接口层" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=22;fontColor=#205CA5;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="api" vertex="1">
+          <mxGeometry x="6" y="10" width="342" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="n17" value="cpp-httplib  ·  REST 与 RPC 风格" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#205CA5;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="api" vertex="1">
+          <mxGeometry x="6" y="45" width="342" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="n18" value="校验请求格式，解析登录身份，转换响应" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=19;fontColor=#205CA5;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="472" y="333" width="655" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n19" value="将 HTTP / JSON 转成 C++ 参数。资源接口与动作接口共用业务逻辑。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=17;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="472" y="371" width="657" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="biz" value="" style="rounded=0;fillColor=#E1F4EF;strokeColor=#076D67;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="70" y="473" width="354" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="n21" value="02   业务层" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=22;fontColor=#076D67;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="biz" vertex="1">
+          <mxGeometry x="6" y="10" width="342" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="n22" value="C++  ·  业务规则与事务范围" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#076D67;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="biz" vertex="1">
+          <mxGeometry x="6" y="45" width="342" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="n23" value="判断谁能操作哪些记录，决定哪些更改必须一起成功" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=19;fontColor=#076D67;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="472" y="478" width="655" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n24" value="借书时检查读者资格，并将更新可借状态和新增借阅记录纳入同一事务。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=17;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="472" y="516" width="657" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="data" value="" style="rounded=0;fillColor=#F1ECFA;strokeColor=#68479A;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="70" y="618" width="354" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="n26" value="03   数据层" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=22;fontColor=#68479A;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="data" vertex="1">
+          <mxGeometry x="6" y="10" width="342" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="n27" value="ODBC  ·  数据访问与事务执行" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#68479A;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="data" vertex="1">
+          <mxGeometry x="6" y="45" width="342" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="n28" value="管理连接，执行参数化 SQL，提交或回滚事务" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=19;fontColor=#68479A;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="472" y="623" width="655" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n29" value="读取本机连接配置。一次事务的所有读写使用同一连接，返回数据或错误。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=17;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="472" y="661" width="657" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="" style="rounded=0;fillColor=#EDF3F8;strokeColor=#15344C;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="70" y="790" width="354" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="n31" value="数据库" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=22;fontColor=#15344C;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="db" vertex="1">
+          <mxGeometry x="6" y="10" width="342" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="n32" value="SQL Server Express" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#15344C;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="db" vertex="1">
+          <mxGeometry x="6" y="45" width="342" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="n33" value="保存图书、读者与借阅数据，执行数据库约束" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=19;fontColor=#15344C;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="472" y="795" width="655" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n34" value="客户端只连接服务端。数据库连接信息保留在服务端。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=17;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="472" y="833" width="657" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="http" parent="1" edge="1" source="client" target="api" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#15344C;strokeWidth=2;endSize=7;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n35" value="HTTP/1.1  +  JSON" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=16;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="267" y="236" width="420" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="call" parent="1" edge="1" source="api" target="biz" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#15344C;strokeWidth=2;endSize=7;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n36" value="已验证的身份、操作参数" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=16;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="267" y="426" width="420" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="op" parent="1" edge="1" source="biz" target="data" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#15344C;strokeWidth=2;endSize=7;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n37" value="调用业务层定义的数据访问接口" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=16;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="267" y="572" width="420" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="sql" parent="1" edge="1" source="data" target="db" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#15344C;strokeWidth=2;endSize=7;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n38" value="ODBC Driver 18" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=16;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="267" y="747" width="420" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="bottom" value="" style="rounded=0;fillColor=#CFDBE4;strokeColor=none;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="893" width="1120" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n40" value="依赖规则    /    业务层只引用数据访问抽象。启动时通过构造函数传入具体实现，见第 3 页。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="898" width="1120" height="26" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="02 借阅事务" id="library2">
+    <mxGraphModel page="1" pageScale="1" pageWidth="1200" pageHeight="928" grid="1" gridSize="8" connect="1" arrows="1" background="#FFFFFF" guides="1" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="top" value="" style="rounded=0;fillColor=#076D67;strokeColor=none;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="26" width="8" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" value="LIBRARY SYSTEM    /    P0-17    /    三层架构决策" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontColor=#076D67;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="63" y="22" width="820" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" value="一次借书请求，哪些步骤必须一起成功？" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=31;fontColor=#15344C;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="62" y="49" width="920" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" value="02   /   03" style="text;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontSize=16;fontColor=#495E71;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="940" y="25" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" value="FR-006   /   BR-001   /   BR-003" style="text;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontSize=16;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="888" y="61" width="272" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="rule" value="" style="rounded=0;fillColor=#CFDBE4;strokeColor=none;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="115" width="1120" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="n7" value="读者按书目申请借书，服务端分配一册可借副本。借阅记录绑定实际借出的那一册。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=17;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="128" width="1120" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="in" value="" style="rounded=0;fillColor=#EAF2FD;strokeColor=#205CA5;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="182" width="670" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" value="01   接口层    /    解析请求" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=19;fontColor=#205CA5;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="in" vertex="1">
+          <mxGeometry x="17" y="10" width="640" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n10" value="解析书目编号 BookID，从有效登录会话取得读者身份。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=16;fontColor=#1B354A;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="in" vertex="1">
+          <mxGeometry x="17" y="45" width="640" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="bad" value="" style="rounded=0;fillColor=#FFF2F0;strokeColor=#A6372A;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="789" y="182" width="371" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="n12" value="拒绝无效请求" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=19;fontColor=#A6372A;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="bad" vertex="1">
+          <mxGeometry x="17" y="10" width="341" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n13" value="格式错误或未登录时，直接返回错误。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=16;fontColor=#1B354A;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="bad" vertex="1">
+          <mxGeometry x="17" y="45" width="341" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="tx" value="" style="rounded=0;fillColor=#F6FAF9;strokeColor=#7EADA3;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="318" width="670" height="387" as="geometry" />
+        </mxCell>
+        <mxCell id="n15" value="同一事务    /    同一数据库连接" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontColor=#076D67;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="62" y="324" width="300" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="auth" value="" style="rounded=0;fillColor=#E1F4EF;strokeColor=#076D67;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="65" y="374" width="620" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="n17" value="02   业务层    /    校验借阅资格" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=19;fontColor=#076D67;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="auth" vertex="1">
+          <mxGeometry x="17" y="10" width="590" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n18" value="检查读者身份、权限及已确认的借阅限制。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=16;fontColor=#1B354A;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="auth" vertex="1">
+          <mxGeometry x="17" y="45" width="590" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="hold" value="" style="rounded=0;fillColor=#F1ECFA;strokeColor=#68479A;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="65" y="490" width="620" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="n20" value="03   数据层    /    分配一册可借副本" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=19;fontColor=#68479A;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="hold" vertex="1">
+          <mxGeometry x="17" y="10" width="590" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n21" value="只占用该书目下仍可借的一册，成功后返回副本编号 CopyID。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=16;fontColor=#1B354A;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="hold" vertex="1">
+          <mxGeometry x="17" y="45" width="590" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="add" value="" style="rounded=0;fillColor=#F1ECFA;strokeColor=#68479A;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="65" y="606" width="620" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="n23" value="04   数据层    /    新增借阅记录" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=19;fontColor=#68479A;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="add" vertex="1">
+          <mxGeometry x="17" y="10" width="590" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n24" value="写入读者和本次分配的 CopyID。两项更改均成功后才请求提交。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=16;fontColor=#1B354A;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="add" vertex="1">
+          <mxGeometry x="17" y="45" width="590" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="rollback" value="" style="rounded=0;fillColor=#FFF2F0;strokeColor=#A6372A;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="789" y="475" width="371" height="114" as="geometry" />
+        </mxCell>
+        <mxCell id="n26" value="事务失败    /    回滚" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=19;fontColor=#A6372A;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="rollback" vertex="1">
+          <mxGeometry x="17" y="10" width="341" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n27" value="读者无资格、图书已借出或写入失败时，撤销本次事务中的更改。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=16;fontColor=#1B354A;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="rollback" vertex="1">
+          <mxGeometry x="17" y="45" width="341" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="handle" value="" style="rounded=0;fillColor=#FFF2F0;strokeColor=#A6372A;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="789" y="629" width="371" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="n29" value="接口层    /    返回失败原因" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=19;fontColor=#A6372A;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="handle" vertex="1">
+          <mxGeometry x="17" y="10" width="341" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n30" value="区分无权限、不可借与系统故障。&#10;客户端不显示借书成功。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=16;fontColor=#1B354A;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="handle" vertex="1">
+          <mxGeometry x="17" y="45" width="341" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="commit" value="" style="rounded=0;fillColor=#E1F4EF;strokeColor=#076D67;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="748" width="670" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="n32" value="05   数据层提交，接口层返回结果" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=19;fontColor=#076D67;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="commit" vertex="1">
+          <mxGeometry x="17" y="10" width="640" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n33" value="确认提交成功后，客户端显示所借副本，按书目刷新可借数量。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=16;fontColor=#1B354A;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="commit" vertex="1">
+          <mxGeometry x="17" y="45" width="640" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="inbad" parent="1" edge="1" source="in" target="bad" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#A6372A;strokeWidth=2;endSize=7;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inok" parent="1" edge="1" source="in" target="auth" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#076D67;strokeWidth=2;endSize=7;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eligible" parent="1" edge="1" source="auth" target="hold" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#076D67;strokeWidth=2;endSize=7;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reserved" parent="1" edge="1" source="hold" target="add" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#076D67;strokeWidth=2;endSize=7;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="write" parent="1" edge="1" source="add" target="commit" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#076D67;strokeWidth=2;endSize=7;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="denied" parent="1" edge="1" source="auth" target="rollback" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#A6372A;strokeWidth=2;endSize=7;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.25;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="746" y="416" />
+              <mxPoint x="746" y="503.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="occupied" parent="1" edge="1" source="hold" target="rollback" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#A6372A;strokeWidth=2;endSize=7;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="savefailed" parent="1" edge="1" source="add" target="rollback" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#A6372A;strokeWidth=2;endSize=7;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.75;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="746" y="648" />
+              <mxPoint x="746" y="560.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="failure" parent="1" edge="1" source="rollback" target="handle" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#A6372A;strokeWidth=2;endSize=7;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n34" value="并发检查&#10;两人同时借最后一本书时，&#10;最多一人借阅成功。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontColor=#15344C;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="794" y="335" width="354" height="109" as="geometry" />
+        </mxCell>
+        <mxCell id="bottom" value="" style="rounded=0;fillColor=#CFDBE4;strokeColor=none;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="859" width="1120" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n36" value="回滚测试    /    模拟借阅记录写入失败。重新查询时，可借数量应与操作前一致，且没有新增借阅记录。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=17;fontColor=#15344C;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="870" width="1120" height="38" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="03 依赖与装配" id="library3">
+    <mxGraphModel page="1" pageScale="1" pageWidth="1200" pageHeight="928" grid="1" gridSize="8" connect="1" arrows="1" background="#FFFFFF" guides="1" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="top" value="" style="rounded=0;fillColor=#076D67;strokeColor=none;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="26" width="8" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" value="LIBRARY SYSTEM    /    P0-17    /    三层架构决策" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontColor=#076D67;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="63" y="22" width="820" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" value="业务层定义接口，启动时传入实现" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=31;fontColor=#15344C;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="62" y="49" width="920" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" value="03   /   03" style="text;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontSize=16;fontColor=#495E71;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="940" y="25" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" value="NFR-003   /   FR-006 示例" style="text;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontSize=16;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="888" y="61" width="272" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="rule" value="" style="rounded=0;fillColor=#CFDBE4;strokeColor=none;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="115" width="1120" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="bottom" value="" style="rounded=0;fillColor=#CFDBE4;strokeColor=none;strokeWidth=1.2;container=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="893" width="1120" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n40" value="验证方法    /    用测试替身替换 SQL 实现，业务层代码保持不变。真实回滚和并发行为仍需连接 SQL Server 进行验证。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="898" width="1120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="t10" value="代码依赖方向" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=21;fontColor=#15344C;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="137" width="1120" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="t11" value="箭头指向代码所依赖的类型。虚线空心三角表示实现接口。下列名称仅用于说明借阅场景。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=17;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="179" width="1120" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="domain" value="" style="rounded=0;strokeColor=#98C5BC;fillColor=#F3FAF8;strokeWidth=1.2;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="407" y="236" width="375" height="375" as="geometry" />
+        </mxCell>
+        <mxCell id="t13" value="业务层   /   定义所需能力" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontColor=#076D67;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="429" y="249" width="321" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="handler" value="" style="rounded=0;strokeColor=#205CA5;fillColor=#EAF2FD;strokeWidth=1.2;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="302" width="277" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="t15" value="LoanHandler" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=21;fontColor=#205CA5;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="handler" vertex="1">
+          <mxGeometry x="6" y="11" width="265" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="t16" value="接口层  ·  接收借阅请求" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#205CA5;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="handler" vertex="1">
+          <mxGeometry x="6" y="50" width="265" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="service" value="" style="rounded=0;strokeColor=#076D67;fillColor=#E1F4EF;strokeWidth=1.2;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="430" y="302" width="330" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="t18" value="LoanService" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=21;fontColor=#076D67;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="service" vertex="1">
+          <mxGeometry x="6" y="11" width="318" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="t19" value="借阅规则与事务范围" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#076D67;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="service" vertex="1">
+          <mxGeometry x="6" y="50" width="318" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="port" value="" style="rounded=0;strokeColor=#076D67;fillColor=#FFFFFF;strokeWidth=1.2;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="430" y="491" width="330" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="t21" value="ILoanStore" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=21;fontColor=#076D67;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="port" vertex="1">
+          <mxGeometry x="6" y="11" width="318" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="t22" value="业务层定义的数据访问接口" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#076D67;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="port" vertex="1">
+          <mxGeometry x="6" y="50" width="318" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="real" value="" style="rounded=0;strokeColor=#68479A;fillColor=#F1ECFA;strokeWidth=1.2;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="865" y="302" width="295" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="t24" value="SqlLoanStore" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=21;fontColor=#68479A;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="real" vertex="1">
+          <mxGeometry x="6" y="11" width="283" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="t25" value="数据层  ·  SQL Server / ODBC" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#68479A;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="real" vertex="1">
+          <mxGeometry x="6" y="50" width="283" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="fake" value="" style="rounded=0;strokeColor=#495E71;fillColor=#F3F6F8;strokeWidth=1.2;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="865" y="491" width="295" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="t27" value="FakeLoanStore" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=21;fontColor=#495E71;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="fake" vertex="1">
+          <mxGeometry x="6" y="11" width="283" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="t28" value="单元测试  ·  模拟读写结果" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="fake" vertex="1">
+          <mxGeometry x="6" y="50" width="283" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="handlerservice" parent="1" edge="1" source="handler" target="service" style="endArrow=open;endFill=1;endSize=10;edgeStyle=none;strokeWidth=2;strokeColor=#205CA5;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="serviceport" parent="1" edge="1" source="service" target="port" style="endArrow=open;endFill=1;endSize=10;edgeStyle=none;strokeWidth=2;strokeColor=#076D67;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="realport" parent="1" edge="1" source="real" target="port" style="endArrow=block;endFill=0;endSize=10;edgeStyle=none;strokeWidth=2;strokeColor=#68479A;dashed=1;exitX=0.22;exitY=1;entryX=1;entryY=0.25;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fakeport" parent="1" edge="1" source="fake" target="port" style="endArrow=block;endFill=0;endSize=10;edgeStyle=none;strokeWidth=2;strokeColor=#495E71;dashed=1;exitX=0;exitY=0.5;entryX=1;entryY=0.75;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t33" value="依赖抽象" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=16;fontColor=#076D67;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="609" y="427" width="145" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="t34" value="运行时如何调用？" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=19;fontColor=#15344C;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="468" width="332" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="t35" value="借阅服务调用 ILoanStore 的方法。&#10;实际执行哪段代码，由构造时传入的&#10;对象决定。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=17;fontColor=#495E71;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="512" width="328" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="sep" value="" style="rounded=0;strokeColor=none;fillColor=#CFDBE4;strokeWidth=1.2;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="645" width="1120" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="t37" value="构造函数注入" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=21;fontColor=#15344C;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="661" width="1090" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="t38" value="服务端启动" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontColor=#68479A;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="715" width="150" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="t39" value="创建 SqlLoanStore，传给 LoanService 的构造函数，再将服务交给 LoanHandler。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontColor=#15344C;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="213" y="715" width="940" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="t40" value="业务单元测试" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontColor=#495E71;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="766" width="150" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="t41" value="创建 FakeLoanStore，传给同一个 LoanService，直接测试借阅规则，无需启动 HTTP 服务。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontColor=#15344C;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="213" y="766" width="940" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="t42" value="生命周期" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontColor=#076D67;fontStyle=1;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="40" y="817" width="150" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="t43" value="持有引用时，数据访问对象必须比服务活得更久。每次借阅事务独立取得连接。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontColor=#15344C;fontStyle=0;fontFamily=Microsoft YaHei;whiteSpace=wrap;html=0;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="213" y="817" width="940" height="34" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

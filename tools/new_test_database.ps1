@@ -1,0 +1,38 @@
+#requires -Version 7.0
+[CmdletBinding()]
+param(
+    [ValidatePattern('^LibrarySystem_Test_[a-zA-Z0-9_]{1,64}$')]
+    [string]$Database = 'LibrarySystem_Test_R1',
+    [ValidatePattern('^\.\\[A-Za-z0-9_]+$')]
+    [string]$Server = '.\SQLEXPRESS'
+)
+$ErrorActionPreference = 'Stop'
+$schema = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../database/scripts/01_schema.sql') -Raw -Encoding utf8
+$seed = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../database/scripts/02_seed.sql') -Raw -Encoding utf8
+$connection = [System.Data.Odbc.OdbcConnection]::new(
+    "Driver={ODBC Driver 18 for SQL Server};Server=$Server;Database=master;Trusted_Connection=Yes;Encrypt=Yes;TrustServerCertificate=Yes;")
+try {
+    $connection.Open()
+    $cmd = $connection.CreateCommand()
+    $cmd.CommandTimeout = 60
+    # 数据库名经过白名单限制；创建失败（含同名竞争）时不会执行任何后续批次。
+    $cmd.CommandText = "SELECT DB_ID(N'$Database')"
+    if ($cmd.ExecuteScalar() -isnot [DBNull]) {
+        throw "Database $Database already exists. No changes made."
+    }
+    $cmd.CommandText = "CREATE DATABASE [$Database]"
+    [void]$cmd.ExecuteNonQuery()
+    Write-Output "Created $Database"
+    $connection.ChangeDatabase($Database)
+    $cmd.CommandText = 'SELECT DB_NAME()'
+    if ($cmd.ExecuteScalar() -cne $Database) { throw 'Unexpected database context' }
+    $cmd.CommandText = $schema
+    [void]$cmd.ExecuteNonQuery()
+    Write-Output '01_schema.sql OK'
+    $cmd.CommandText = $seed
+    [void]$cmd.ExecuteNonQuery()
+    Write-Output '02_seed.sql OK'
+} finally {
+    if ($cmd) { $cmd.Dispose() }
+    $connection.Dispose()
+}

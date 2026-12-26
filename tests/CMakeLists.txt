@@ -1,0 +1,8 @@
+if(TARGET LibraryServer)
+    add_executable(health_service_test health_service_test.cpp)
+    target_link_libraries(health_service_test PRIVATE health_service)
+    add_test(NAME health_service COMMAND health_service_test)
+    add_executable(contracts_test contracts_test.cpp)
+    target_link_libraries(contracts_test PRIVATE library_domain)
+    add_test(NAME module_contracts COMMAND contracts_test)
+endif()

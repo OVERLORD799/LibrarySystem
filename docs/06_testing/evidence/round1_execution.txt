@@ -1,0 +1,342 @@
+LibrarySystem | Round 1 | Windows x64 | Selected command output
+Build paths are normalized to [project]. Server logs contain no connection strings.
+2026-12-26T20:51:17.7091518+08:00
+git version 2.56.1.windows.2
+cmake version 4.3.1-msvc1
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+Available configure presets:
+
+  "msvc-x64"    - LibrarySystem · MSVC x64
+  "server-only"
+  "client-only"
+6.12.1
+ODBC 18 version: 18.7.1.1
+
+--- cold-configure.log ---
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- The CXX compiler identification is MSVC 19.52.37032.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Downloading httplib.h from https://raw.githubusercontent.com/yhirose/cpp-httplib/v0.72.0/httplib.h
+-- Downloading nlohmann/json.hpp from https://raw.githubusercontent.com/nlohmann/json/v3.12.0/single_include/nlohmann/json.hpp
+-- Found ODBC: odbc32.lib
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+-- Looking for pthread_create in pthreads
+-- Looking for pthread_create in pthreads - not found
+-- Looking for pthread_create in pthread
+-- Looking for pthread_create in pthread - not found
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Configuring done (14.4s)
+-- Generating done (0.3s)
+-- Build files have been written to: [project]/build/verification/cold
+
+--- cold-build.log ---
+适用于 .NET Framework MSBuild 版本 18.13.2-1.26607.2+b9476667e
+
+  1>Checking Build System
+  Automatic UIC for target LibraryClient
+  Building Custom Rule [project]/src/server/CMakeLists.txt
+  Building Custom Rule [project]/src/server/CMakeLists.txt
+  Building Custom Rule [project]/tests/CMakeLists.txt
+  1>
+  Building Custom Rule [project]/src/client/CMakeLists.txt
+  contracts_test.cpp
+  config.cpp
+  health_service.cpp
+  main.cpp
+  health_service.vcxproj -> [project]\build\verification\cold\src\server\Release\health_service.lib
+  Building Custom Rule [project]/tests/CMakeLists.txt
+  Building Custom Rule [project]/src/server/CMakeLists.txt
+  health_handler.cpp
+  health_service_test.cpp
+  contracts_test.vcxproj -> [project]\build\verification\cold\tests\Release\contracts_test.exe
+  health_service_test.vcxproj -> [project]\build\verification\cold\tests\Release\health_service_test.exe
+  odbc_health_store.cpp
+  正在生成代码...
+  LibraryClient.vcxproj -> [project]\build\verification\cold\bin\Release\LibraryClient.exe
+  server_infra.vcxproj -> [project]\build\verification\cold\src\server\Release\server_infra.lib
+  health_http.vcxproj -> [project]\build\verification\cold\src\server\Release\health_http.lib
+  Building Custom Rule [project]/src/server/CMakeLists.txt
+  main.cpp
+  LibraryServer.vcxproj -> [project]\build\verification\cold\bin\Release\LibraryServer.exe
+  Building Custom Rule [project]/CMakeLists.txt
+
+--- client-only-configure.log ---
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Configuring done (0.2s)
+-- Generating done (0.1s)
+-- Build files have been written to: [project]/build/client-only
+
+--- client-only-build.log ---
+适用于 .NET Framework MSBuild 版本 18.13.2-1.26607.2+b9476667e
+
+  Automatic UIC for target LibraryClient
+  main.cpp
+  LibraryClient.vcxproj -> [project]\build\client-only\bin\Release\LibraryClient.exe
+
+--- server-only-configure.log ---
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- Configuring done (0.1s)
+-- Generating done (0.1s)
+-- Build files have been written to: [project]/build/server-only
+
+--- server-only-build.log ---
+适用于 .NET Framework MSBuild 版本 18.13.2-1.26607.2+b9476667e
+
+  health_service.vcxproj -> [project]\build\server-only\src\server\Release\health_service.lib
+  contracts_test.vcxproj -> [project]\build\server-only\tests\Release\contracts_test.exe
+  server_infra.vcxproj -> [project]\build\server-only\src\server\Release\server_infra.lib
+  health_http.vcxproj -> [project]\build\server-only\src\server\Release\health_http.lib
+  health_service_test.vcxproj -> [project]\build\server-only\tests\Release\health_service_test.exe
+  main.cpp
+  LibraryServer.vcxproj -> [project]\build\server-only\bin\Release\LibraryServer.exe
+
+--- server-only-ctest.log ---
+Test project [project]/build/server-only
+    Start 1: health_service
+1/2 Test #1: health_service ...................   Passed    0.01 sec
+    Start 2: module_contracts
+2/2 Test #2: module_contracts .................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.03 sec
+
+--- debug-configure.log ---
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Configuring done (0.2s)
+-- Generating done (0.1s)
+-- Build files have been written to: [project]/build/msvc-x64
+
+--- debug-build.log ---
+适用于 .NET Framework MSBuild 版本 18.13.2-1.26607.2+b9476667e
+
+  Automatic UIC for target LibraryClient
+  health_service.vcxproj -> [project]\build\msvc-x64\src\server\Debug\health_service.lib
+  server_infra.vcxproj -> [project]\build\msvc-x64\src\server\Debug\server_infra.lib
+  contracts_test.vcxproj -> [project]\build\msvc-x64\tests\Debug\contracts_test.exe
+  health_service_test.vcxproj -> [project]\build\msvc-x64\tests\Debug\health_service_test.exe
+  main.cpp
+  health_http.vcxproj -> [project]\build\msvc-x64\src\server\Debug\health_http.lib
+  main.cpp
+  LibraryClient.vcxproj -> [project]\build\msvc-x64\bin\Debug\LibraryClient.exe
+  LibraryServer.vcxproj -> [project]\build\msvc-x64\bin\Debug\LibraryServer.exe
+
+--- debug-ctest.log ---
+Test project [project]/build/msvc-x64
+    Start 1: health_service
+1/2 Test #1: health_service ...................   Passed    0.01 sec
+    Start 2: module_contracts
+2/2 Test #2: module_contracts .................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.03 sec
+
+--- release-configure.log ---
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Configuring done (0.2s)
+-- Generating done (0.1s)
+-- Build files have been written to: [project]/build/msvc-x64
+
+--- release-build.log ---
+适用于 .NET Framework MSBuild 版本 18.13.2-1.26607.2+b9476667e
+
+  Automatic UIC for target LibraryClient
+  server_infra.vcxproj -> [project]\build\msvc-x64\src\server\Release\server_infra.lib
+  contracts_test.vcxproj -> [project]\build\msvc-x64\tests\Release\contracts_test.exe
+  health_service.vcxproj -> [project]\build\msvc-x64\src\server\Release\health_service.lib
+  health_service_test.vcxproj -> [project]\build\msvc-x64\tests\Release\health_service_test.exe
+  main.cpp
+  health_http.vcxproj -> [project]\build\msvc-x64\src\server\Release\health_http.lib
+  main.cpp
+  LibraryClient.vcxproj -> [project]\build\msvc-x64\bin\Release\LibraryClient.exe
+  LibraryServer.vcxproj -> [project]\build\msvc-x64\bin\Release\LibraryServer.exe
+
+--- release-ctest.log ---
+Test project [project]/build/msvc-x64
+    Start 1: health_service
+1/2 Test #1: health_service ...................   Passed    0.01 sec
+    Start 2: module_contracts
+2/2 Test #2: module_contracts .................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.03 sec
+--- LibraryServer.exe : dumpbin /DEPENDENTS ---
+WS2_32.dll
+ODBC32.dll
+KERNEL32.dll
+MSVCP140.dll
+VCRUNTIME140.dll
+VCRUNTIME140_1.dll
+api-ms-win-crt-runtime-l1-1-0.dll
+api-ms-win-crt-heap-l1-1-0.dll
+api-ms-win-crt-string-l1-1-0.dll
+api-ms-win-crt-stdio-l1-1-0.dll
+api-ms-win-crt-filesystem-l1-1-0.dll
+api-ms-win-crt-time-l1-1-0.dll
+api-ms-win-crt-math-l1-1-0.dll
+api-ms-win-crt-locale-l1-1-0.dll
+api-ms-win-crt-convert-l1-1-0.dll
+SHA256 96BBC85BA5A60439C2FD7E158A4DF3F15457AB51A2E638C9E283A8F6201CC653
+--- LibraryClient.exe : dumpbin /DEPENDENTS ---
+Qt6Widgets.dll
+Qt6Network.dll
+Qt6Gui.dll
+Qt6Core.dll
+VCRUNTIME140.dll
+VCRUNTIME140_1.dll
+api-ms-win-crt-string-l1-1-0.dll
+api-ms-win-crt-heap-l1-1-0.dll
+api-ms-win-crt-runtime-l1-1-0.dll
+api-ms-win-crt-math-l1-1-0.dll
+api-ms-win-crt-stdio-l1-1-0.dll
+api-ms-win-crt-locale-l1-1-0.dll
+SHELL32.dll
+KERNEL32.dll
+SHA256 7E186208D2702E4F845B667154D3DDEDAAE0EE101150BE83B3349613B348DC84
+
+--- database-create.log ---
+Created LibrarySystem_Test_R1
+01_schema.sql OK
+02_seed.sql OK
+
+--- database-integration.log ---
+DB-02 PASS: 12 invalid writes, inventory, batch copies, lookup, cancellation and rollback
+DB-03 last copy PASS: SQL sessions 62 / 68, observed LCK wait, first=1 second=0
+DB-04 return vs cancel PASS: SQL sessions 62 / 68, observed LCK wait, first=1 second=0
+Fixture restored: 4 seed loans, copy 6 available. Identity gaps are expected.
+
+--- database-after-test.log ---
+TableName NumRows
+--------- -------
+Accounts 4
+BookCategories 3
+BookCopies 6
+Books 4
+Loans 4
+ReaderCategories 3
+Readers 3
+BookID Title CategoryName TotalCopies AvailableCopies
+------ ----- ------------ ----------- ---------------
+1 数据库设计入门 计算机 3 2
+2 山海随笔 文学 2 2
+3 电机控制实验 工程技术 1 1
+4 程序设计习题 计算机 0 0
+LoanID ReaderNumber BookID CopyID LoanStatus
+------ ------------ ------ ------ ----------
+1 R001 1 1 RETURNED
+2 R002 2 4 CANCELLED
+3 R003 1 2 RETURNED
+4 R001 1 2 BORROWED
+DatabaseName VerificationResult
+------------ ------------------
+LibrarySystem_Test_R1 PASS
+SQL verification before: 60371AE51A8CE5D50E9AC0CE7A40899EFCEA3AB3BE2845B885F106DD908A0F7B
+SQL verification after:  60371AE51A8CE5D50E9AC0CE7A40899EFCEA3AB3BE2845B885F106DD908A0F7B
+edition version
+------- -------
+Express Edition (64-bit) 16.0.1000.6
+type_desc n
+--------- -
+CHECK_CONSTRAINT 10
+DEFAULT_CONSTRAINT 5
+FOREIGN_KEY_CONSTRAINT 6
+PRIMARY_KEY_CONSTRAINT 7
+UNIQUE_CONSTRAINT 4
+USER_TABLE 7
+VIEW 1
+name filter_definition
+---- -----------------
+UX_Books_ISBN ([ISBN] IS NOT NULL)
+UX_Accounts_Reader ([ReaderID] IS NOT NULL)
+UX_Loans_ActiveCopy ([LoanStatus]='BORROWED')
+total_accounts enabled_accounts credentials
+-------------- ---------------- -----------
+4 0 0
+name delete_referential_action_desc
+---- ------------------------------
+FK_Accounts_Reader NO_ACTION
+FK_BookCopies_Book NO_ACTION
+FK_Books_Category NO_ACTION
+FK_Loans_Copy NO_ACTION
+FK_Loans_Reader NO_ACTION
+FK_Readers_Category NO_ACTION
+total_user_columns
+------------------
+32
+
+--- Debug-smoke.log ---
+Integration: Debug 2026-12-26T20:48:57.6889892+08:00
+ODBC OK: DB_NAME() matched master, SELECT 1 = 1
+ODBC OK: DB_NAME() matched LibrarySystem_Test_R1, SELECT 1 = 1
+GET http://127.0.0.1:52784/api/health HTTP/1.1 200 {"database":"up","status":"ok"}
+Qt ready exit=0 snapshot=ready.png
+Server confirmed independent HTTP and Qt requests with status 200
+GET http://127.0.0.1:50503/api/health HTTP/1.1 503 {"database":"down","error":{"code":"DB_UNAVAILABLE","message":"数据库暂不可用"},"status":"degraded"}
+Qt unavailable exit=3 snapshot=unavailable.png
+Server confirmed independent HTTP and Qt requests with status 503
+Qt offline exit=4 snapshot=offline.png
+Invalid port rejected. No business route exposed. PASS
+
+--- Debug/ready.stdout.log ---
+Listening on http://127.0.0.1:52784/api/health
+HTTP GET /api/health 200
+Qt GET /api/health 200
+
+--- Debug/unavailable.stdout.log ---
+Listening on http://127.0.0.1:50503/api/health
+HTTP GET /api/health 503
+Qt GET /api/health 503
+
+--- Release-smoke.log ---
+Integration: Release 2026-12-26T20:45:23.3331655+08:00
+ODBC OK: DB_NAME() matched master, SELECT 1 = 1
+ODBC OK: DB_NAME() matched LibrarySystem_Test_R1, SELECT 1 = 1
+GET http://127.0.0.1:18080/api/health HTTP/1.1 200 {"database":"up","status":"ok"}
+Qt ready exit=0 snapshot=ready.png
+Server confirmed independent HTTP and Qt requests with status 200
+GET http://127.0.0.1:60406/api/health HTTP/1.1 503 {"database":"down","error":{"code":"DB_UNAVAILABLE","message":"数据库暂不可用"},"status":"degraded"}
+Qt unavailable exit=3 snapshot=unavailable.png
+Server confirmed independent HTTP and Qt requests with status 503
+Qt offline exit=4 snapshot=offline.png
+Invalid port rejected. No business route exposed. PASS
+
+--- Release/ready.stdout.log ---
+Listening on http://127.0.0.1:18080/api/health
+HTTP GET /api/health 200
+Qt GET /api/health 200
+
+--- Release/unavailable.stdout.log ---
+Listening on http://127.0.0.1:60406/api/health
+HTTP GET /api/health 503
+Qt GET /api/health 503
+
+--- Release/invalid-config.log ---
+Startup failed: Configuration number out of range
+
+--- openapi.log ---
+OpenAPI 3.1: 18 paths, 35 operations, 31 schemas, 338 parameter/body examples validated
+Six invalid request/response examples rejected by schema
+Debug HTTP 200 captured body valid
+Debug HTTP 503 captured body valid
+Release HTTP 200 captured body valid
+Release HTTP 503 captured body valid
+
+--- check_design.py ---
+ER/dictionary: 32 columns and 6 relationships
+LibrarySystem_Test_R1: SQL types, sizes, NULL flags and FK relationships match; all deletes NO_ACTION
+DOC-01: 18 Markdown documents, 209 local links/images, 21 unique requirement rows

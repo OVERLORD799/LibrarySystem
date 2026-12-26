@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>HealthWindow</class>
+ <widget class="QWidget" name="HealthWindow">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>576</width><height>426</height></rect></property>
+  <property name="windowTitle"><string>LibrarySystem · 连接检查</string></property>
+  <layout class="QVBoxLayout" name="outer">
+   <property name="spacing"><number>16</number></property>
+   <property name="leftMargin"><number>32</number></property>
+   <property name="topMargin"><number>28</number></property>
+   <property name="rightMargin"><number>32</number></property>
+   <property name="bottomMargin"><number>28</number></property>
+   <item>
+    <layout class="QHBoxLayout" name="brandRow">
+     <property name="spacing"><number>10</number></property>
+     <item><widget class="QLabel" name="logo"><property name="text"><string/></property></widget></item>
+     <item><widget class="QLabel" name="brand"><property name="text"><string>LibrarySystem</string></property></widget></item>
+     <item><spacer name="headerSpace"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>10</height></size></property></spacer></item>
+     <item><widget class="QLabel" name="contextLabel"><property name="text"><string>图书管理系统  /  客户端</string></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QVBoxLayout" name="summary">
+     <property name="spacing"><number>5</number></property>
+     <item><widget class="QLabel" name="headline"><property name="text"><string>正在检查连接</string></property></widget></item>
+     <item><widget class="QLabel" name="description"><property name="text"><string>正在通过本机服务验证数据库连接。</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QFrame" name="panel">
+     <layout class="QGridLayout" name="readings" columnstretch="0,1,0">
+      <property name="leftMargin"><number>20</number></property>
+      <property name="rightMargin"><number>20</number></property>
+      <property name="topMargin"><number>17</number></property>
+      <property name="bottomMargin"><number>17</number></property>
+      <property name="horizontalSpacing"><number>18</number></property>
+      <property name="verticalSpacing"><number>14</number></property>
+      <item row="0" column="0"><widget class="QLabel" name="clientTitle"><property name="text"><string>客户端</string></property></widget></item>
+      <item row="0" column="1"><widget class="QLabel" name="clientInfo"><property name="text"><string>Qt Widgets</string></property></widget></item>
+      <item row="0" column="2"><widget class="QLabel" name="clientState"><property name="text"><string>已启动</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property></widget></item>
+      <item row="1" column="0" colspan="3"><widget class="Line" name="firstRule"><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+      <item row="2" column="0"><widget class="QLabel" name="serverTitle"><property name="text"><string>本机服务</string></property></widget></item>
+      <item row="2" column="1"><widget class="QLabel" name="serverInfo"><property name="text"><string>127.0.0.1</string></property></widget></item>
+      <item row="2" column="2"><widget class="QLabel" name="serverState"><property name="text"><string>检查中</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property></widget></item>
+      <item row="3" column="0" colspan="3"><widget class="Line" name="secondRule"><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+      <item row="4" column="0"><widget class="QLabel" name="dbTitle"><property name="text"><string>数据库</string></property></widget></item>
+      <item row="4" column="1"><widget class="QLabel" name="dbInfo"><property name="text"><string>SQL Server Express</string></property></widget></item>
+      <item row="4" column="2"><widget class="QLabel" name="dbState"><property name="text"><string>待检查</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property></widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="footer" stretch="1,0">
+     <item><widget class="QLabel" name="lastCheck"><property name="text"><string>正在请求 /api/health</string></property></widget></item>
+     <item><widget class="QPushButton" name="refresh"><property name="text"><string>重新检查</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

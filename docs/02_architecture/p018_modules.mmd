@@ -1,0 +1,35 @@
+flowchart TB
+    subgraph client["客户端 · Qt Widgets"]
+        login["登录界面<br/>FR-001"]
+        admin["管理员主界面<br/>FR-007"]
+        reader["读者主界面<br/>FR-008"]
+    end
+    subgraph server["C++ 服务端"]
+        auth["认证 auth<br/>登录与会话<br/>FR-001"]
+        books["图书 books<br/>类别 · 书目 · 副本<br/>FR-002 / FR-003"]
+        readers["读者 readers<br/>读者类别 · 读者<br/>FR-004 / FR-005"]
+        loans["借阅 loans<br/>借阅操作与记录<br/>FR-006"]
+        infra["共享设施 infra<br/>配置与连接<br/>事务执行"]
+    end
+    login --> auth
+    admin --> books
+    admin --> readers
+    admin -->|全部只读| loans
+    reader -->|仅本人| loans
+    reader -->|选书只读| books
+    auth -.-> infra
+    books -.-> infra
+    readers -.-> infra
+    loans -.-> infra
+    infra --> db[("SQL Server Express")]
+    classDef ui fill:#eff5fc,stroke:#4978a6,color:#15344c
+    classDef biz fill:#dff3ed,stroke:#17796d,color:#105049
+    classDef base fill:#f2edfb,stroke:#7556a1,color:#513179
+    classDef sql fill:#17344c,stroke:#17344c,color:#ffffff
+    class login,admin,reader ui
+    class auth,books,readers,loans biz
+    class infra base
+    class db sql
+    style client fill:#f7faff,stroke:#a0bad1,color:#15344c
+    style server fill:#f8fcfb,stroke:#9abeb8,color:#154b43
+    linkStyle default stroke:#587286,stroke-width:1.5px
