@@ -326,9 +326,11 @@ git status --short --branch --untracked-files=all
 | R1 基线 | `034df1a421320289bfb5a9e40166a7022c31dfc9`，提交信息 `chore: establish R1 project baseline` |
 | 主线及标签 | master 已改为 main。本地标签 `v0.1.0` 与 main 同指 R1 |
 | 当前分支 | `feature/design-sync` 从该基线创建，只有 main 和此分支 |
-| R2-A 设计提交 | `docs: synchronize approved P1 design decisions`，可用 `git rev-list --reverse v0.1.0..feature/design-sync` 定位首个功能分支提交 |
-| 工作区 | 见下方命令可核查当前工作区、未跟踪项和版本关系。构建和本地工具缓存按规则忽略 |
+| R2-A 设计提交 | `8b36559ad57c8bba3bd18d6537e516f07368673c`，提交信息 `docs: synchronize approved P1 design decisions` |
+| 工作区 | 设计提交后 `git status -sb --untracked-files=all` 仅输出 `## feature/design-sync`，无暂存、未暂存或未跟踪项。构建和本地工具缓存按规则忽略 |
 | 远程和历史 | 无远程配置或推送，没有合并到 main，没有改写提交、清空工作区或提前建立后续分支 |
+
+设计提交后另有一次仅更新本报告的交接补记，用于记录上述实际提交号和状态。审查时以 `git rev-parse HEAD` 查看包含补记的分支末端，`git diff --name-only 8b36559 HEAD` 应仅列本报告。
 
 R1 基线按原样保留原执行记录中的行尾空格。仅对 R2-A 增量执行空白检查，不为消除历史提示改写原证据。原 PPT、.vscode/tasks.json、根目录 main.cpp、R1 报告和其证据路径均保留。可按[分支工作流](../05_workflows/git_workflow.md)独立审查。
 
