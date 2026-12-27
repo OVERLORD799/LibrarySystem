@@ -1,0 +1,91 @@
+R5 Agent-2, isolated build, business tree 5f2cb1c2a68aa4d976c5de561b89bb6b6709c1f5.
+CMake 4.3.1-msvc1, Visual Studio 18 2026 x64, Windows SDK 10.0.26100.0.
+The SDK and header cache were read from the main worktree; no build directories were shared.
+Commands run per preset and configuration. Only project-relative paths retained below.
+cmake --preset $preset -B build/r5/$preset -DLIBRARY_DEPS_DIR=$deps -DQt6_DIR=$qt
+The client-only command omits LIBRARY_DEPS_DIR. The server-only command omits Qt6_DIR.
+cmake --build build/r5/$preset --config $config --parallel 4
+ctest --test-dir build/r5/$preset --output-on-failure -C $config -j 4
+dumpbin /NOLOGO /DEPENDENTS <each of the six executables>
+
+2026-12-27T12:15:50.8184142Z Fresh output path build/r5/msvc-x64
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- The CXX compiler identification is MSVC 19.52.37032.0
+
+[2026-12-27T12:17:20+00:00] msvc-x64 Debug
+build/r5/msvc-x64/bin/Debug/LibraryClient.exe SHA-256 8b5c250fa14ee474846e814a5b18eaac485b7387cc72569b7fb9137e777f8678
+Imports: Qt6Widgetsd.dll, Qt6Networkd.dll, Qt6Svgd.dll, Qt6Guid.dll, Qt6Cored.dll, MSVCP140D.dll, VCRUNTIME140_1D.dll, VCRUNTIME140D.dll, ucrtbased.dll, SHELL32.dll, KERNEL32.dll
+build/r5/msvc-x64/bin/Debug/LibraryServer.exe SHA-256 a7639024b32831fb96a4542265065866cc37ca48543ba43fa76b24f2ac4d87b0
+Imports: libsodium.dll, WS2_32.dll, ODBC32.dll, KERNEL32.dll, MSVCP140D.dll, VCRUNTIME140D.dll, VCRUNTIME140_1D.dll, ucrtbased.dll
+ 1/14 Test  #1: health_service ...................   Passed    0.11 sec
+ 2/14 Test  #2: module_contracts .................   Passed    0.11 sec
+ 3/14 Test  #9: books_replies ....................   Passed    0.13 sec
+ 4/14 Test  #7: books_service ....................   Passed    0.13 sec
+ 5/14 Test  #3: business_infra ...................   Passed    0.12 sec
+ 6/14 Test  #8: books_csv ........................   Passed    0.12 sec
+ 7/14 Test  #5: auth_sessions ....................   Passed    0.02 sec
+ 8/14 Test #11: loans_permissions ................   Passed    0.12 sec
+ 9/14 Test #13: loans_closing ....................   Passed    0.01 sec
+10/14 Test #14: loans_recovery ...................   Passed    0.01 sec
+11/14 Test #12: loans_borrow .....................   Passed    0.01 sec
+12/14 Test #10: readers_service ..................   Passed    1.03 sec
+13/14 Test  #4: auth_password ....................   Passed    4.08 sec
+14/14 Test  #6: auth_service .....................   Passed    4.01 sec
+100% tests passed, 0 tests failed out of 14
+Total Test time (real) =   4.11 sec
+
+[2026-12-27T12:16:38+00:00] msvc-x64 Release
+build/r5/msvc-x64/bin/Release/LibraryClient.exe SHA-256 64780ecaf56780db09368551eb394720ad8e872f3848e9f6f93202a90d5fd2ab
+Imports: Qt6Widgets.dll, Qt6Network.dll, Qt6Svg.dll, Qt6Gui.dll, Qt6Core.dll, MSVCP140.dll, VCRUNTIME140.dll, VCRUNTIME140_1.dll, api-ms-win-crt-heap-l1-1-0.dll, api-ms-win-crt-string-l1-1-0.dll, api-ms-win-crt-runtime-l1-1-0.dll, api-ms-win-crt-math-l1-1-0.dll, api-ms-win-crt-stdio-l1-1-0.dll, api-ms-win-crt-locale-l1-1-0.dll, SHELL32.dll, KERNEL32.dll
+build/r5/msvc-x64/bin/Release/LibraryServer.exe SHA-256 69d36556469be835ee91d3df830f4929dd2ce429faea48c3605355ddb7adb260
+Imports: libsodium.dll, WS2_32.dll, ODBC32.dll, KERNEL32.dll, MSVCP140.dll, VCRUNTIME140.dll, VCRUNTIME140_1.dll, api-ms-win-crt-time-l1-1-0.dll, api-ms-win-crt-stdio-l1-1-0.dll, api-ms-win-crt-runtime-l1-1-0.dll, api-ms-win-crt-filesystem-l1-1-0.dll, api-ms-win-crt-heap-l1-1-0.dll, api-ms-win-crt-string-l1-1-0.dll, api-ms-win-crt-math-l1-1-0.dll, api-ms-win-crt-convert-l1-1-0.dll, api-ms-win-crt-locale-l1-1-0.dll
+ 1/14 Test  #1: health_service ...................   Passed    0.40 sec
+ 2/14 Test  #2: module_contracts .................   Passed    0.30 sec
+ 3/14 Test  #3: business_infra ...................   Passed    0.21 sec
+ 4/14 Test  #5: auth_sessions ....................   Passed    0.13 sec
+ 5/14 Test  #7: books_service ....................   Passed    0.22 sec
+ 6/14 Test  #8: books_csv ........................   Passed    0.21 sec
+ 7/14 Test  #9: books_replies ....................   Passed    0.23 sec
+ 8/14 Test #11: loans_permissions ................   Passed    0.11 sec
+ 9/14 Test #12: loans_borrow .....................   Passed    0.01 sec
+10/14 Test #13: loans_closing ....................   Passed    0.01 sec
+11/14 Test #14: loans_recovery ...................   Passed    0.01 sec
+12/14 Test #10: readers_service ..................   Passed    1.04 sec
+13/14 Test  #6: auth_service .....................   Passed    4.11 sec
+14/14 Test  #4: auth_password ....................   Passed    4.24 sec
+100% tests passed, 0 tests failed out of 14
+Total Test time (real) =   4.54 sec
+
+2026-12-27T12:17:25.2342055Z Fresh output path build/r5/client-only
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- The CXX compiler identification is MSVC 19.52.37032.0
+
+[2026-12-27T12:18:07+00:00] client-only Release
+build/r5/client-only/bin/Release/LibraryClient.exe SHA-256 5d734451983668aaf71daad6193c4bad27e42da6ac73a1b4bc1bf77252de4a1b
+Imports: Qt6Widgets.dll, Qt6Network.dll, Qt6Svg.dll, Qt6Gui.dll, Qt6Core.dll, MSVCP140.dll, VCRUNTIME140.dll, VCRUNTIME140_1.dll, api-ms-win-crt-heap-l1-1-0.dll, api-ms-win-crt-string-l1-1-0.dll, api-ms-win-crt-runtime-l1-1-0.dll, api-ms-win-crt-math-l1-1-0.dll, api-ms-win-crt-stdio-l1-1-0.dll, api-ms-win-crt-locale-l1-1-0.dll, SHELL32.dll, KERNEL32.dll
+1/2 Test #1: books_csv ........................   Passed    0.53 sec
+2/2 Test #2: books_replies ....................   Passed    0.11 sec
+100% tests passed, 0 tests failed out of 2
+Total Test time (real) =   0.55 sec
+
+2026-12-27T12:18:08.1632013Z Fresh output path build/r5/server-only
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- The CXX compiler identification is MSVC 19.52.37032.0
+
+[2026-12-27T12:18:36+00:00] server-only Release
+build/r5/server-only/bin/Release/LibraryServer.exe SHA-256 36e2c77a7133d1c52b4e864f8a26854c7e4952e0844d9038f1350792ac542631
+Imports: libsodium.dll, WS2_32.dll, ODBC32.dll, KERNEL32.dll, MSVCP140.dll, VCRUNTIME140.dll, VCRUNTIME140_1.dll, api-ms-win-crt-time-l1-1-0.dll, api-ms-win-crt-stdio-l1-1-0.dll, api-ms-win-crt-runtime-l1-1-0.dll, api-ms-win-crt-filesystem-l1-1-0.dll, api-ms-win-crt-heap-l1-1-0.dll, api-ms-win-crt-string-l1-1-0.dll, api-ms-win-crt-math-l1-1-0.dll, api-ms-win-crt-convert-l1-1-0.dll, api-ms-win-crt-locale-l1-1-0.dll
+ 1/12 Test  #1: health_service ...................   Passed    0.66 sec
+ 2/12 Test  #2: module_contracts .................   Passed    0.58 sec
+ 3/12 Test  #3: business_infra ...................   Passed    0.49 sec
+ 4/12 Test  #5: auth_sessions ....................   Passed    0.16 sec
+ 5/12 Test  #7: books_service ....................   Passed    0.29 sec
+ 6/12 Test  #9: loans_permissions ................   Passed    0.11 sec
+ 7/12 Test #10: loans_borrow .....................   Passed    0.01 sec
+ 8/12 Test #11: loans_closing ....................   Passed    0.01 sec
+ 9/12 Test #12: loans_recovery ...................   Passed    0.01 sec
+10/12 Test  #8: readers_service ..................   Passed    1.03 sec
+11/12 Test  #4: auth_password ....................   Passed    4.27 sec
+12/12 Test  #6: auth_service .....................   Passed    3.92 sec
+100% tests passed, 0 tests failed out of 12
+Total Test time (real) =   4.61 sec
