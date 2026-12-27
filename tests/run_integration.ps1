@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [ValidateSet('Release','Debug')][string]$Configuration='Release',
-    [ValidateSet('setup','http','gui','all','dev')][string]$Suite='all',
+    [ValidateSet('setup','http','gui','all','dev','shutdown')][string]$Suite='all',
     [string]$BuildDirectory='build/msvc-x64'
 )
 $ErrorActionPreference='Stop'

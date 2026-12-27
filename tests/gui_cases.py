@@ -8,7 +8,7 @@ from pathlib import Path
 
 def driver(run, mode, *, screen=None, ratio=None):
     root = Path(__file__).resolve().parents[1]
-    target = root / "build/verification/round2b/gui/bin/Release/LibraryClient.exe"
+    target = root / "build/verification/swarm/gui/bin/Release/LibraryClient.exe"
     output = run.folder / (mode if not screen else f"{screen[0]}_{ratio:.2f}")
     output.mkdir()
     options = dict(output=str(output), mode=mode, admin=run.inputs["demo.admin"],
@@ -35,7 +35,7 @@ def driver(run, mode, *, screen=None, ratio=None):
             deadline = time.monotonic() + 115
             while client.poll() is None and time.monotonic() < deadline:
                 time.sleep(.09)
-                if mode != "flow" or not log.exists():
+                if mode not in ("flow", "shutdown_offline") or not log.exists():
                     continue
                 for line in log.read_text(encoding="utf8").splitlines():
                     if line.startswith("WAIT ") and line not in controls:
@@ -52,10 +52,31 @@ def driver(run, mode, *, screen=None, ratio=None):
             if client.poll() is None:
                 client.kill()
             client.wait(timeout=10)
-    run.passed("Qt Test " + output.name)
+    if mode.startswith("shutdown"):
+        _, ms, ticks = next(s for s in lines if s.startswith("QUIT ")).split()
+        if not 0 <= int(ms) < 2050:
+            raise AssertionError("unbounded shutdown")
+        if mode == "shutdown_delayed" and (int(ms) < 1250 or int(ticks) < 18):
+            raise AssertionError("did not exercise bounded asynchronous close")
+        run.passed(f"Qt Test {mode} close ms={ms} ticks={ticks}")
+    else:
+        run.passed("Qt Test " + output.name)
 
 
-def exercise_gui(run):
+def exercise_gui(run, *, shutdown_only=False):
+    run.stop()
+    run.start(clock=True)
+    log = run.folder / f"server_{run.count}.txt"
+    for i, mode in enumerate(("shutdown_normal", "shutdown_delayed"), 1):
+        run.set_mode("normal" if i == 1 else "slowLogout")
+        driver(run, mode)
+        if log.read_text(encoding="utf8").count("Observed logout and revoked session") != i:
+            raise AssertionError("no proof of server-side revocation")
+    run.set_mode("normal")
+    driver(run, "shutdown_offline")
+    run.start()
+    if shutdown_only:
+        return
     driver(run, "flow")
     for resolution in ((1366, 768), (1920, 1080)):
         for scale in (1.0, 1.25, 1.5):

@@ -2,7 +2,11 @@
 #include <QApplication>
 #include <QAction>
 #include <QDir>
+#include <QElapsedTimer>
+#include <QScrollArea>
+#include <QTableWidget>
 #include <QFile>
+#include <QWindow>
 #include <QInputMethodEvent>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -175,9 +179,18 @@ class Driver {
             click(button);
             require(child<QLabel>(work, "pageTitle")->text() == labels[i], "position");
             if (i) {
-                require(child<QLabel>(work, "pendingLabel")->isVisible(), "planned page missing");
-                if (i == 1) { fit(work); capture(work, admin ? "admin_planned" : "reader_planned"); }
-                click(child<QPushButton>(work, "backHome"));
+                auto* area = qobject_cast<QScrollArea*>(child<QStackedWidget>(work, "pages")->currentWidget());
+                require(area && area->isVisible() && area->widget(), "business page missing");
+                wait([&] {
+                    for (auto* table : area->findChildren<QTableWidget*>()) {
+                        if (table->isVisible() && table->isEnabled() && table->columnCount() > 0 &&
+                            table->rowCount() > 0) { return true; }
+                    }
+                    return false;
+                }, "module table missing, empty or disabled");
+                if (i == 1) { fit(work); capture(work, admin ? "admin_categories" : "reader_catalog"); }
+                click(child<QPushButton>(work, "nav0"));
+                wait([&] { return child<QWidget>(work, "home")->isVisible(); }, "home missing");
             }
         }
         log(admin ? "PASS 6 admin entries" : "PASS 5 reader entries");
@@ -219,11 +232,14 @@ class Driver {
         enter(name_, "");
         enter(password_, "");
         name_->setFocus();
-        QTest::mouseMove(name_, name_->rect().center());
+        // QWindow 重载发送真实 Qt 移动事件。QWidget 重载依赖系统光标和桌面前台。
+        QTest::mouseMove(login_->windowHandle(), name_->mapTo(login_, name_->rect().center()));
         QTest::qWait(30);
+        require(!submit_->underMouse(), "cursor still over button");
         const auto resting = submit_->grab().toImage();
-        QTest::mouseMove(submit_, submit_->rect().center());
+        QTest::mouseMove(login_->windowHandle(), submit_->mapTo(login_, submit_->rect().center()));
         QTest::qWait(60);
+        require(submit_->underMouse(), "Qt move event not delivered");
         require(resting != submit_->grab().toImage(), "hover feedback missing");
         QTest::mousePress(submit_, Qt::LeftButton);
         require(submit_->isDown(), "pressed state");
@@ -263,6 +279,31 @@ public:
                 attempt("demo.admin", "admin");
                 expectMessage("无法连接");
                 capture(login_, "offline");
+            } else if (mode_.startsWith("shutdown")) {
+                auto* work = signIn("demo.admin", "admin", true);
+                if (mode_ == "shutdown_offline") { sync("offline"); }
+                QApplication::setQuitOnLastWindowClosed(true);  // 与正式程序相同
+                auto* ticking = new QTimer(qApp);
+                ticking->setProperty("elapsedTicks", 0);
+                QObject::connect(ticking, &QTimer::timeout, ticking, [ticking] {
+                    ticking->setProperty("elapsedTicks", ticking->property("elapsedTicks").toInt() + 1);
+                });
+                ticking->start(50);
+                QElapsedTimer elapsed;
+                elapsed.start();
+                QObject::connect(qApp, &QCoreApplication::aboutToQuit, qApp,
+                    [output = output_, elapsed, ticking] {
+                        QFile file(output.filePath("ui.txt"));
+                        if (file.open(QFile::Append)) {
+                            file.write(QString("QUIT %1 %2\n").arg(elapsed.elapsed())
+                                       .arg(ticking->property("elapsedTicks").toInt()).toUtf8());
+                        }
+                    });
+                work->close();
+                require(!work->isVisible() && child<QLabel>(work, "accountName")->text().isEmpty(),
+                        "workspace still visible or identity retained");
+                log("PASS " + mode_);
+                return -1;  // 交由实际控制器退出，驱动不能提前终止事件循环。
             } else if (mode_ == "close") {
                 attempt("demo.admin", "admin");
                 login_->close();
@@ -341,7 +382,10 @@ public:
 void startUiDriver(QApplication& app) {
     app.setQuitOnLastWindowClosed(false);
     QTimer::singleShot(200, &app, [&app] {
-        try { app.exit(Driver{}.run()); }
+        try {
+            const int code = Driver{}.run();
+            if (code >= 0) { app.exit(code); }
+        }
         catch (...) { app.exit(13); }
     });
 }

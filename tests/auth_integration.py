@@ -40,7 +40,7 @@ class Run:
         self.args = args
         self.inputs = json.load(sys.stdin)
         require(set(self.inputs) == {ADMIN, READER, CHINESE}, "credential keys")
-        self.folder = ROOT / "build/verification/round2b" / args.configuration / args.suite / uuid.uuid4().hex[:10]
+        self.folder = ROOT / "build/verification/swarm/auth" / args.configuration / args.suite / uuid.uuid4().hex[:10]
         self.folder.mkdir(parents=True)
         self.bin = ROOT / args.build / "bin" / args.configuration
         self.config = ROOT / "config" / ("server.example.json" if args.suite == "dev" else "integration.example.json")
@@ -272,9 +272,9 @@ class Run:
             if self.args.suite in ("http", "all"):
                 from http_cases import exercise
                 exercise(self)
-            if self.args.suite in ("gui", "all"):
+            if self.args.suite in ("shutdown", "gui", "all"):
                 from gui_cases import exercise_gui
-                exercise_gui(self)
+                exercise_gui(self, shutdown_only=self.args.suite == "shutdown")
         finally:
             self.stop()
         require(self.business_data() == before, "loans or inventory changed")
@@ -285,7 +285,7 @@ class Run:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--suite", choices=["dev", "setup", "http", "gui", "all"], required=True)
+    parser.add_argument("--suite", choices=["dev", "setup", "http", "gui", "all", "shutdown"], required=True)
     parser.add_argument("--configuration", choices=["Release", "Debug"], required=True)
     parser.add_argument("--build", required=True)
     try:

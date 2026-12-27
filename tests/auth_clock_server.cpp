@@ -64,7 +64,14 @@ int wmain(int argc, wchar_t** argv) {
     http::configure(server);
     authHandler.registerRoutes(server);
     healthHandler.registerRoutes(server);
-    server.set_post_routing_handler([&](const httplib::Request& request, httplib::Response&) {
+    server.set_post_routing_handler([&](const httplib::Request& request, httplib::Response& response) {
+        if (request.path == "/api/auth/logout" && response.status == 200) {
+            const auto state = sessions.lookup(http::bearer(request), clock());
+            const auto* error = std::get_if<Failure>(&state);
+            if (error && error->code == ErrorCode::unauthenticated) {
+                std::cout << "Observed logout and revoked session" << std::endl;
+            }
+        }
         if (mode == slowLogin && request.path == "/api/auth/login") { std::this_thread::sleep_for(10s); }
         if (mode == slowLogout && request.path == "/api/auth/logout") { std::this_thread::sleep_for(2400ms); }
     });
