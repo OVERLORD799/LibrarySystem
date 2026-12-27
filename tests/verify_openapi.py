@@ -83,6 +83,10 @@ def check_examples():
                 assert '401' in operation['responses']
             else:
                 assert bool(operation['security']) == (operation['x-permission'] != 'public')
+            if args.stage == 'R4':
+                assert operation['x-implementation-status'] == 'implemented', key
+                assert {'400', '413', '415', '500'} <= set(operation['responses']), key
+                assert operation['x-max-body-bytes'] == (655360 if key == 'batchCopies' else 16384), key
             if args.stage == 'R4' and key == 'logout':
                 assert operation['x-max-body-bytes'] == 16384
                 assert set(operation['responses']) == {'200','400','401','413','415','500'}
@@ -146,6 +150,8 @@ def check_examples():
     assert len(routes) == len(target['operations']) == len(operations)
     assert operations == routes, operations.items() ^ routes.items()
     assert implemented == set(target['implemented']), implemented
+    if args.stage == 'R4':
+        assert implemented == set(operations) and len(implemented) == 36
     print(args.stage, 'exact route + permission set matched, implemented:', sorted(implemented))
     print(f"OpenAPI 3.1: {len(spec['paths'])} paths, {len(operations)} operations, "
           f"{len(components['schemas'])} schemas, {examples} parameter/body examples validated")

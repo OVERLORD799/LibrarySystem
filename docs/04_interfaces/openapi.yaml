@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: LibrarySystem 图书管理系统
   version: 0.4.0
-  description: R2-C 检查会话、可离线注销，管理操作按模块集成。示例是独立场景，无可用凭据。日期为 UTC。
+  description: R4 本机服务实现全部 36 项操作，注销仅校验内存会话。示例是独立场景，无可用凭据。日期为 UTC。
 servers:
   - url: http://127.0.0.1:18080
     description: 默认本机服务
@@ -1444,6 +1444,7 @@ paths:
       tags:
         - loans
       operationId: listMyLoans
+      x-max-body-bytes: 16384
       summary: 本人借阅列表
       description: 读者，仅本人。按会话限定本人。默认隐藏撤销项，可查历史。不允许传 readerId。 书名、姓名和图书类别为当前值。历史使用借出时类别、借期快照和固定应还时间，逾期仅作动态标记。 列表示例查询时刻为 2026-11-15T10:00:00.000Z。
       x-requirements:
@@ -1452,7 +1453,7 @@ paths:
         - BR-010
         - BR-012
       x-permission: owner
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security:
         - sessionBearer: []
       parameters:
@@ -1497,6 +1498,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
@@ -1514,7 +1519,7 @@ paths:
         - BR-010
         - BR-012
       x-permission: owner
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security:
         - sessionBearer: []
       parameters: []
@@ -1575,6 +1580,7 @@ paths:
       tags:
         - loans
       operationId: getMyLoan
+      x-max-body-bytes: 16384
       summary: 本人借阅详情
       description: 读者，仅本人。本人可查已撤销记录。超出本人范围统一返回 404。 书名、姓名和图书类别为当前值。历史使用借出时类别、借期快照和固定应还时间，逾期仅作动态标记。
       x-requirements:
@@ -1583,7 +1589,7 @@ paths:
         - BR-010
         - BR-012
       x-permission: owner
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security:
         - sessionBearer: []
       parameters:
@@ -1621,6 +1627,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
@@ -1629,6 +1639,7 @@ paths:
       tags:
         - loans
       operationId: cancelLoan
+      x-max-body-bytes: 16384
       summary: 撤销本人误借
       description: 读者，仅本人。逻辑删除。仅处理本人满足条件的 BORROWED 记录，释放原副本，保留撤销时间。 书名、姓名和图书类别为当前值。历史使用借出时类别、借期快照和固定应还时间，逾期仅作动态标记。 可信 UTC 在借出后 0 至 10 分钟内，含两端。超时只能正常归还。
       x-requirements:
@@ -1640,7 +1651,7 @@ paths:
         - BR-007
         - BR-008
       x-permission: owner
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security:
         - sessionBearer: []
       parameters:
@@ -1680,6 +1691,10 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/CloseConflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
@@ -1689,6 +1704,7 @@ paths:
       tags:
         - loans
       operationId: returnLoan
+      x-max-body-bytes: 16384
       summary: 本人归还
       description: 读者，仅本人。无请求体。仅 BORROWED 可归还，原副本与记录在同一事务内更新。 书名、姓名和图书类别为当前值。历史使用借出时类别、借期快照和固定应还时间，逾期仅作动态标记。 不受撤销时限、当前额度或 isActive 限制。
       x-requirements:
@@ -1699,7 +1715,7 @@ paths:
         - BR-012
         - BR-007
       x-permission: owner
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security:
         - sessionBearer: []
       parameters:
@@ -1739,6 +1755,10 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/LoanNotActive'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
@@ -1748,6 +1768,7 @@ paths:
       tags:
         - loans
       operationId: listAllLoans
+      x-max-body-bytes: 16384
       summary: 全体借阅记录查询
       description: 系统管理员，只读。允许按读者、书目、副本和状态组合筛选，默认包含已撤销记录。无写权限。 书名、姓名和图书类别为当前值。历史使用借出时类别、借期快照和固定应还时间，逾期仅作动态标记。 列表示例查询时刻为 2026-11-15T10:00:00.000Z。
       x-requirements:
@@ -1757,7 +1778,7 @@ paths:
         - BR-010
         - BR-012
       x-permission: staff_read
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security:
         - sessionBearer: []
       parameters:
@@ -1802,6 +1823,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
@@ -1811,6 +1836,7 @@ paths:
       tags:
         - loans
       operationId: getAnyLoan
+      x-max-body-bytes: 16384
       summary: 全体借阅记录详情
       description: 系统管理员，只读。允许查看任一状态的借阅详情，禁止代办。 书名、姓名和图书类别为当前值。历史使用借出时类别、借期快照和固定应还时间，逾期仅作动态标记。
       x-requirements:
@@ -1820,7 +1846,7 @@ paths:
         - BR-010
         - BR-012
       x-permission: staff_read
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security:
         - sessionBearer: []
       parameters:
@@ -1858,6 +1884,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':

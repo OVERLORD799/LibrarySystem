@@ -335,6 +335,13 @@
         "getReader",
         "updateReader",
         "deleteReader",
+        "listMyLoans",
+        "borrowBook",
+        "getMyLoan",
+        "cancelLoan",
+        "returnLoan",
+        "listAllLoans",
+        "getAnyLoan",
         "batchCopies"
       ],
       "seed": {

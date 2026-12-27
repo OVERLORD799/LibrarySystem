@@ -1,6 +1,6 @@
 # 客户端与服务端接口约定
 
-**本机服务已注册 29 / 36 项操作。** 参数、请求体、响应、例子和错误码以 [OpenAPI 3.1.0 文件](openapi.yaml) 为准，格式依据 [OpenAPI 3.1 规范](https://spec.openapis.org/oas/v3.1.0.html)。内部调用见[模块接口](module_interfaces.md)。
+**本机服务已注册 36 / 36 项操作。** 参数、请求体、响应、例子和错误码以 [OpenAPI 3.1.0 文件](openapi.yaml) 为准，格式依据 [OpenAPI 3.1 规范](https://spec.openapis.org/oas/v3.1.0.html)。内部调用见[模块接口](module_interfaces.md)。
 
 ## 1. 请求与返回
 
@@ -60,13 +60,13 @@
 | GET | `/api/readers/{readerId}` | 查询读者资料 | admin | {readerId} | — | 200 Reader | 400、401、403、404、413、415、500、503 | FR-005 BR-005 | implemented |
 | PUT | `/api/readers/{readerId}` | 修改读者资料 | admin | {readerId} | ReaderInput | 200 Reader | 400、401、403、404、409、413、415、500、503 | FR-005 BR-005 | implemented |
 | DELETE | `/api/readers/{readerId}` | 删除读者资料 | admin | {readerId} | — | 200 Ack | 400、401、403、404、409、413、415、500、503 | FR-005 BR-003 BR-008 BR-006 | implemented |
-| GET | `/api/loans` | 本人借阅列表 | owner | page、pageSize、bookId、copyId、status、includeCancelled | — | 200 LoanPage | 400、401、403、500、503 | FR-006 BR-001 BR-010 BR-012 | planned |
-| POST | `/api/loans` | 本人借书 | owner | — | BorrowRequest | 201 ActiveLoan | 400、401、403、404、409、413、415、500、503 | FR-006 BR-001 BR-003 BR-010 BR-012 | planned |
-| GET | `/api/loans/{loanId}` | 本人借阅详情 | owner | {loanId} | — | 200 Loan | 400、401、403、404、500、503 | FR-006 BR-001 BR-010 BR-012 | planned |
-| DELETE | `/api/loans/{loanId}` | 撤销本人误借 | owner | {loanId} | — | 200 CancelledLoan | 400、401、403、404、409、500、503 | FR-006 BR-001 BR-003 BR-010 BR-012 BR-007 BR-008 | planned |
-| POST | `/api/loans/{loanId}/return` | 本人归还 | owner | {loanId} | — | 200 ReturnedLoan | 400、401、403、404、409、500、503 | FR-006 BR-001 BR-003 BR-010 BR-012 BR-007 | planned |
-| GET | `/api/admin/loans` | 全体借阅记录查询 | staff_read | page、pageSize、readerId、bookId、copyId、status | — | 200 LoanPage | 400、401、403、500、503 | FR-006 FR-007 BR-001 BR-010 BR-012 | planned |
-| GET | `/api/admin/loans/{loanId}` | 全体借阅记录详情 | staff_read | {loanId} | — | 200 Loan | 400、401、403、404、500、503 | FR-006 FR-007 BR-001 BR-010 BR-012 | planned |
+| GET | `/api/loans` | 本人借阅列表 | owner | page、pageSize、bookId、copyId、status、includeCancelled | — | 200 LoanPage | 400、401、403、413、415、500、503 | FR-006 BR-001 BR-010 BR-012 | implemented |
+| POST | `/api/loans` | 本人借书 | owner | — | BorrowRequest | 201 ActiveLoan | 400、401、403、404、409、413、415、500、503 | FR-006 BR-001 BR-003 BR-010 BR-012 | implemented |
+| GET | `/api/loans/{loanId}` | 本人借阅详情 | owner | {loanId} | — | 200 Loan | 400、401、403、404、413、415、500、503 | FR-006 BR-001 BR-010 BR-012 | implemented |
+| DELETE | `/api/loans/{loanId}` | 撤销本人误借 | owner | {loanId} | — | 200 CancelledLoan | 400、401、403、404、409、413、415、500、503 | FR-006 BR-001 BR-003 BR-010 BR-012 BR-007 BR-008 | implemented |
+| POST | `/api/loans/{loanId}/return` | 本人归还 | owner | {loanId} | — | 200 ReturnedLoan | 400、401、403、404、409、413、415、500、503 | FR-006 BR-001 BR-003 BR-010 BR-012 BR-007 | implemented |
+| GET | `/api/admin/loans` | 全体借阅记录查询 | staff_read | page、pageSize、readerId、bookId、copyId、status | — | 200 LoanPage | 400、401、403、413、415、500、503 | FR-006 FR-007 BR-001 BR-010 BR-012 | implemented |
+| GET | `/api/admin/loans/{loanId}` | 全体借阅记录详情 | staff_read | {loanId} | — | 200 Loan | 400、401、403、404、413、415、500、503 | FR-006 FR-007 BR-001 BR-010 BR-012 | implemented |
 | POST | `/api/copies/batch` | 跨书目预览或整批录入副本 | admin | — | CopyBatchRequest | 200 BatchPreview、201 CreatedCopies | 400、401、403、413、415、500、503 | FR-003 BR-003 BR-011 | implemented |
 
 ## 4. 联调与业务示例
