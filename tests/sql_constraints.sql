@@ -8,6 +8,7 @@ IF DB_NAME() NOT LIKE N'LibrarySystem[_]Test[_]R2B[_]Regression%' OR NOT EXISTS 
     AND CONVERT(nvarchar(32), value)=N'round2a')
     OR NOT EXISTS (SELECT 1 FROM sys.extended_properties WHERE class=0 AND name='LibrarySystemFixture'
                    AND CONVERT(nvarchar(32),value)='round2a-seed')
+    OR EXISTS (SELECT 1 FROM dbo.Accounts WHERE IsEnabled=1 OR PasswordHash IS NOT NULL)
     THROW 51100, 'Wrong integration database', 1;
 
 -- 仅测试固定语句，不拼接外部输入。每例必须触发预期的 SQL Server 约束错误。
@@ -205,6 +206,38 @@ END TRY
 BEGIN CATCH
     IF XACT_STATE()<>0 ROLLBACK TRANSACTION;
     THROW;
+END CATCH;
+
+-- DB-14 按正 smallint 两端写入规则与借期快照，随后只接受实际列转换的溢出错误。
+DECLARE @bound int=1, @atBound datetime2(3)='2026-11-15T10:00:00.000';
+WHILE @bound<=32767
+BEGIN
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        UPDATE dbo.ReaderCategories SET MaxBorrowCount=@bound,BorrowPeriodDays=@bound WHERE ReaderCategoryID=1;
+        IF @@ROWCOUNT<>1 THROW 51140,'Rule row missing',1;
+        INSERT dbo.Loans(ReaderID,CopyID,LoanStatus,BorrowedAt,ReturnedAt,DueAt,ReaderCategorySnapshot,BorrowPeriodDaysSnapshot)
+            VALUES(3,6,'RETURNED',@atBound,DATEADD(second,1,@atBound),DATEADD(day,@bound,@atBound),N'测试',@bound);
+        IF NOT EXISTS (SELECT 1 FROM dbo.Loans WHERE LoanID=SCOPE_IDENTITY() AND BorrowPeriodDaysSnapshot=@bound)
+            OR NOT EXISTS (SELECT 1 FROM dbo.ReaderCategories WHERE ReaderCategoryID=1
+                           AND MaxBorrowCount=@bound AND BorrowPeriodDays=@bound)
+            THROW 51141,'Rule boundary mismatch',1;
+        ROLLBACK TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE()<>0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH;
+    SET @bound=CASE WHEN @bound=1 THEN 32767 ELSE 32768 END;
+END;
+BEGIN TRY
+    BEGIN TRANSACTION;
+    UPDATE dbo.ReaderCategories SET MaxBorrowCount=@bound WHERE ReaderCategoryID=1;
+    THROW 51142,'Out of range rule accepted',1;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE()<>0 ROLLBACK TRANSACTION;
+    IF ERROR_NUMBER()<>220 OR CHARINDEX('32768',ERROR_MESSAGE())=0 THROW;
 END CATCH;
 
 -- DB-11A 正常批次。此处出现任何异常，包括 547，都必须报告失败。

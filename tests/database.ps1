@@ -104,7 +104,7 @@ try {
     $manifest = Get-Content (Join-Path $PSScriptRoot 'baselines.json') -Raw | ConvertFrom-Json -AsHashtable
     $stage=$manifest.stages['R2-A']
     $guard = @"
-SELECT CASE WHEN EXISTS (SELECT 1 FROM sys.extended_properties
+SELECT CASE WHEN DB_NAME()=N'$Database' AND EXISTS (SELECT 1 FROM sys.extended_properties
     WHERE class=0 AND name=N'LibrarySystemSchema' AND CONVERT(nvarchar(32),value)=N'$($stage.schema)')
     AND EXISTS (SELECT 1 FROM sys.extended_properties
     WHERE class=0 AND name=N'LibrarySystemFixture' AND CONVERT(nvarchar(32),value)=N'$($stage.fixture)')
@@ -133,12 +133,28 @@ SELECT CASE WHEN EXISTS (SELECT 1 FROM sys.extended_properties
         (Invoke-ScalarTest $a "SELECT AccountID FROM dbo.Accounts WHERE RoleCode='ADMIN'") -ne $adminId) {
         throw 'Repeated preset changed the account'
     }
-    Write-Output 'DB-07 PASS: seed projections, disabled accounts, repeated preset preserves admin ID'
+    # 重放必须在脚本头部按预期错误号拒绝。外层事务兜底，不把其他失败当作保护生效。
+    foreach ($test in @(@('01_schema.sql',51001), @('02_seed.sql',51003), @('05_auth_environment.sql',51200))) {
+        $batch = Get-Content (Join-Path $PSScriptRoot "../database/scripts/$($test[0])") -Raw -Encoding utf8
+        $outer = $a.BeginTransaction()
+        try {
+            [void](Invoke-ScalarTest $a $batch $outer)
+            throw "Existing fixture accepted $($test[0])"
+        } catch [System.Data.Odbc.OdbcException] {
+            if ($test[1] -notin $_.Exception.Errors.NativeError) { throw }
+        } finally {
+            if ($outer.Connection) { $outer.Rollback() }
+            $outer.Dispose()
+        }
+    }
+    if ((Invoke-ScalarTest $a $guard) -ne 1) { throw 'Replay guard changed the fixture' }
+    Write-Output 'DB-07 PASS: disabled and uncredentialed, preset ID preserved, replays rejected 51001/51003/51200'
     $constraintSql = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'sql_constraints.sql') -Raw -Encoding utf8
     if ((Invoke-ScalarTest $a $constraintSql) -ne "PASS:$($stage.invalidWrites)") { throw 'SQL assertions failed' }
     Write-Output "DB-02 PASS: $($stage.invalidWrites) invalid writes, inventory, categories, FK rollback"
     Write-Output 'DB-08/09 PASS: UTC 599000/600000/600001 ms, immutable terms, live joins, overdue and limit'
     Write-Output 'DB-10 PASS: duplicate login rollback and no-history account/reader cleanup'
+    Write-Output 'DB-14 PASS: positive smallint 1 and 32767 accepted, 32768 rejected and rolled back'
     Write-Output 'DB-11A PASS: 600+400 copies, inventory counts and explicit rollback'
     Write-Output 'DB-11B PASS: first row confirmed, second row FK_BookCopies_Book 547, no partial batch'
 

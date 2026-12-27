@@ -8,10 +8,10 @@ const docs = path.join(root, 'docs');
 const ext = process.env.MERMAID_PREVIEW_DIR || path.join(os.homedir(), '.vscode', 'extensions',
     'vstirbu.vscode-mermaid-preview-2.2.2');
 const bundle = path.resolve(ext, 'out/svelte/bundle.js');
-const dest = path.resolve(root, 'build/verification/round2a/diagrams');
+const dest = path.resolve(root, 'build/verification/round2b/diagrams');
 const publish = process.argv.includes('--publish');
-const selected = new Set(['layers', 'borrow', 'loan_state', 'copy_batch', 'session_state']);
-const reports = path.join(docs, '06_testing/evidence/round2a');
+const selected = new Set(['auth_sequence', 'er_diagram', 'session_state', 'layers']);
+const reports = path.join(docs, '06_testing/evidence/round2b');
 const diagrams = fs.readdirSync(docs, {recursive: true}).filter(f => f.endsWith('.mmd')).sort();
 const required = ['function_structure','layers','p018_modules','er_diagram','auth_sequence',
     'session_state','borrow','loan_state','return','cancel','copy_batch','reader_account'];
@@ -73,7 +73,6 @@ async function render(browser, file) {
             'node overlaps',data.overlaps.length,'label overflows',data.clipped.length);
         if (data.overlaps.length || data.clipped.length) throw Error(JSON.stringify([data.overlaps,data.clipped]));
         if (publish && selected.has(name)) fs.writeFileSync(path.join(reports,name+'.png'),png);
-        if (publish && name==='er_diagram') fs.writeFileSync(path.join(docs,'03_database/er_diagram.png'),png);
     } finally {await page.close();}
 }
 (async()=>{

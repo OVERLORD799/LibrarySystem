@@ -4,6 +4,7 @@ param(
     [ValidateSet('Release','Debug')][string]$Configuration='Release',
     [string]$Config,
     [switch]$ServerOnly,
+    [switch]$PassThru,
     [switch]$StopServer
 )
 $ErrorActionPreference='Stop'
@@ -67,8 +68,11 @@ try {
         @{id=$app.Id; started=$app.StartTime.ToUniversalTime().Ticks; config=(Get-FileHash -LiteralPath $file).Hash} |
             ConvertTo-Json | Set-Content -LiteralPath $record -Encoding utf8
     }
+    $window = if (!$ServerOnly) { Start-Process -FilePath $client -ArgumentList @('--port',$port) -PassThru }
+    if ($PassThru) {
+        return [pscustomobject]@{Server=$app; Client=$window; StartedServer=$created}
+    }
     Write-Output "本机服务与数据库连接正常，端口 $port，进程 $($app.Id)。"
-    if (!$ServerOnly) { Start-Process -FilePath $client -ArgumentList @('--port',$port) }
 } catch {
     if ($created -and !$app.HasExited) { $app.Kill(); $app.WaitForExit() }
     throw
