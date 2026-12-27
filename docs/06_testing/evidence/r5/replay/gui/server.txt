@@ -1,0 +1,14 @@
+Listening on http://127.0.0.1:51725/api/health
+HTTP GET /api/health 200
+Qt GET /api/health 200
+ODBC op=2 SQLSTATE=23000 native=2627
+ODBC op=2 SQLSTATE=01000 native=3621
+HTTP GET /api/health 401
+Qt GET /api/health 200
+HTTP GET /api/health 401
+Qt GET /api/health 200
+Qt GET /api/health 200
+Qt GET /api/health 200
+Qt GET /api/health 200
+Qt GET /api/health 200
+Qt GET /api/health 200

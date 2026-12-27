@@ -1,0 +1,18 @@
+Platform windows mode dropdowns
+DPR 1.25
+Desktop physical 2560x1440
+Chinese font Microsoft YaHei UI
+PNG login 1230x750
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+PASS bookCategory full result=107
+PASS editBook full options and unchanged selection after cancel
+PASS bookCategoryFilter full result=107
+PASS bookCategory full result=107
+PASS readerCategory full result=108
+PASS editReader full options and unchanged selection after cancel
+PASS categoryFilter full result=108
+PASS readerCategory full result=108
+PASS loanCategory full result=107
+PASS dropdowns

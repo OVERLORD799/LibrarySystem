@@ -1,14 +1,14 @@
 #requires -Version 5.1
-# Accept only the five reserved fresh destinations. Never reuse an existing database.
+# Accept only the six reserved fresh destinations. Never reuse an existing database.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Project,
-    [Parameter(Mandatory)][ValidateSet('Auth','Books','Readers','Loans','BusinessE2E')][string]$Module
+    [Parameter(Mandatory)][ValidateSet('Auth','Books','Readers','Loans','BusinessE2E','Gui')][string]$Module
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $Project 'tools/release_database/common.ps1')
 $name = 'LibrarySystem_Test_R2B_Regression_R5' + $Module
-$fixture = if ($Module -ceq 'Auth') { 'round2b-integration' } else { 'business-' + $Module.ToLowerInvariant() }
+$fixture = if ($Module -ceq 'Auth') { 'round2b-integration' } elseif ($Module -ceq 'Gui') { 'business-businesse2e' } else { 'business-' + $Module.ToLowerInvariant() }
 $source = Join-Path $Project 'database/scripts'
 $db = Open-LibraryCourseConnection
 try {

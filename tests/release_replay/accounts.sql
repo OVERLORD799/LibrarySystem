@@ -4,7 +4,7 @@ SET XACT_ABORT ON;
 IF DB_NAME()<>@dbName OR @@TRANCOUNT<>1 OR DB_NAME() NOT IN (
     N'LibrarySystem_Test_R2B_Regression_R5Auth',N'LibrarySystem_Test_R2B_Regression_R5Books',
     N'LibrarySystem_Test_R2B_Regression_R5Readers',N'LibrarySystem_Test_R2B_Regression_R5Loans',
-    N'LibrarySystem_Test_R2B_Regression_R5BusinessE2E')
+    N'LibrarySystem_Test_R2B_Regression_R5BusinessE2E',N'LibrarySystem_Test_R2B_Regression_R5Gui')
     OR NOT EXISTS (SELECT 1 FROM sys.extended_properties WHERE class=0 AND name='LibrarySystemSchema'
                    AND CONVERT(nvarchar(32),value)=N'round2b')
     OR NOT EXISTS (SELECT 1 FROM sys.extended_properties WHERE class=0 AND name='LibrarySystemFixture'

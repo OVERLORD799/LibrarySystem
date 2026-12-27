@@ -1,14 +1,15 @@
 #requires -Version 5.1
 # Read only. Run after all six suites have stopped their own servers.
-param([string]$Project = (Join-Path $PSScriptRoot '../..'))
+param([string]$Project = (Join-Path $PSScriptRoot '../..'), [switch]$Gui)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $Project 'tools/release_database/common.ps1')
 $db = Open-LibraryCourseConnection
 try {
     $run = $null
-    foreach ($module in 'Auth','Books','Readers','Loans','BusinessE2E') {
+    $modules = if ($Gui) { 'Gui' } else { 'Auth','Books','Readers','Loans','BusinessE2E' }
+    foreach ($module in $modules) {
         $name = 'LibrarySystem_Test_R2B_Regression_R5' + $module
-        $fixture = if ($module -ceq 'Auth') { 'round2b-integration' } else { 'business-' + $module.ToLowerInvariant() }
+        $fixture = if ($module -ceq 'Auth') { 'round2b-integration' } elseif ($module -ceq 'Gui') { 'business-businesse2e' } else { 'business-' + $module.ToLowerInvariant() }
         $db.ChangeDatabase($name)
         $id = Invoke-LibrarySql $db @'
 IF DB_NAME()<>@dbName
@@ -47,5 +48,6 @@ SELECT CONCAT('BookCategories=',(SELECT COUNT(*) FROM dbo.BookCategories),
 '@
         "PASS $name $counts"
     }
-    'PASS all five DBCC CHECKDB, shared replay identity, inventory, reader accounts, terms, constraints and trigger cleanup.'
+    if ($Gui) { 'PASS GUI DBCC CHECKDB, replay identity, inventory, reader accounts, terms, constraints and trigger cleanup.' }
+    else { 'PASS all five DBCC CHECKDB, shared replay identity, inventory, reader accounts, terms, constraints and trigger cleanup.' }
 } finally { $db.Dispose() }

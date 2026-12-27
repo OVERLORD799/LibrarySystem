@@ -1,4 +1,4 @@
-"""Replay the existing HTTP assertions against five fresh local databases. Single use, no credential files."""
+"""Replay the existing HTTP or Qt assertions against dedicated fresh local databases. Single use, no credential files."""
 import argparse
 import collections
 import io
@@ -17,13 +17,13 @@ from fixtures import HERE, MODULES, NAMES, compile_clocks, credentials, material
 ROOT = HERE.parents[1]
 
 
-def fresh():
-    checks = " OR ".join(f"DB_ID(N'{name}') IS NOT NULL" for name in NAMES.values())
+def fresh(modules):
+    checks = " OR ".join(f"DB_ID(N'{name}') IS NOT NULL" for name in (NAMES[module] for module in modules))
     result = subprocess.run(["sqlcmd", "-S", r".\SQLEXPRESS", "-E", "-C", "-b", "-d", "master", "-Q",
                              f"IF {checks} THROW 51722,'At least one replay database already exists.',1;"],
                             capture_output=True, timeout=15)
     if result.returncode:
-        raise SystemExit("Cannot confirm five unused names. No replay attempted.")
+        raise SystemExit("Cannot confirm unused names. No replay attempted.")
 
 
 def rollup(events):
@@ -37,18 +37,28 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--project", type=Path, default=ROOT, help="Read-only source tree of the Release build")
     parser.add_argument("--build", default="build/r5/rc")
-    parser.add_argument("--create", action="store_true", required=True, help="Create the five exact reserved databases")
+    parser.add_argument("--gui-build", help="Run only the full business_gui suite on a fresh GUI-only database")
+    parser.add_argument("--create", action="store_true", required=True, help="Create only the exact reserved destinations")
     args = parser.parse_args()
-    fresh()
+    modules = ("Gui",) if args.gui_build else MODULES
+    fresh(modules)
     project = args.project.resolve()
     rc = (project / args.build).resolve()
     binary = rc / "bin/Release"
     server_hash = sha(binary / "LibraryServer.exe")
     nonce = uuid.uuid4().hex
-    stage = ROOT / ("build/r5/http_" + uuid.uuid4().hex[:10])
-    sources = materialize(project, stage)
-    compile_clocks(project, rc, stage)
+    kind = "gui" if args.gui_build else "http"
+    stage = ROOT / ("build/r5/" + kind + "_" + uuid.uuid4().hex[:10])
+    sources = materialize(project, stage, gui=bool(args.gui_build))
+    if not args.gui_build:
+        compile_clocks(project, rc, stage)
     summary = {"serverSha256": server_hash, "sources": sources, "suites": {}}
+    if args.gui_build:
+        gui_build = (project / args.gui_build).resolve()
+        client = gui_build / "bin/Release/LibraryClient.exe"
+        summary["clientSha256"] = sha(client)
+        if not (client.parent / "platforms/qwindows.dll").is_file():
+            raise ValueError("Missing Qt Windows platform plugin")
     print("Evidence workspace:", stage.relative_to(ROOT).as_posix(), flush=True)
     sys.path[:0] = [str(stage / "tests"), str(project / "build/verification/openapi_tool")]
     import auth_integration as auth
@@ -73,10 +83,11 @@ def main():
         def log(self, text):
             # The extra-long isolated DB name looks like a bearer credential to the original leak detector.
             # Keep that detector unchanged and compact only this exact database identifier in logs.
-            super().log(text.replace(self.db, "R5" + self.args.module))
+            super().log(text if args.gui_build else text.replace(self.db, "R5" + self.args.module))
 
     def run_suite(module, suite, inputs):
-        options = SimpleNamespace(module=module, suite=suite, configuration="Release", build="build", gui_build=None)
+        original_module = "BusinessE2E" if module == "Gui" else module
+        options = SimpleNamespace(module=original_module, suite=suite, configuration="Release", build="build", gui_build=None)
         runner = AuthReplay if module == "Auth" else BusinessReplay
         original = sys.stdin
         try:
@@ -94,6 +105,9 @@ def main():
         else:
             case = "review_cases.py" if suite == "review" else (
                 "e2e/http_cases.py" if module == "BusinessE2E" else module.lower() + "/http_cases.py")
+            if module == "Gui":
+                run.gui_build = gui_build
+                case = "business_gui.py"
             file = stage / "tests" / case
             sys.path.insert(0, str(file.parent))
             try:
@@ -106,6 +120,9 @@ def main():
             run.finish()
             groups = run.groups
         auth.require(server_hash == sha(binary / "LibraryServer.exe"), "Release binary changed")
+        if module == "Gui":
+            auth.require(summary["clientSha256"] == sha(client), "Qt Test binary changed")
+            summary["captured"] = {p.relative_to(run.folder).as_posix(): sha(p) for p in sorted(run.folder.rglob("*.png"))}
         key = "review" if suite == "review" else module.lower()
         summary["suites"][key] = {"database": run.db, "groups": groups, "requests": len(run.events),
                                    "schemaChecks": len(run.checks), "counts": rollup(run.events)}
@@ -114,10 +131,11 @@ def main():
             (stage / "cases.json").write_bytes((run.folder / "cases.json").read_bytes())
 
     failures = []
-    for module in MODULES:
+    for module in modules:
         print("Preparing", NAMES[module], flush=True)
         inputs = credentials(binary, module, project, nonce)
-        for suite in (("http", "review") if module == "BusinessE2E" else ("http",)):
+        suites = ("http", "review") if module == "BusinessE2E" else (kind,)
+        for suite in suites:
             try:
                 run_suite(module, suite, inputs)
             except Exception as error:
@@ -133,7 +151,7 @@ def main():
         inputs.clear()
     if failures:
         raise SystemExit("Failed suites: " + str(len(failures)))
-    print("All six suites passed.")
+    print("Business GUI suite passed." if args.gui_build else "All six suites passed.")
 
 
 if __name__ == "__main__":

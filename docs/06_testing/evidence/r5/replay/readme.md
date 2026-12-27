@@ -29,3 +29,18 @@
 python -B -X utf8 tests/release_replay/replay.py --project ../library_system --create
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./tests/release_replay/verify.ps1 -Project ../library_system
 ```
+
+## 追加原始 Qt 业务回放
+
+2026-12-27 独占桌面时使用另一全新库 `LibrarySystem_Test_R2B_Regression_R5Gui`，未复用上述五库的密码或数据。程序直接取自主工作树 `build/r5/rc/bin/Release/LibraryServer.exe` 和 `build/r5/gui/bin/Release/LibraryClient.exe`，后者为启用 Qt Test 的真实应用。使用 Windows 平台、2560×1440 实际桌面和 125% 缩放。[两程序与测试输入、窗口摘要](gui/replay.json)记录了原始 SHA-256。五份测试文件中仅数据库定位和对应的隔离校验变更，反向替换后字节一致，`tests/business_gui.py` 和 `tests/gui_cases.py` 原件直接运行。
+
+- [运行结果](gui/gui.txt)共通过 23 组。辅助脚本另有 23 个 API 请求用于联查和建立对照，未统计 Qt 客户端内部总请求量，也没有加进 HTTP 套件的 1,227 条。
+- [原生业务窗口](gui/business.txt)完成 17 个 SQL 同步点。UI-02 的基础资料四组完整增查改删，读者借阅、归还和撤销、管理员历史与明细均已核对。REV-09 的取消后立即重新删除同一读者及 REV-01 的同显示值身份区分均已复现并通过。UI-03 两次预览不写入，提交后 1→2→22 册。UI-04 验证带引号的 CSV、出错行、600+400 条导入，两个书目最终分别 623 和 402 册，千册编号互异。
+- [跨页下拉框](gui/dropdowns.txt)与 SQL 的图书类别 107 项、读者类别 108 项相符。取消后原有绑定不变。[跨身份延迟回复](gui/transitions.txt)观察到分页总数 107→106 后重试，旧管理员响应在读者登录后送达。临时类别清理完成。[最终核查](gui/verify.txt)的 DBCC CHECKDB、账户、库存和历史一致性均通过。
+- 业务窗口 25 张、下拉测试 1 张、切换身份 2 张，28 份原始 PNG 保留在 `library_system_r5_database/build/r5/gui_2771fa0a22/build/verification/swarm/BusinessE2E/Release/gui_1a25ca793b/`。该目录属于内部测试产物。各文件内容已逐一与摘要核对。未切换系统显示设置，UI-08 六组物理显示的人工体验仍待验证。正式矩阵的界面编号止于 UI-08。
+- 首条命令只适用于上述 GUI 库名尚未使用的新实例。第二条可单独复核本次已保留的库。
+
+```powershell
+python -B -X utf8 tests/release_replay/replay.py --project ../library_system --gui-build build/r5/gui --create
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./tests/release_replay/verify.ps1 -Project ../library_system -Gui
+```

@@ -1,0 +1,2 @@
+PASS LibrarySystem_Test_R2B_Regression_R5Gui BookCategories=4 Books=6 BookCopies=1035 ReaderCategories=5 Readers=7 Accounts=8 Loans=11 Borrowed=5 Available=1030
+PASS GUI DBCC CHECKDB, replay identity, inventory, reader accounts, terms, constraints and trigger cleanup.
