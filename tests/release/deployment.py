@@ -149,7 +149,7 @@ def run(program, database, wrong_only):
 if __name__ == '__main__':
     cli = argparse.ArgumentParser()
     cli.add_argument('program', type=Path)
-    cli.add_argument('--database', choices=['LibrarySystem_R5_QA','LibrarySystem_R5_QA_Final'],
+    cli.add_argument('--database', choices=['LibrarySystem_R5_QA','LibrarySystem_R5_QA_Final','LibrarySystem_R5_QA_Named'],
                      default='LibrarySystem_R5_QA')
     cli.add_argument('--wrong-only', action='store_true')
     args = cli.parse_args()

@@ -12,6 +12,8 @@ from zipfile import ZipFile
 from PIL import Image
 import pymupdf
 
+from member_checks import BASELINE, GENERIC, check_delta, check_report, load_member, test_member_guards
+
 
 def require(value, message):
     if not value:
@@ -113,8 +115,15 @@ def workflow(log, folder):
     print('QA-D01/F02 UIA verified: 9 PNG, 6 SQL snapshots, 2 launches, terminal rows after restart')
 
 
-def course(folder, backup, evidence):
-    audit = json.loads(read(evidence / 'report/report_audit.json'))
+def course(folder, backup, evidence, project, member=None):
+    audit_file = evidence / 'report/report_audit.json'
+    if member is None:
+        audit = json.loads(subprocess.check_output(
+            ['git','show',BASELINE+':docs/06_testing/evidence/r5/report/report_audit.json'],cwd=project))
+    else:
+        audit = json.loads(read(audit_file))
+        check_delta(project,project/'delivery/named'/(GENERIC+'.zip'),folder,backup,member,
+                    evidence/'qa/final/extract.txt')
     schema = json.loads(read(evidence / 'database/schema.json'))
     stem = folder / '图书管理系统设计及开发'
     for ext in ('docx','pdf'):
@@ -129,7 +138,9 @@ def course(folder, backup, evidence):
     w = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
     tables = [[[ ''.join(x.text or '' for x in c.iter(w+'t')) for c in r.findall(w+'tc')]
                for r in table.findall(w+'tr')] for table in document.findall('./'+w+'body/'+w+'tbl')]
-    require(len(tables)==21 and '待补充' in tables[0][1][0], 'Table count or changed authorship')
+    require(len(tables)==21, 'Table count')
+    if member is None:
+        require('待补充' in tables[0][1][0], 'Changed authorship')
     names = ('BookCategories','Books','BookCopies','ReaderCategories','Readers','Accounts','Loans')
     verify = read(evidence / 'database/restore.txt')
     require('RESTORE DATABASE [LibrarySystem_RestoreValidation_R5] WITH MOVE, CHECKSUM, RECOVERY PASS' in verify
@@ -163,19 +174,35 @@ def course(folder, backup, evidence):
         chapters = {3:'分组说明',4:'系统功能设计',14:'数据库需求分析',17:'数据库概念结构设计',
                     20:'数据库逻辑结构设计',23:'数据库物理结构设计'}
         require(all(label in pages[n-1] and label in pages[1] for n,label in chapters.items()),'TOC chapters')
-        require([i+1 for i,p in enumerate(pages) if '待补充' in p]==[1,3], 'Version changed, re-review placeholders')
-    print('E2E-03 PARTIAL: DOCX and PDF SHA match, 30 pages render, 6 chapters, 13 originals, 38 columns; members pending')
-    print('E2E-04 PARTIAL: restore log, DBCC, 7 tables and report counts agree; final archive checked separately')
+        if member is None:
+            require([i+1 for i,p in enumerate(pages) if '待补充' in p]==[1,3], 'Version changed, re-review placeholders')
+        else:
+            paragraphs = [''.join(x.text or '' for x in p.iter(w+'t'))
+                          for p in document.findall('./'+w+'body/'+w+'p')]
+            check_report(member,paragraphs,tables,pages)
+            test_member_guards(member,paragraphs,tables,pages)
+    if member is None:
+        print('E2E-03 PARTIAL: DOCX and PDF SHA match, 30 pages render, 6 chapters, 13 originals, 38 columns; members pending')
+        print('E2E-04 PARTIAL: restore log, DBCC, 7 tables and report counts agree; final archive checked separately')
+    else:
+        print('E2E-03 PASS: DOCX/PDF fingerprints, cover, single member, duties, rank, no placeholders, 30 pages, 6 chapters, 13 originals, 38 columns')
+        print('E2E-04 PARTIAL: backup, restore, DBCC, data, named ZIP and Windows workflow verified; RAR pending')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
+    parser.add_argument('--member-file',type=Path)
     for name in ['project','api','layouts','workflow_log','workflow_images','report','backup']:
         parser.add_argument('--'+name.replace('_','-'), type=Path, required=True)
     args = parser.parse_args()
     evidence = args.project / 'docs/06_testing/evidence/r5'
     history(args.project,evidence)
+    if args.member_file:
+        require('target=LibrarySystem_R5_QA_Named ' in read(args.api) and
+                'DB=LibrarySystem_R5_QA_Named,' in read(args.workflow_log),
+                'Expected fresh GUI and API logs from named restore')
     api(args.project,args.api)
     layouts(args.layouts)
     workflow(args.workflow_log,args.workflow_images)
-    course(args.report,args.backup,evidence)
+    member = load_member(args.member_file) if args.member_file else None
+    course(args.report,args.backup,evidence,args.project,member)
