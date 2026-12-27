@@ -1,6 +1,6 @@
 # R5 缺陷与独立复验
 
-2026-12-27，Agent-5。等级按影响判断。P0 涉及不可运行、数据受损或无法恢复，P1 影响关键流程，P2 影响体验、说明或测试稳定性，P3 为细节优化。编号与集成看板共用。本次共登记 6 项，P1 两项和 P2 四项均已复验关闭。未发现 P0。最终包的版本和证据见[终审记录](release_review.md)。
+2026-12-27，Agent-5。等级按影响判断。P0 涉及不可运行、数据受损或无法恢复，P1 影响关键流程，P2 影响体验、说明或测试稳定性，P3 为细节优化。编号与集成看板共用。本次共登记 7 项，P1 两项、P2 四项和 P3 一项均已复验关闭。未发现 P0。最终包的版本和证据见[终审记录](release_review.md)。
 
 | 编号 | 等级 | 触发位置、证据和影响 | 修正与对应回归 | 独立复核结果 |
 | --- | --- | --- | --- | --- |
@@ -10,6 +10,7 @@
 | GUI-01 | P2 | [Search-UiTable](../../tests/release_gui_cases.ps1)重搜时旧行可能仍可见，初测在选择之后等待馆藏副本窗口超时，见主树 `build/verification/r5/gui1.txt`。影响测试稳定性，没有证据说明副本业务失效。 | 发起搜索后通过 [Get-UiObject](../../tests/release_windows.ps1)等待刷新按钮可用，再核对目标单元格和单行计数。保留原超时和业务断言。 | 已关闭。已复核代码和 `gui2.txt`。副本窗口、预览不写、实际增加两册、借还撤销、退出与重启后 GUI 和 SQL 双验通过。最终 ZIP 再通过主树 `extracted_workflow.txt` 与独立 QA `gui_final.txt` 双份 17 步测试，均有 GUI 和 SQL 重启核验。 |
 | GUI-02 | P2 | [批处理入口测试](../../tests/release_batch.ps1)只按按钮类型定位原生停服成功弹窗。当前 Windows UI Automation 提供程序可能将子元素呈现为 Pane。`extracted_bats.txt` 首测提示找不到确认按钮，无法据此判定停服。 | 测试先核对弹窗归属和启动器父进程，再从可用子项确认完整成功消息与“确定”或“OK”文字。保留退出码、进程归属与端口释放检查，未改课程程序。 | 已关闭。核对修改和主树 `build/verification/r5/extracted_bats_retest.txt`。两次启动均返回 0，登录页和唯一一组进程存在。停止返回 0、确认消息匹配、端口释放。 |
 | GUI-03 | P2 | [Qt 驱动](../../tests/gui_driver.cpp)在 1920×1080、125% 模拟回归时出现测试外的账号输入，初始空输入断言失败。旧版截图检查后仍处理排队事件，不能可靠排除界面已变动。错误日志 `build/verification/r5/final_auth_gui.txt` 已保留。 | `a75768e` 将处理队列移至检查之前，登录首页截图要求账号和密码为空，其他登录状态截图只允许已知样例身份。检查与抓取之间不再主动让出事件循环。[GUI 套件](../../tests/gui_cases.py)新增 capture_guard 注入负例。 | 已关闭。核对 `build/verification/r5/guard_gui_final.txt` 及对应运行目录，21 组通过。capture_guard 确认拒绝并留下 0 张 PNG。原失败组合及另五种模拟分辨率和倍率均通过。仅检查代码、脱敏结果和文件数量，未查看或传播受限故障截图。 |
+| DIST-02 | P3 | [源码白名单](../../tools/release/package.py)的 is_source 曾将任意测试子目录的 CMakeLists.txt 纳入，导致单人组过渡 ZIP 额外携带 `tests/release_replay/CMakeLists.txt`。共 199 项，包含孤立测试工程配置。原记录 `build/verification/r5/named_zip.txt` 保留，未改变应用二进制。 | `e8edf55` 限定为 tests 根及 books、readers、loans 三个测试子目录。将过渡品隔离到 `build/r5/isolated_candidate_199`，从冻结源码重建。 | 已关闭。直接读取过渡制品，确认两份都是 199 项，且含多余文件。与两份最终 ZIP 对照，仅移除该项并更新清单。新包均为 198 项，无该测试子目录，目录及清单 SHA-256 核验通过。 |
 
 ## 交付条件
 
