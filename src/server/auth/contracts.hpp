@@ -8,6 +8,8 @@ struct Credentials { std::string loginName, password; };
 struct PasswordHash { std::string encoded; };  // 仅内部使用，带算法、参数、盐和验证值。
 struct AccountRecord {
     Principal principal;
+    std::string loginName;
+    std::string version;  // 不透明账户版本。禁用后立即重新启用也会变化。
     bool isEnabled;
     std::optional<PasswordHash> passwordHash;  // NULL 只适用于未设置凭据的禁用账户。
 };
@@ -21,6 +23,8 @@ public:
     virtual Result<AccountRecord> findById(Id accountId) = 0;
     // 仅本地预置 ADMIN 且禁用、无摘要时条件更新。false 表示未写，禁止覆盖重试。
     virtual Result<bool> enablePresetIfUnset(Id accountId, const PasswordHash&) = 0;
+    // 仅供两套隔离环境的一次性本地样例准备。无 HTTP 入口。
+    virtual Result<bool> enableSampleIfUnset(Id accountId, const PasswordHash&) = 0;
 };
 
 // 仅声明。锁内复制状态，不向外暴露迭代器，不持锁执行 ODBC 或密码派生。

@@ -6,8 +6,11 @@ target_link_libraries(library_domain INTERFACE library_options)
 add_library(health_service STATIC health/health_service.cpp)
 target_link_libraries(health_service PUBLIC library_domain)
 
-add_library(server_infra STATIC infra/config.cpp infra/odbc_health_store.cpp)
+add_library(server_infra STATIC infra/config.cpp infra/odbc.cpp infra/odbc_health_store.cpp)
 target_link_libraries(server_infra PUBLIC library_domain PRIVATE nlohmann_json ODBC::ODBC)
+
+add_library(auth_store STATIC auth/sql_auth_store.cpp)
+target_link_libraries(auth_store PUBLIC library_domain PRIVATE server_infra)
 
 add_library(health_http STATIC health/health_handler.cpp)
 target_link_libraries(health_http PUBLIC health_service cpp_httplib PRIVATE nlohmann_json)
