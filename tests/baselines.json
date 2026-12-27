@@ -325,6 +325,16 @@
         "getCopy",
         "updateCopy",
         "deleteCopy",
+        "listReaderCategories",
+        "createReaderCategory",
+        "getReaderCategory",
+        "updateReaderCategory",
+        "deleteReaderCategory",
+        "listReaders",
+        "createReader",
+        "getReader",
+        "updateReader",
+        "deleteReader",
         "batchCopies"
       ],
       "seed": {

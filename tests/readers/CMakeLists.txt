@@ -1,0 +1,6 @@
+if(TARGET readers_service)
+    add_executable(reader_service_test reader_service_test.cpp)
+    target_link_libraries(reader_service_test PRIVATE readers_service)
+    library_deploy_sodium(reader_service_test)
+    add_test(NAME readers_service COMMAND reader_service_test)
+endif()

@@ -928,13 +928,14 @@ paths:
       tags:
         - readers
       operationId: listReaderCategories
+      x-max-body-bytes: 16384
       summary: 读者类别列表
       description: 系统管理员。按类别名检索，供读者增改下拉列表使用。无匹配时返回空列表。 类别含最大在借册数与借期天数。
       x-requirements:
         - FR-004
         - BR-010
       x-permission: admin
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security:
         - sessionBearer: []
       parameters:
@@ -963,6 +964,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
@@ -977,7 +982,7 @@ paths:
         - FR-004
         - BR-010
       x-permission: admin
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security:
         - sessionBearer: []
       parameters: []
@@ -1025,13 +1030,14 @@ paths:
       tags:
         - readers
       operationId: getReaderCategory
+      x-max-body-bytes: 16384
       summary: 查询读者类别
       description: 系统管理员。仅按路径标识查询一项。 类别含最大在借册数与借期天数。
       x-requirements:
         - FR-004
         - BR-010
       x-permission: admin
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security:
         - sessionBearer: []
       parameters:
@@ -1056,6 +1062,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
@@ -1070,7 +1080,7 @@ paths:
         - FR-004
         - BR-010
       x-permission: admin
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security:
         - sessionBearer: []
       parameters:
@@ -1120,6 +1130,7 @@ paths:
       tags:
         - readers
       operationId: deleteReaderCategory
+      x-max-body-bytes: 16384
       summary: 删除读者类别
       description: 系统管理员。仍有读者引用时拒绝删除。 关联冲突返回 IN_USE，已归还和已撤销均为历史引用。
       x-requirements:
@@ -1127,7 +1138,7 @@ paths:
         - BR-003
         - BR-008
       x-permission: admin
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security:
         - sessionBearer: []
       parameters:
@@ -1151,6 +1162,10 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/InUse'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
@@ -1160,13 +1175,14 @@ paths:
       tags:
         - readers
       operationId: listReaders
+      x-max-body-bytes: 16384
       summary: 读者资料列表
       description: 系统管理员。按读者编号或姓名检索，页面显示类别名称。无匹配时返回空列表。 返回当前读者类别名与实际登录名，不返回密码或摘要。
       x-requirements:
         - FR-005
         - BR-005
       x-permission: admin
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security:
         - sessionBearer: []
       parameters:
@@ -1200,6 +1216,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
@@ -1216,7 +1236,7 @@ paths:
         - BR-001
         - BR-003
       x-permission: admin
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security:
         - sessionBearer: []
       parameters: []
@@ -1271,13 +1291,14 @@ paths:
       tags:
         - readers
       operationId: getReader
+      x-max-body-bytes: 16384
       summary: 查询读者资料
       description: 系统管理员。仅按路径标识查询一项。 返回当前读者类别名与实际登录名，不返回密码或摘要。
       x-requirements:
         - FR-005
         - BR-005
       x-permission: admin
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security:
         - sessionBearer: []
       parameters:
@@ -1305,6 +1326,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
@@ -1319,7 +1344,7 @@ paths:
         - FR-005
         - BR-005
       x-permission: admin
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security:
         - sessionBearer: []
       parameters:
@@ -1373,6 +1398,7 @@ paths:
       tags:
         - readers
       operationId: deleteReader
+      x-max-body-bytes: 16384
       summary: 删除读者资料
       description: 系统管理员。有借阅历史则拒绝，无历史时在同一事务中清理绑定的读者账户并删除资料。 关联冲突返回 IN_USE，已归还和已撤销均为历史引用。 成功后立即撤销该账户全部会话。
       x-requirements:
@@ -1381,7 +1407,7 @@ paths:
         - BR-008
         - BR-006
       x-permission: admin
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security:
         - sessionBearer: []
       parameters:
@@ -1405,6 +1431,10 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/InUse'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':

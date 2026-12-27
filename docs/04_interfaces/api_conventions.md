@@ -1,6 +1,6 @@
 # 客户端与服务端接口约定
 
-**本机服务已注册 19 / 36 项操作。** 参数、请求体、响应、例子和错误码以 [OpenAPI 3.1.0 文件](openapi.yaml) 为准，格式依据 [OpenAPI 3.1 规范](https://spec.openapis.org/oas/v3.1.0.html)。内部调用见[模块接口](module_interfaces.md)。
+**本机服务已注册 29 / 36 项操作。** 参数、请求体、响应、例子和错误码以 [OpenAPI 3.1.0 文件](openapi.yaml) 为准，格式依据 [OpenAPI 3.1 规范](https://spec.openapis.org/oas/v3.1.0.html)。内部调用见[模块接口](module_interfaces.md)。
 
 ## 1. 请求与返回
 
@@ -50,16 +50,16 @@
 | GET | `/api/copies/{copyId}` | 查询副本 | admin | {copyId} | — | 200 Copy | 400、401、403、404、413、415、500、503 | FR-003 | implemented |
 | PUT | `/api/copies/{copyId}` | 修改副本位置 | admin | {copyId} | CopyInput | 200 Copy | 400、401、403、404、413、415、500、503 | FR-003 | implemented |
 | DELETE | `/api/copies/{copyId}` | 移除副本 | admin | {copyId} | — | 200 Ack | 400、401、403、404、409、413、415、500、503 | FR-003 BR-003 BR-008 | implemented |
-| GET | `/api/reader-categories` | 读者类别列表 | admin | page、pageSize、keyword | — | 200 ReaderCategoryPage | 400、401、403、500、503 | FR-004 BR-010 | planned |
-| POST | `/api/reader-categories` | 新增读者类别 | admin | — | ReaderCategoryInput | 201 ReaderCategory | 400、401、403、409、413、415、500、503 | FR-004 BR-010 | planned |
-| GET | `/api/reader-categories/{readerCategoryId}` | 查询读者类别 | admin | {readerCategoryId} | — | 200 ReaderCategory | 400、401、403、404、500、503 | FR-004 BR-010 | planned |
-| PUT | `/api/reader-categories/{readerCategoryId}` | 修改读者类别 | admin | {readerCategoryId} | ReaderCategoryInput | 200 ReaderCategory | 400、401、403、404、409、413、415、500、503 | FR-004 BR-010 | planned |
-| DELETE | `/api/reader-categories/{readerCategoryId}` | 删除读者类别 | admin | {readerCategoryId} | — | 200 Ack | 400、401、403、404、409、500、503 | FR-004 BR-003 BR-008 | planned |
-| GET | `/api/readers` | 读者资料列表 | admin | page、pageSize、keyword、readerCategoryId、isActive | — | 200 ReaderPage | 400、401、403、500、503 | FR-005 BR-005 | planned |
-| POST | `/api/readers` | 创建读者及账户 | admin | — | ReaderCreate | 201 Reader | 400、401、403、404、409、413、415、500、503 | FR-005 BR-005 BR-001 BR-003 | planned |
-| GET | `/api/readers/{readerId}` | 查询读者资料 | admin | {readerId} | — | 200 Reader | 400、401、403、404、500、503 | FR-005 BR-005 | planned |
-| PUT | `/api/readers/{readerId}` | 修改读者资料 | admin | {readerId} | ReaderInput | 200 Reader | 400、401、403、404、409、413、415、500、503 | FR-005 BR-005 | planned |
-| DELETE | `/api/readers/{readerId}` | 删除读者资料 | admin | {readerId} | — | 200 Ack | 400、401、403、404、409、500、503 | FR-005 BR-003 BR-008 BR-006 | planned |
+| GET | `/api/reader-categories` | 读者类别列表 | admin | page、pageSize、keyword | — | 200 ReaderCategoryPage | 400、401、403、413、415、500、503 | FR-004 BR-010 | implemented |
+| POST | `/api/reader-categories` | 新增读者类别 | admin | — | ReaderCategoryInput | 201 ReaderCategory | 400、401、403、409、413、415、500、503 | FR-004 BR-010 | implemented |
+| GET | `/api/reader-categories/{readerCategoryId}` | 查询读者类别 | admin | {readerCategoryId} | — | 200 ReaderCategory | 400、401、403、404、413、415、500、503 | FR-004 BR-010 | implemented |
+| PUT | `/api/reader-categories/{readerCategoryId}` | 修改读者类别 | admin | {readerCategoryId} | ReaderCategoryInput | 200 ReaderCategory | 400、401、403、404、409、413、415、500、503 | FR-004 BR-010 | implemented |
+| DELETE | `/api/reader-categories/{readerCategoryId}` | 删除读者类别 | admin | {readerCategoryId} | — | 200 Ack | 400、401、403、404、409、413、415、500、503 | FR-004 BR-003 BR-008 | implemented |
+| GET | `/api/readers` | 读者资料列表 | admin | page、pageSize、keyword、readerCategoryId、isActive | — | 200 ReaderPage | 400、401、403、413、415、500、503 | FR-005 BR-005 | implemented |
+| POST | `/api/readers` | 创建读者及账户 | admin | — | ReaderCreate | 201 Reader | 400、401、403、404、409、413、415、500、503 | FR-005 BR-005 BR-001 BR-003 | implemented |
+| GET | `/api/readers/{readerId}` | 查询读者资料 | admin | {readerId} | — | 200 Reader | 400、401、403、404、413、415、500、503 | FR-005 BR-005 | implemented |
+| PUT | `/api/readers/{readerId}` | 修改读者资料 | admin | {readerId} | ReaderInput | 200 Reader | 400、401、403、404、409、413、415、500、503 | FR-005 BR-005 | implemented |
+| DELETE | `/api/readers/{readerId}` | 删除读者资料 | admin | {readerId} | — | 200 Ack | 400、401、403、404、409、413、415、500、503 | FR-005 BR-003 BR-008 BR-006 | implemented |
 | GET | `/api/loans` | 本人借阅列表 | owner | page、pageSize、bookId、copyId、status、includeCancelled | — | 200 LoanPage | 400、401、403、500、503 | FR-006 BR-001 BR-010 BR-012 | planned |
 | POST | `/api/loans` | 本人借书 | owner | — | BorrowRequest | 201 ActiveLoan | 400、401、403、404、409、413、415、500、503 | FR-006 BR-001 BR-003 BR-010 BR-012 | planned |
 | GET | `/api/loans/{loanId}` | 本人借阅详情 | owner | {loanId} | — | 200 Loan | 400、401、403、404、500、503 | FR-006 BR-001 BR-010 BR-012 | planned |
