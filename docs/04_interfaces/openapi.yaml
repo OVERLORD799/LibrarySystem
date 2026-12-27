@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: LibrarySystem 图书管理系统
-  version: 0.2.0
-  description: R2-A 设计契约。仅 GET /api/health 已实现。其余操作均计划中，示例是独立场景，无可用凭据。日期为 UTC。
+  version: 0.3.0
+  description: R2-B 健康检查、登录和退出已实现。其余操作均计划中，示例是独立场景，无可用凭据。日期为 UTC。
 servers:
   - url: http://127.0.0.1:18080
     description: 默认本机服务
@@ -25,16 +25,20 @@ paths:
       tags:
         - health
       operationId: getHealth
+      x-max-body-bytes: 16384
       summary: 健康检查
-      description: 公开。无参数或请求体。服务端执行只读查询并核对连接目标，响应不泄露连接配置。
+      description: 公开。无参数或请求体。匿名保持原健康协议，可选 Bearer 会复核会话，失效返回 401。数据库故障仍返回原降级结构。
       x-requirements:
         - NFR-001
         - NFR-002
         - NFR-003
         - NFR-004
+        - BR-006
       x-permission: public
       x-implementation-status: implemented
-      security: []
+      security:
+        - {}
+        - sessionBearer: []
       parameters: []
       responses:
         '200':
@@ -46,6 +50,16 @@ paths:
               example:
                 status: ok
                 database: up
+        '400':
+          $ref: '#/components/responses/InvalidArgument'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
         '503':
           description: 服务端在线，但数据库探测失败
           content:
@@ -64,7 +78,7 @@ paths:
         - auth
       operationId: login
       summary: 登录
-      description: 公开。loginName 与 password 仅用于验证。预置管理员需先在本地完成凭据初始化。读者默认用创建时的读者编号登录。服务端确定角色与绑定，签发固定 2 小时的随机令牌，禁用或验证失败统一返回 401。
+      description: 公开。loginName 与 password 仅用于验证。预置管理员需先在本地完成凭据初始化。新账户用当前编号登录，历史差异按实际登录名。仅接受两个字段，密码不裁剪，名称按 UTF-16 最多 64 码元且精确匹配。服务端确定角色与绑定，签发固定 2 小时的随机令牌，禁用或验证失败统一返回 401。
       x-requirements:
         - FR-001
         - FR-007
@@ -74,7 +88,7 @@ paths:
         - BR-005
         - BR-006
       x-permission: public
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security: []
       parameters: []
       requestBody:
@@ -118,6 +132,7 @@ paths:
       tags:
         - auth
       operationId: logout
+      x-max-body-bytes: 16384
       summary: 退出登录
       description: 仅当前会话。无请求体，成功后本令牌立即失效，再次使用返回 401。
       x-requirements:
@@ -125,7 +140,7 @@ paths:
         - BR-001
         - BR-006
       x-permission: session
-      x-implementation-status: planned
+      x-implementation-status: implemented
       security:
         - sessionBearer: []
       parameters: []
@@ -138,8 +153,14 @@ paths:
                 $ref: '#/components/schemas/Ack'
               example:
                 ok: true
+        '400':
+          $ref: '#/components/responses/InvalidArgument'
         '401':
           $ref: '#/components/responses/Unauthenticated'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':

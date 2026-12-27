@@ -78,7 +78,14 @@ def check_examples():
                     'readers':'Reader','auth':'Auth'}[tag] + 'Service {', 1)[1].split('private:')[0]
                 assert re.search(r'\b' + re.escape(key) + r'\(', service), key
             assert operation['x-requirements'] and set(operation['x-requirements']) <= ids, key
-            assert bool(operation['security']) == (operation['x-permission'] != 'public')
+            if key == 'getHealth' and args.stage == 'R2-B':
+                assert operation['security'] == [{}, {'sessionBearer': []}]
+                assert '401' in operation['responses']
+            else:
+                assert bool(operation['security']) == (operation['x-permission'] != 'public')
+            if args.stage == 'R2-B' and key in target['implemented']:
+                assert operation['x-max-body-bytes'] == 16384
+                assert set(operation['responses']) == {'200','400','401','413','415','500','503'}
             assert operation['x-implementation-status'] in {'planned', 'implemented'}
             if operation['x-implementation-status'] == 'implemented':
                 implemented.add(key)
@@ -310,6 +317,12 @@ def compare_contracts(previous):
     print('Direct changes', len(direct), ','.join(direct))
     print('With shared definitions', len(effective), 'unchanged',
           sorted(after[key]['operationId'] for key in common if after[key]['operationId'] not in effective))
+    if (previous, args.stage) == ('R2-A', 'R2-B'):
+        assert before.keys() == after.keys()
+        assert set(direct) == {'getHealth', 'login', 'logout', 'updateReader'}
+        for status in ('200','503'):
+            assert before['get','/api/health']['responses'][status] == after['get','/api/health']['responses'][status]
+        assert after['put','/api/readers/{readerId}']['responses']['409']['$ref'].endswith('/ReaderConflict')
     if (previous, args.stage) == ('R1', 'R2-A'):
         assert before.keys() <= after.keys()
         assert before['get','/api/health']['operationId'] not in effective

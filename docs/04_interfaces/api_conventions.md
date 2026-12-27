@@ -1,11 +1,11 @@
 # 客户端与服务端接口约定
 
-**本轮只实现 GET /api/health。** 下表另有 35 项待实现契约，均未注册为路由。参数、请求体、响应、例子和错误码以 [OpenAPI 3.1.0 文件](openapi.yaml) 为准，格式依据 [OpenAPI 3.1 规范](https://spec.openapis.org/oas/v3.1.0.html)。内部调用见[模块接口](module_interfaces.md)。
+**R2-B 已实现健康检查、登录和退出。** 下表另有 33 项待实现契约，均未注册为路由。参数、请求体、响应、例子和错误码以 [OpenAPI 3.1.0 文件](openapi.yaml) 为准，格式依据 [OpenAPI 3.1 规范](https://spec.openapis.org/oas/v3.1.0.html)。内部调用见[模块接口](module_interfaces.md)。
 
 ## 1. 请求与返回
 
 - 默认地址 `http://127.0.0.1:18080`，仅本机 HTTP/1.1。Qt 客户端不直接访问数据库。更换端口需同步客户端启动参数。没有配置跨机器访问。
-- 有请求体时使用 `Content-Type: application/json` 和 UTF-8，客户端接受 JSON。请求中的字段用英文小驼峰。未列请求体的操作不传正文。未知字段或查询项、重复查询参数和类型不符均按 400 处理，业务接口待实现。
+- 有请求体时使用 `Content-Type: application/json` 和 UTF-8，客户端接受 JSON。请求中的字段用英文小驼峰。未列请求体的操作不传正文。未知字段或查询项、重复查询参数和类型不符均按 400 处理。
 - 正整数标识范围 1 到 2147483647。路径参数不可省略。UTC 时间采用带 Z 的 RFC 3339 字符串，数据库保留毫秒。可空字段用 JSON null。字符串同时按数据字典核对 UTF-16 长度，空白名称无效。
 - 资源新增成功用 201，其他成功用 200。响应直接返回对应对象，普通删除和退出返回 `{"ok":true}`。借阅撤销会返回完整 CANCELLED 记录。错误为 `{"error":{"code":"...","message":"..."}}`，健康检查失败还包含健康状态。详见[错误码](error_codes.md)。
 - 分页使用 `page`（从 1 开始）和 `pageSize`（默认 20，范围 1 至 100）。响应包含 page、pageSize、total、items。超出末页返回空列表。目录按主键升序，借阅按 LoanID 降序。keyword 用于文字匹配，客户端按 UTF-8 编码查询参数，服务端参数化绑定。下拉列表分页加载时必须能遍历全部可选类别。
@@ -13,7 +13,7 @@
 
 ## 2. 身份与数据范围
 
-健康检查及登录公开。其余契约用 `Authorization: Bearer <accessToken>`。登录请求只接收 loginName 和 password。成功后返回 accessToken、tokenType、expiresAt、accountId、role 和 readerId。ADMIN 的 readerId 必为 null。令牌不可预测，服务端内存保存，2 小时固定到期，不自动续期。注销立即失效当前令牌，服务端重启清空全部会话，账户停用或删除使其全部会话失效。每次验证复核账户、角色与归属，见[认证流程](../05_workflows/business_flows.md)。所有示例均无法登录。
+健康检查及登录公开。健康检查若显式携带 Authorization，必须复核该会话，失败返回 401，原匿名成功与降级响应不变。其余契约用 `Authorization: Bearer <accessToken>`。登录请求只接收 loginName 和 password。成功后返回 accessToken、tokenType、expiresAt、accountId、role 和 readerId。ADMIN 的 readerId 必为 null。令牌不可预测，服务端内存保存，2 小时固定到期，不自动续期。注销立即失效当前令牌，服务端重启清空全部会话，账户停用或删除使其全部会话失效。每次验证复核账户、角色与归属，见[认证流程](../05_workflows/business_flows.md)。所有示例均无法登录。
 
 | x-permission | 使用范围 |
 | --- | --- |
@@ -32,9 +32,9 @@
 
 | 方法 | 路径 | 功能 | 权限 | 参数 | 请求体 | 成功响应 | 失败状态 | 需求 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/health` | 健康检查 | public | — | — | 200 Health | 503 | NFR-001 NFR-002 NFR-003 NFR-004 | implemented |
-| POST | `/api/auth/login` | 登录 | public | — | LoginRequest | 200 Session | 400、401、413、415、500、503 | FR-001 FR-007 FR-008 BR-001 BR-004 BR-005 BR-006 | planned |
-| POST | `/api/auth/logout` | 退出登录 | session | — | — | 200 Ack | 401、500、503 | FR-001 BR-001 BR-006 | planned |
+| GET | `/api/health` | 健康检查 | public | — | — | 200 Health | 400、401、413、415、500、503 | NFR-001 NFR-002 NFR-003 NFR-004 BR-006 | implemented |
+| POST | `/api/auth/login` | 登录 | public | — | LoginRequest | 200 Session | 400、401、413、415、500、503 | FR-001 FR-007 FR-008 BR-001 BR-004 BR-005 BR-006 | implemented |
+| POST | `/api/auth/logout` | 退出登录 | session | — | — | 200 Ack | 400、401、413、415、500、503 | FR-001 BR-001 BR-006 | implemented |
 | GET | `/api/book-categories` | 图书类别列表 | catalog | page、pageSize、keyword | — | 200 BookCategoryPage | 400、401、403、500、503 | FR-002 FR-006 | planned |
 | POST | `/api/book-categories` | 新增图书类别 | admin | — | CategoryInput | 201 BookCategory | 400、401、403、409、413、415、500、503 | FR-002 | planned |
 | GET | `/api/book-categories/{bookCategoryId}` | 查询图书类别 | catalog | {bookCategoryId} | — | 200 BookCategory | 400、401、403、404、500、503 | FR-002 FR-006 | planned |

@@ -1,65 +1,117 @@
+#include "auth/auth_handler.hpp"
+#include "auth/contracts.hpp"
+#include "auth/password_hasher.hpp"
+#include "auth/sql_auth_store.hpp"
 #include "health/health_handler.hpp"
 #include "health/health_service.hpp"
 #include "infra/config.hpp"
+#include "infra/http.hpp"
+#include "infra/local_input.hpp"
 #include "infra/odbc_health_store.hpp"
 #include <httplib.h>
 #include <filesystem>
 #include <iostream>
 #include <string_view>
 
-int wmain(int argc, wchar_t* argv[]) {
+namespace {
+using namespace library;
+enum class Mode { serve, probe, admin, reader };
+
+int activate(auth::AuthService& service, Mode mode, const std::string& name) {
+    auth::Credentials input;
+    input.loginName = name;
+    if (!readLocalPassword(input.password)) {
+        std::cerr << "A nonempty private password is required.\n";
+        return 2;
+    }
+    const auto result = mode == Mode::admin ? service.initializePreset(input)
+                                           : service.initializeSample(input);
+    if (const auto* error = std::get_if<Failure>(&result)) {
+        if (error->code == ErrorCode::commitUnknown) {
+            std::cerr << "Commit outcome unknown. Check the account before retrying.\n";
+            return 7;
+        }
+        std::cerr << "Local initialization rejected or database unavailable.\n";
+        return 6;
+    }
+    if (!std::get<bool>(result)) {
+        std::cerr << "Account already initialized. No changes made.\n";
+        return 5;
+    }
+    std::cout << "Local initialization committed.\n";
+    return 0;
+}
+
+int run(int argc, wchar_t* argv[]) {
     auto configPath = std::filesystem::absolute(argv[0]).parent_path() / L"server.example.json";
-    bool probeOnly = false;
+    Mode mode = Mode::serve;
+    std::string login;
     for (int index = 1; index < argc; ++index) {
         const std::wstring_view arg(argv[index]);
         if (arg == L"--config" && index + 1 < argc) {
             configPath = argv[++index];
-        } else if (arg == L"--probe") {
-            probeOnly = true;
+        } else if (arg == L"--probe" && mode == Mode::serve) {
+            mode = Mode::probe;
+        } else if (arg == L"--initialize-admin" && mode == Mode::serve) {
+            mode = Mode::admin;
+            login = "demo.admin";
+        } else if (arg == L"--initialize-reader" && mode == Mode::serve && index + 1 < argc) {
+            mode = Mode::reader;
+            login = std::filesystem::path(argv[++index]).u8string();
         } else {
-            std::cerr << "Usage: LibraryServer [--config FILE] [--probe]\n";
+            std::cerr << "Usage: LibraryServer [--config FILE] [--probe | --initialize-admin | "
+                         "--initialize-reader NAME]\n";
             return 2;
         }
     }
 
-    try {
-        const auto config = library::loadConfig(configPath);
-        const library::OdbcHealthStore store(config.database);
-        const library::HealthService service(store);
-        if (probeOnly) {
-            if (service.check() != library::HealthStatus::ready) {
-                std::cerr << "Database check failed.\n";
-                return 3;
-            }
-            std::wcout << L"ODBC OK: DB_NAME() matched " << config.database.name
-                       << L", SELECT 1 = 1\n";
-            return 0;
+    const auto config = loadConfig(configPath);
+    const OdbcHealthStore healthStore(config.database);
+    const HealthService health(healthStore);
+    if (mode == Mode::probe) {
+        if (health.check() != HealthStatus::ready) {
+            std::cerr << "Database check failed.\n";
+            return 3;
         }
-
-        const library::HealthHandler handler(service);
-        httplib::Server server;
-        handler.registerRoutes(server);
-        server.set_read_timeout(5);
-        server.set_write_timeout(5);
-        server.set_payload_max_length(16384);
-        server.new_task_queue = [] { return new httplib::ThreadPool(4, 4, 32); };
-        server.set_logger([](const httplib::Request& request, const httplib::Response& response) {
-            if (request.method == "GET" && request.path == "/api/health") {
-                const bool qt = request.get_header_value("User-Agent") == "LibraryClient/0.1";
-                // 仅用于联调诊断，客户端标记不能作为身份凭据。
-                std::cout << (qt ? "Qt" : "HTTP") << " GET /api/health " << response.status << std::endl;
-            }
-        });
-        server.set_start_handler([port = config.port] {
-            std::cout << "Listening on http://127.0.0.1:" << port << "/api/health" << std::endl;
-        });
-        if (!server.listen("127.0.0.1", config.port)) {
-            std::cerr << "Cannot start loopback HTTP server.\n";
-            return 4;
-        }
+        std::wcout << L"ODBC OK: DB_NAME() matched " << config.database.name
+                   << L", SELECT 1 = 1\n";
         return 0;
-    } catch (const std::exception& error) {
-        std::cerr << "Startup failed: " << error.what() << '\n';
+    }
+
+    auth::SqlAuthStore store(config.database);
+    const auth::PasswordHasher passwords;
+    auth::SessionRegistry sessions;
+    auth::AuthService service(store, sessions, passwords);
+    if (mode != Mode::serve) { return activate(service, mode, login); }
+
+    const HealthHandler healthHandler(health, service);
+    const auth::AuthHandler authHandler(service);
+    httplib::Server server;
+    http::configure(server);
+    healthHandler.registerRoutes(server);
+    authHandler.registerRoutes(server);
+    server.set_logger([](const httplib::Request& request, const httplib::Response& response) {
+        if (request.method == "GET" && request.path == "/api/health") {
+            const bool qt = request.get_header_value("User-Agent") == "LibraryClient/0.3";
+            std::cout << (qt ? "Qt" : "HTTP") << " GET /api/health " << response.status << std::endl;
+        }
+    });
+    server.set_start_handler([port = config.port] {
+        std::cout << "Listening on http://127.0.0.1:" << port << "/api/health" << std::endl;
+    });
+    if (!server.listen("127.0.0.1", config.port)) {
+        std::cerr << "Cannot start loopback HTTP server.\n";
+        return 4;
+    }
+    return 0;
+}
+}  // namespace
+
+int wmain(int argc, wchar_t* argv[]) {
+    try {
+        return run(argc, argv);
+    } catch (...) {
+        std::cerr << "Startup failed. Check configuration, runtime and local resources.\n";
         return 2;
     }
 }

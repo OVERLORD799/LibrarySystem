@@ -1,5 +1,5 @@
 {
-  "current": "R2-A",
+  "current": "R2-B",
   "references": [
     "Books.BookCategoryID>BookCategories.BookCategoryID",
     "BookCopies.BookID>Books.BookID",
@@ -180,7 +180,83 @@
       "maxStandardBytes": 16384,
       "checkTriggers": [
         "TR_Loans_PreserveHistory"
-      ]
+      ],
+      "tag": "v0.2.0"
+    },
+    "R2-B": {
+      "version": "0.3.0",
+      "schema": "round2b",
+      "requirements": {
+        "FR": 8,
+        "NFR": 6,
+        "BR": 12,
+        "CR": 5
+      },
+      "operations": [
+        "getHealth",
+        "login",
+        "logout",
+        "listBookCategories",
+        "createBookCategory",
+        "getBookCategory",
+        "updateBookCategory",
+        "deleteBookCategory",
+        "listBooks",
+        "createBook",
+        "getBook",
+        "updateBook",
+        "deleteBook",
+        "listCopies",
+        "addCopies",
+        "getCopy",
+        "updateCopy",
+        "deleteCopy",
+        "listReaderCategories",
+        "createReaderCategory",
+        "getReaderCategory",
+        "updateReaderCategory",
+        "deleteReaderCategory",
+        "listReaders",
+        "createReader",
+        "getReader",
+        "updateReader",
+        "deleteReader",
+        "listMyLoans",
+        "borrowBook",
+        "getMyLoan",
+        "cancelLoan",
+        "returnLoan",
+        "listAllLoans",
+        "getAnyLoan",
+        "batchCopies"
+      ],
+      "implemented": [
+        "getHealth",
+        "login",
+        "logout"
+      ],
+      "seed": {
+        "Accounts": 5,
+        "BookCategories": 3,
+        "BookCopies": 10,
+        "Books": 4,
+        "Loans": 8,
+        "ReaderCategories": 4,
+        "Readers": 4
+      },
+      "columns": 38,
+      "checks": 15,
+      "indexes": 20,
+      "fixture": "round2b-integration",
+      "invalidWrites": 30,
+      "maxBatchBytes": 655360,
+      "maxBatchCopies": 1000,
+      "maxStandardBytes": 16384,
+      "checkTriggers": [
+        "TR_Loans_PreserveHistory"
+      ],
+      "devFixture": "round2b-dev",
+      "enabled": 3
     }
   }
 }
