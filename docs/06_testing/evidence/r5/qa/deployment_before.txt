@@ -1,0 +1,8 @@
+Deployment id cb08d30831fb files 33 db LibrarySystem_R5_QA
+FAIL QA-A04 empty database accepted; launcher=0 health= 200 databaseUp= True
+PASS QA-A01 missing config, wrong driver name, null DB and nonintegrated auth rejected
+PASS QA-A02 nonexistent database and absent local instance left no listener
+PASS QA-A03 occupied port refused without contacting foreign process
+PASS QA-A05 stripped PATH, Chinese+space, repeat start/stop, config change and restart
+Deployment evidence original unchanged; service offline
+FAILED QA-A04
