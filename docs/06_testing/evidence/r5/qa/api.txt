@@ -1,0 +1,109 @@
+QA run=11ca94f013 target=LibrarySystem_R5_QA candidate files=33
+Server SHA256 A0605BE38CE7E89D1196D5779F1E35DD399D0F73E1D36CA3D44B1FE520665ADE
+Launcher SHA256 7FC68FCADE35BCC04FAC1D84951F5DACE470231B4E5121E2447D6A6F1C051D31
+Listener pid=52944 IPv4 loopback only
+PASS QA-B01 ready, anonymous and bad password rejected; three roles, fixed 2h expiry, logout and replay rejection
+PASS QA-B02 foreign 404, wrong role 403, identity injection 400, quota/stock 409; original loan remains BORROWED
+PASS QA-C01 reader page 2, category names, SQL available-only totals and far page with preserved total
+PASS QA-C02 book category=9 and book=25 created, updated, listed and protected, duplicate title identifier blocked
+PASS QA-C03 copy=57 listed, moved and deleted; related book and category removed in order; SQL all absent
+PASS QA-C04 reader group=4 CRUD 1/32767, invalid limits, reader=11 CRUD, role injection, failed rename, revocation of both sessions and atomic deletion
+FAULT Accounts AFTER INSERT observed sequence=1, HTTP 500 INTERNAL_ERROR
+PASS QA-E01 injected after account insert and matching reader, no orphan and no partial profile
+FAULT BookCopies AFTER INSERT observed sequence=1, HTTP 500 INTERNAL_ERROR
+PASS QA-E02 books=27/28, preview 0, 1001 rejected, missing record 2 line 5, second-book fault rolled back to 0, valid commit 3
+FAULT Loans AFTER INSERT observed sequence=1, HTTP 500 INTERNAL_ERROR
+FAULT BookCopies AFTER UPDATE observed sequence=1, HTTP 500 INTERNAL_ERROR
+PASS QA-E03 claim rollback and release rollback verified against loan=15 copy=61 API and SQL
+PASS QA-C05 loan=15 preserved 11 days after 17-day change, live joins updated, inactive return, terminal and deletion protection
+RACE QA-E04 locked book=27, SQL blocked sessions 1 then 2, HTTP 201/409
+PASS QA-E04 copy=61 one winner 201, one NO_AVAILABLE_COPY, cancel retained and hidden by default
+RACE QA-E05 locked reader=13, SQL blocked sessions 1 then 2, HTTP 201/409
+PASS QA-E05 reader=13 one winner, BORROW_LIMIT_REACHED for other request, returned to full stock
+RACE QA-E06 locked reader=13, SQL blocked sessions 1 then 2, HTTP 200/409
+PASS QA-E06 loan=18 copy=61 status/occupied/returned/cancelled=RETURNED:0:1:0
+RACE QA-E07 locked reader=13, SQL blocked sessions 1 then 2, HTTP 200/409
+PASS QA-E07 loan=19 copy=61 status/occupied/returned/cancelled=CANCELLED:0:0:1
+Listener pid=10624 IPv4 loopback only
+PASS QA-C06 restart invalidated old sessions; loan=19 SQL and both roles agree; accounts/readers/books/copies/loans/active=13/12/26/59/18/6
+HTTP DELETE /api/book-categories/{id} 200 1
+HTTP DELETE /api/book-categories/{id} 409 1
+HTTP DELETE /api/books/{id} 200 1
+HTTP DELETE /api/books/{id} 409 1
+HTTP DELETE /api/copies/{id} 200 1
+HTTP DELETE /api/copies/{id} 409 1
+HTTP DELETE /api/loans/{id} 200 2
+HTTP DELETE /api/loans/{id} 403 1
+HTTP DELETE /api/loans/{id} 404 1
+HTTP DELETE /api/loans/{id} 409 3
+HTTP DELETE /api/reader-categories/{id} 200 1
+HTTP DELETE /api/reader-categories/{id} 409 1
+HTTP DELETE /api/readers/{id} 200 1
+HTTP DELETE /api/readers/{id} 409 1
+HTTP GET /api/admin/loans 200 2
+HTTP GET /api/admin/loans 403 1
+HTTP GET /api/admin/loans/{id} 200 2
+HTTP GET /api/book-categories 200 1
+HTTP GET /api/book-categories/{id} 200 1
+HTTP GET /api/book-categories/{id} 404 1
+HTTP GET /api/books 200 3
+HTTP GET /api/books 401 3
+HTTP GET /api/books/{id} 200 4
+HTTP GET /api/books/{id} 404 1
+HTTP GET /api/books/{id}/copies 200 2
+HTTP GET /api/copies/{id} 200 1
+HTTP GET /api/copies/{id} 404 1
+HTTP GET /api/health 200 1
+HTTP GET /api/loans 200 4
+HTTP GET /api/loans 400 1
+HTTP GET /api/loans 401 4
+HTTP GET /api/loans/{id} 200 2
+HTTP GET /api/loans/{id} 404 2
+HTTP GET /api/reader-categories 200 1
+HTTP GET /api/reader-categories/{id} 200 1
+HTTP GET /api/reader-categories/{id} 404 1
+HTTP GET /api/readers 200 1
+HTTP GET /api/readers 403 1
+HTTP GET /api/readers/{id} 200 1
+HTTP GET /api/readers/{id} 404 1
+HTTP POST /api/auth/login 200 11
+HTTP POST /api/auth/login 401 2
+HTTP POST /api/auth/logout 200 3
+HTTP POST /api/auth/logout 401 1
+HTTP POST /api/book-categories 201 2
+HTTP POST /api/book-categories 400 1
+HTTP POST /api/book-categories 409 1
+HTTP POST /api/books 201 3
+HTTP POST /api/books 403 1
+HTTP POST /api/books 409 1
+HTTP POST /api/books/{id}/copies 201 1
+HTTP POST /api/copies/batch 200 1
+HTTP POST /api/copies/batch 201 1
+HTTP POST /api/copies/batch 400 2
+HTTP POST /api/copies/batch 500 1
+HTTP POST /api/loans 201 5
+HTTP POST /api/loans 400 1
+HTTP POST /api/loans 403 1
+HTTP POST /api/loans 409 5
+HTTP POST /api/loans 500 1
+HTTP POST /api/loans/{id}/return 200 3
+HTTP POST /api/loans/{id}/return 403 1
+HTTP POST /api/loans/{id}/return 404 1
+HTTP POST /api/loans/{id}/return 409 3
+HTTP POST /api/loans/{id}/return 500 1
+HTTP POST /api/reader-categories 201 2
+HTTP POST /api/reader-categories 400 4
+HTTP POST /api/reader-categories 409 1
+HTTP POST /api/readers 201 3
+HTTP POST /api/readers 400 1
+HTTP POST /api/readers 409 1
+HTTP POST /api/readers 500 1
+HTTP PUT /api/book-categories/{id} 200 2
+HTTP PUT /api/books/{id} 200 2
+HTTP PUT /api/copies/{id} 200 1
+HTTP PUT /api/copies/{id} 400 1
+HTTP PUT /api/reader-categories/{id} 200 2
+HTTP PUT /api/readers/{id} 200 3
+HTTP PUT /api/readers/{id} 409 1
+SUMMARY passed=15 successfulRoutes=36 methodPathStatuses=79 requests=140
+Stopped owned service

@@ -1,0 +1,17 @@
+Target LibrarySystem_R5_QA
+Tables=7
+BookCategories=9
+Books=26
+BookCopies=59 available=53
+ReaderCategories=4
+Readers=12
+Accounts=13
+Loans=18
+BORROWED=6
+CANCELLED=4
+RETURNED=8
+Unexpected binding=0
+Unexpected flags=0
+Unexpected terms=0
+QA trigger/sequence remnants=0
+Enabled history trigger=1
