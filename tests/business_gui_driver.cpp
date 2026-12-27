@@ -448,6 +448,14 @@ void Driver::compactDialogs(QWidget* work) {
     form = dialog("csvPath");
     fit(form);
     capture(form, "compact_csv");
+    auto* pathInput = control<QLineEdit>(form, "csvPath");
+    const auto longPath = QString("读者资料与馆藏/").repeated(16) + "文学&史学.csv";
+    pathInput->setText(longPath);
+    require(pathInput->fontMetrics().horizontalAdvance(longPath) > pathInput->width()
+                && pathInput->toolTip() == "<p>" + longPath.toHtmlEscaped() + "</p>", "full CSV path hint");
+    pathInput->clear();
+    require(pathInput->toolTip().isEmpty(), "stale CSV path hint");
+    log("PASS full CSV path hint and clearing after long input");
     closeForm(form, "cancelBatch");
     press(page, "addBook");
     form = dialog("bookTitle");

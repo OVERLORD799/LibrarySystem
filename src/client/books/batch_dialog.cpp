@@ -54,7 +54,10 @@ public:
             button->setProperty("kind", "secondary");
         }
         connect(ui_.chooseCsv, &QPushButton::clicked, this, &BatchDialog::choose);
-        connect(ui_.csvPath, &QLineEdit::textChanged, this, &BatchDialog::invalidate);
+        connect(ui_.csvPath, &QLineEdit::textChanged, this, [this](const QString& path) {
+            ui_.csvPath->setToolTip(path.isEmpty() ? QString{} : QString("<p>%1</p>").arg(path.toHtmlEscaped()));
+            invalidate();
+        });
         connect(ui_.quantity, &QSpinBox::valueChanged, this, &BatchDialog::invalidate);
         connect(ui_.shelfLocation, &QLineEdit::textChanged, this, &BatchDialog::invalidate);
         connect(ui_.previewBatch, &QPushButton::clicked, this, &BatchDialog::preview);
