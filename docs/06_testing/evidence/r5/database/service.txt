@@ -1,0 +1,17 @@
+DBCC CHECKDB PASS [LibrarySystem_RestoreValidation_R5]
+Course consistency PASS [LibrarySystem_RestoreValidation_R5] BookCategories=8 Books=24 BookCopies=56 ReaderCategories=3 Readers=10 Accounts=11 Loans=13 Borrowed=6 Returned=5 Cancelled=2 Overdue=1 Available=50
+Metadata PASS tables=7 columns=38 PK=7 UQ=4 FK=6 CHECK=15 defaults=5 indexes=20 views=1 triggers=1
+Release server SHA256=92D49874491156066BD114EB559D981D4415A1F40301CCDE5C38B5B5BAD221D1
+Local server and database health PASS http://127.0.0.1:49255
+PASS librarian login, active and overdue loans, book creation/update/read/delete, SQL, logout and rejection of old session
+PASS 20260002 login, 3 active, quota refusal 409 and logout
+PASS 20260001 login, role isolation 403, no-available-copy 409 and Chinese title search
+HTTP + SQL PASS loan=14 copy=1 status=BORROWED available=2/3 term=30 days
+HTTP + SQL PASS loan=14 copy=1 status=RETURNED available=3/3 term=30 days
+HTTP + SQL PASS loan=15 copy=1 status=BORROWED available=2/3 term=30 days
+HTTP + SQL PASS loan=15 copy=1 status=CANCELLED available=3/3 term=30 days
+PASS duplicate return rejected, cancelled history retained, current reader logged out
+PASS restart, admin historical query, 15 loans, 50 available, all copies reconciled and DBCC CHECKDB
+DBCC CHECKDB PASS [LibrarySystem]
+Course consistency PASS [LibrarySystem] BookCategories=8 Books=24 BookCopies=56 ReaderCategories=3 Readers=10 Accounts=11 Loans=13 Borrowed=6 Returned=5 Cancelled=2 Overdue=1 Available=50
+Metadata PASS tables=7 columns=38 PK=7 UQ=4 FK=6 CHECK=15 defaults=5 indexes=20 views=1 triggers=1

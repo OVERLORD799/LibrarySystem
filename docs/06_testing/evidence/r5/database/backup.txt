@@ -1,0 +1,9 @@
+DBCC CHECKDB PASS [LibrarySystem]
+Course consistency PASS [LibrarySystem] BookCategories=8 Books=24 BookCopies=56 ReaderCategories=3 Readers=10 Accounts=11 Loans=13 Borrowed=6 Returned=5 Cancelled=2 Overdue=1 Available=50
+Metadata PASS tables=7 columns=38 PK=7 UQ=4 FK=6 CHECK=15 defaults=5 indexes=20 views=1 triggers=1
+HEADERONLY PASS Database=LibrarySystem BackupType=1 FULL Position=1 COPY_ONLY CHECKSUM
+SQL Server 16.0.1000 databaseVersion=957 compatibility=160 backupBytes=5201920
+FILELISTONLY LibrarySystem type=D size=8388608 bytes
+FILELISTONLY LibrarySystem_log type=L size=8388608 bytes
+RESTORE VERIFYONLY WITH CHECKSUM PASS
+LibrarySystem.bak bytes=5230592 SHA256=7660E13B8B0702880E5BCF143A420DB10FA55BD9EC2368F055EA0DF170491591
