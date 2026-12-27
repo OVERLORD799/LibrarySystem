@@ -139,7 +139,9 @@ void loadChoices(BookForm* dialog, BusinessApi& api, QComboBox* options, int cur
                 dialog->ui.retryCategories->show();
                 return;
             }
-            options->addItem(category["categoryName"].toString(), category["bookCategoryId"].toInt());
+            const auto name = category["categoryName"].toString();
+            options->addItem(name, category["bookCategoryId"].toInt());
+            options->setItemData(options->count() - 1, name.toHtmlEscaped(), Qt::ToolTipRole);
         }
         if (options->count() == 0) {
             dialog->message("暂无类别，请先进入图书类别管理新增类别。");
@@ -235,6 +237,8 @@ void showBookForm(BusinessApi& api, QWidget* parent, const QJsonObject& row, Sav
     scroll->setStyleSheet("QScrollArea#bookFieldsScroll, QWidget#BookFields { background: white; }");
     auto* form = new QWidget;
     fields.setupUi(form);
+    QObject::connect(fields.bookCategory, &QComboBox::currentTextChanged, form,
+        [combo = fields.bookCategory](const QString& name) { combo->setToolTip(name.toHtmlEscaped()); });
     fields.bookFields->setSizeConstraint(QLayout::SetMinimumSize);
     if (dialog->maximumHeight() < 510) { fields.bookFields->setVerticalSpacing(6); }
     scroll->setWidget(form);

@@ -9,6 +9,8 @@
 #include <QScrollArea>
 #include <QSpinBox>
 #include <QStackedWidget>
+#include <QStyleOptionComboBox>
+#include <QStyle>
 #include <QTableWidget>
 #include <QTest>
 
@@ -54,6 +56,15 @@ QComboBox* choose(QWidget* parent, const QString& name, const QString& label) {
     combo->setCurrentIndex(index);
     require(combo->currentText().contains(label), "selection");
     return combo;
+}
+void checkCategory(QComboBox* combo, const QString& text) {
+    QStyleOptionComboBox options;
+    options.initFrom(combo);
+    const auto field = combo->style()->subControlRect(QStyle::CC_ComboBox, &options,
+                                                    QStyle::SC_ComboBoxEditField, combo);
+    require(combo->currentText() == text && combo->toolTip() == text.toHtmlEscaped() &&
+            combo->itemData(combo->currentIndex(), Qt::ToolTipRole) == text.toHtmlEscaped() &&
+            combo->fontMetrics().horizontalAdvance(text) + 4 <= field.width(), "category label clipped");
 }
 QWidget* dialog(const QString& field) {
     auto find = [&]() -> QWidget* {
@@ -147,7 +158,7 @@ void Driver::catalog(QWidget* work) {
     select(page, category);
     capture(work, "book_categories");
     page = go(work, 2);
-    choose(page, "bookCategoryFilter", category);
+    checkCategory(choose(page, "bookCategoryFilter", category), category);
     search(page, title, "searchButton");
     require(ready(page)->rowCount() == 0 && visible<QLabel>(page, "listNotice"), "empty state");
     capture(work, "empty_books");
@@ -188,6 +199,21 @@ void Driver::catalog(QWidget* work) {
         sync(count == 1 ? "single" : "twenty");
         require(ready(copies)->rowCount() == (count == 1 ? 2 : 20), "paginated quantity after batch");
     }
+    const auto firstCopy = ready(copies)->item(0, 0)->text();
+    press(copies, "nextPage");
+    require(ready(copies)->rowCount() == 2 && ready(copies)->item(0, 0)->text() != firstCopy &&
+            child<QLabel>(copies, "pageNumber")->text() == "2 / 2", "last two copies");
+    press(copies, "previousPage");
+    require(ready(copies)->rowCount() == 20 && ready(copies)->item(0, 0)->text() == firstCopy,
+            "first copy on return");
+    choose(copies, "pageSize", "50 ");
+    require(ready(copies)->rowCount() == 22, "copy page size change");
+    auto* status = control<QComboBox>(copies, "copyStatusFilter");
+    QTest::keyClick(status, Qt::Key_End);
+    require(ready(copies)->rowCount() == 0 && status->currentText() == "已借出", "borrowed filter");
+    QTest::keyClick(status, Qt::Key_Home);
+    require(ready(copies)->rowCount() == 22 && status->currentText() == "全部状态", "reset copy status");
+    log("PASS stock paging 20 + 2, previous, page size 50, borrowed 0 and all 22");
     select(copies, "A-01");
     press(copies, "editCopy");
     form = dialog("shelfLocation");
@@ -492,8 +518,12 @@ void Driver::loans(QWidget* work) {
     for (int action = 0; action < 2; ++action) {
         const bool cancel = action == 1;
         auto* page = go(work, 1);
-        choose(page, "loanCategory", category);
+        checkCategory(choose(page, "loanCategory", category), category);
         ready(page);
+        auto* available = control<QCheckBox>(page, "availableOnly");
+        QTest::keyClick(available, Qt::Key_Space);
+        ready(page);
+        require(available->isChecked(), "available-only filter");
         search(page, title, "searchLoans");
         select(page, title);
         require(ready(page)->rowCount() == 1 && match(ready(page), category) >= 0, "loan selector");

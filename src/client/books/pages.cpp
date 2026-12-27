@@ -171,10 +171,13 @@ public:
         category_ = new QComboBox(this);
         category_->setObjectName("bookCategoryFilter");
         category_->setMinimumWidth(148);
-        category_->setMaximumWidth(205);
+        category_->setMaximumWidth(236);
         category_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
         category_->addItem("全部图书类别", 0);
-        filters()->addWidget(category_);
+        filters()->addWidget(category_, 1);
+        connect(category_, &QComboBox::currentTextChanged, this, [this](const QString& name) {
+            category_->setToolTip(name.toHtmlEscaped());
+        });
         available_ = new QCheckBox("只看可借", this);
         available_->setObjectName("availableOnly");
         filters()->addWidget(available_);
@@ -250,7 +253,9 @@ private:
             const auto items = categories.data["items"].toArray();
             for (const auto& item : items) {
                 const auto entry = item.toObject();
-                category_->addItem(entry["categoryName"].toString(), entry["bookCategoryId"].toInt());
+                const auto name = entry["categoryName"].toString();
+                category_->addItem(name, entry["bookCategoryId"].toInt());
+                category_->setItemData(category_->count() - 1, name.toHtmlEscaped(), Qt::ToolTipRole);
             }
             category_->setCurrentIndex(qMax(0, category_->findData(previous)));
             category_->setEnabled(true);

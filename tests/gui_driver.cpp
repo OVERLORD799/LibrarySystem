@@ -208,6 +208,9 @@ void Driver::nav(QWidget* work, bool admin) {
             }, "module table missing, empty or disabled");
             fit(work);
             if (i == 1) { capture(work, admin ? "admin_categories" : "reader_catalog"); }
+            else if (mode_ == "flow") {
+                capture(work, (admin ? "admin_page_" : "reader_page_") + QString::number(i));
+            }
             click(child<QPushButton>(work, "nav0"));
             wait([&] { return child<QWidget>(work, "home")->isVisible(); }, "home missing");
         }

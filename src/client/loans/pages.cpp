@@ -115,6 +115,7 @@ bool fillChoices(QComboBox* box, const QJsonArray& rows, Options kind) {
     box->view()->setMinimumWidth(qMin(popupWidth, 480));
     const auto index = box->findData(previous);
     box->setCurrentIndex(qMax(0, index));
+    if (kind == Options::categories) { box->setToolTip(box->currentText().toHtmlEscaped()); }
     box->setEnabled(true);
     // 原选择被删除时中止本次查询，避免将单项筛选悄然扩大为全部。
     return index >= 0;
@@ -168,7 +169,11 @@ private:
         keyword_ = search("搜索书名、作者或 ISBN");
         bookOrCategory_ = choice("loanCategory", "全部类别", false, this);
         bookOrCategory_->setMinimumWidth(158);
-        filters()->addWidget(bookOrCategory_);
+        bookOrCategory_->setMaximumWidth(236);
+        filters()->addWidget(bookOrCategory_, 1);
+        connect(bookOrCategory_, &QComboBox::currentTextChanged, this, [this](const QString& name) {
+            bookOrCategory_->setToolTip(name.toHtmlEscaped());
+        });
         available_ = new QCheckBox("仅看可借", this);
         available_->setObjectName("availableOnly");
         filters()->addWidget(available_);
