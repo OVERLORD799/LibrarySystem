@@ -30,6 +30,11 @@ def read_team(path):
     if path.resolve().is_relative_to(ROOT) and not path.resolve().is_relative_to(ROOT / "build"):
         raise ValueError("Personal data must live outside tracked source folders")
     obj = json.loads(path.read_text(encoding="utf-8-sig"))
+    if set(obj) == {"class_name", "name", "student_id", "date"}:
+        obj = {"class": obj["class_name"], "date": obj["date"], "members": [
+            {"name": obj["name"], "id": obj["student_id"], "rank": "第 1 名",
+             "work": "课程需求分析与系统设计、数据库建模与实现、客户端和服务端开发、测试与报告撰写"}
+        ]}
     if set(obj) != {"class", "date", "members"} or not 1 <= len(obj["members"]) <= 3:
         raise ValueError("Expected class, date and 1–3 members")
     for m in obj["members"]:
@@ -138,7 +143,7 @@ def render(out, screens, db, team, inspection=False):
                         str(SOURCES / "export.ps1"), "-InputFile", str(docx)], check=True, timeout=180)
         texts, markers = page_text(pdf)
         print(f"Pass {pass_no} pages={len(texts)} figures={len(doc.figures)} tables={len(doc.tables)}", flush=True)
-        (target / "text.txt").write_text("\n".join(f"=== {i}\n{v}" for i, v in enumerate(texts, 1)), encoding="utf-8")
+        # Keep extracted pages in memory. Group information belongs only in local report files.
         fresh = mapping(markers, doc.outline)
         if pages == fresh or inspection:
             break

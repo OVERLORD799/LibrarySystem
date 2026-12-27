@@ -7,7 +7,10 @@ def group(r, team):
     r.heading(1, "分组说明")
     r.heading(2, "小组成员与主要任务")
     r.text("本组承担图书管理系统的设计与开发。系统管理书目及每册馆藏，按读者类别确定借阅额度和借期，保存每次借出、归还或撤销的记录。")
-    r.text("班级为" + team["class"] + "。小组成员、各自承担的工作与贡献排名见[[group_members]]。")
+    if len(team["members"]) == 1 and not team.get("incomplete"):
+        r.text("本课程设计采用单人组形式，所在班级为" + team["class"] + "。组员承担的主要任务与贡献排名见[[group_members]]。")
+    else:
+        r.text("班级为" + team["class"] + "。小组成员、各自承担的工作与贡献排名见[[group_members]]。")
     r.table("group_members", "组员分工与贡献排名", (30, 38, 66, 30),
             ("姓名", "学号", "主要任务及负责成果", "贡献排名"),
             [(m["name"], m["id"], m["work"], m["rank"]) for m in team["members"]], padding=120)

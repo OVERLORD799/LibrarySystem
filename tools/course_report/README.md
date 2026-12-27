@@ -34,9 +34,12 @@ python tools/course_report/verify.py build/r5/rebuilt/pass2 --screens $captures 
 
 未提供成员信息时，封面和第 1 章保留占位与待补清单。负责人确认后，可直接编辑 Word，或将仅供本地使用的 UTF-8 JSON 存于 `build/r5/team.local.json`。根对象中的 `class` 和 `date` 为班级及报告日期字符串，`members` 为 1 至 3 项数组。每项包含字符串 `name`、`id`、`work`、`rank`，对应姓名、学号、主要任务及成果、贡献排名或并列说明。姓名按正式组员顺序列出，学号保留前导零。
 
+单人组也可使用 `build/r5/member.local.json` 简式配置，字段为 `class_name`、`name`、`student_id` 和 `date` 四个字符串。简式按已确认的单人分工列出需求、系统设计、数据库、程序、测试与报告，贡献排名为第 1 名。多人组或另有实际分工时使用上文完整格式。核验时必须传入同一份本地资料。不将成员信息写入审计摘要、日志、公开预览或提交历史。
+
 ```powershell
-python tools/course_report/build.py --screens $captures --out build/r5/personalized --team build/r5/team.local.json
-python tools/course_report/verify.py build/r5/personalized/pass2 --screens $captures --render
+$team = "build/r5/member.local.json"
+python tools/course_report/build.py --screens $captures --out build/r5/personalized --team $team
+python tools/course_report/verify.py build/r5/personalized/pass2 --screens $captures --team $team --render
 ```
 
 直接编辑 DOCX 后须更新全部域和目录、重新导出 PDF 再核对每页，原有清单哈希将失效。成员信息、报告、页面预览和临时文件不进 Git。
