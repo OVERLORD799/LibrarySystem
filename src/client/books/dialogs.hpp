@@ -8,6 +8,7 @@ namespace desktop::books {
 using Saved = std::function<void(const QJsonObject&)>;
 using Added = std::function<void(int)>;
 
+QSize dialogRoom(const QWidget* parent);
 void showCategoryForm(BusinessApi&, QWidget* parent, const QJsonObject& row, Saved);
 void showBookForm(BusinessApi&, QWidget* parent, const QJsonObject& row, Saved);
 void showLocationForm(BusinessApi&, QWidget* parent, const QJsonObject& row, Saved);

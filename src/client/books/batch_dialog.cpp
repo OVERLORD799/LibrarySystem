@@ -36,7 +36,9 @@ public:
         ui_.manualRow->setVisible(bookId_ > 0);
         if (bookId_) {
             const auto title = book["title"].toString();
-            ui_.hint->setText(QString("书目 %1　《%2》").arg(bookId_).arg(title));
+            const auto description = QString("书目 %1　《%2》").arg(bookId_).arg(title);
+            ui_.hint->setToolTip(description.toHtmlEscaped());
+            ui_.hint->setText(ui_.hint->fontMetrics().elidedText(description.simplified(), Qt::ElideRight, 458));
             ui_.batchRows->setColumnHidden(0, true);
         } else {
             ui_.hint->setText("UTF-8 文件，首行为 BookID,Quantity,ShelfLocation。一次最多 1000 册。");
@@ -59,7 +61,13 @@ public:
         connect(ui_.commitBatch, &QPushButton::clicked, this, &BatchDialog::submit);
         connect(ui_.cancelBatch, &QPushButton::clicked, this, &BatchDialog::reject);
         invalidate();
-        resize(bookId_ ? 560 : 670, bookId_ ? 340 : 490);
+        if (maximumHeight() < 510) {
+            ui_.layout->setContentsMargins(18, 12, 18, 12);
+            ui_.layout->setSpacing(8);
+            grid->setMinimumHeight(90);
+        }
+        const auto preferred = bookId_ ? QSize(560, 340) : QSize(670, 490);
+        resize(preferred.boundedTo(maximumSize()));
     }
 
 private:

@@ -3,12 +3,22 @@
 #include "ui_book_form.h"
 #include <QCloseEvent>
 #include <QRegularExpression>
+#include <QScreen>
+#include <QScrollArea>
 #include <QStyle>
 
 namespace desktop::books {
+QSize dialogRoom(const QWidget* parent) {
+    // QWidget 尺寸及 availableGeometry 都是逻辑像素，预留窗口边框、标题栏和桌面任务栏。
+    const auto* owner = parent->window();
+    const auto screen = owner->screen()->availableGeometry().size() - QSize(24, 44);
+    return owner->size().boundedTo(screen);
+}
+
 SubmitDialog::SubmitDialog(QWidget* parent) : QDialog(parent) {
     setAttribute(Qt::WA_DeleteOnClose);
     setWindowFlag(Qt::WindowContextHelpButtonHint, false);
+    setMaximumSize(dialogRoom(parent));
 }
 void SubmitDialog::reject() {
     if (!pending_) { QDialog::reject(); }
@@ -32,11 +42,16 @@ public:
     BookForm(BusinessApi& api, QWidget* parent, const QString& title, const QString& hint, Saved saved)
         : SubmitDialog(parent), api_(api), saved_(std::move(saved)) {
         ui.setupUi(this);
+        if (maximumHeight() < 510) {
+            ui.layout->setContentsMargins(18, 12, 18, 12);
+            ui.layout->setSpacing(7);
+        }
         setWindowTitle(title);
         ui.heading->setProperty("kind", "heading");
         ui.heading->setText(title);
         ui.hint->setProperty("kind", "hint");
         ui.hint->setText(hint);
+        ui.hint->setToolTip(hint.toHtmlEscaped());
         ui.bookMessage->hide();
         ui.retryCategories->setProperty("kind", "secondary");
         ui.retryCategories->hide();
@@ -173,6 +188,8 @@ void showLocationForm(BusinessApi& api, QWidget* parent, const QJsonObject& row,
 
 void showDeleteForm(BusinessApi& api, QWidget* parent, const QString& path, const QString& description, Saved saved) {
     auto* dialog = new BookForm(api, parent, "确认删除", description, std::move(saved));
+    dialog->ui.hint->setText(dialog->ui.hint->fontMetrics().elidedText(
+        description.simplified(), Qt::ElideMiddle, 370));
     dialog->setObjectName("bookDeleteDialog");
     dialog->ui.editor->hide();
     dialog->ui.saveBookForm->setObjectName("confirmDelete");
@@ -196,9 +213,20 @@ void showBookForm(BusinessApi& api, QWidget* parent, const QJsonObject& row, Sav
     dialog->setObjectName("bookDialog");
     dialog->setMinimumWidth(510);
     Ui::BookFields fields;
-    auto* form = new QWidget(dialog->ui.editor);
+    // 固定标题、反馈和提交栏，只让表单区域在小屏或放大字体时滚动。
+    auto* scroll = new QScrollArea(dialog->ui.editor);
+    scroll->setObjectName("bookFieldsScroll");
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    scroll->setMinimumHeight(104);
+    scroll->setStyleSheet("QScrollArea#bookFieldsScroll, QWidget#BookFields { background: white; }");
+    auto* form = new QWidget;
     fields.setupUi(form);
-    dialog->ui.fields->addWidget(form);
+    fields.bookFields->setSizeConstraint(QLayout::SetMinimumSize);
+    if (dialog->maximumHeight() < 510) { fields.bookFields->setVerticalSpacing(6); }
+    scroll->setWidget(form);
+    dialog->ui.fields->addWidget(scroll);
+    dialog->resize(QSize(540, id ? 410 : 458).boundedTo(dialog->maximumSize()));
     fields.bookTitle->setText(row["title"].toString());
     fields.bookAuthor->setText(row["author"].toString());
     fields.bookPublisher->setText(row["publisher"].toString());

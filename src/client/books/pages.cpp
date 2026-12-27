@@ -106,7 +106,7 @@ public:
         title->setProperty("kind", "heading");
         const auto label = QString("书目 %1　《%2》").arg(book["bookId"].toInt()).arg(book["title"].toString());
         title->setToolTip(label.toHtmlEscaped());
-        title->setText(title->fontMetrics().elidedText(label, Qt::ElideRight, 338));
+        title->setText(title->fontMetrics().elidedText(label.simplified(), Qt::ElideRight, 338));
         filters()->addWidget(title, 1);
         state_ = new QComboBox(this);
         state_->setObjectName("copyStatusFilter");
@@ -218,7 +218,13 @@ private:
         layout->setContentsMargins(0, 0, 0, 0);
         auto* copies = new CopiesPage(api_, dialog, selected());
         layout->addWidget(copies);
-        dialog->resize(760, 550);
+        const auto room = dialogRoom(this);
+        if (room.height() < 510) {
+            copies->layout()->setContentsMargins(14, 12, 14, 12);
+            copies->layout()->setSpacing(7);
+        }
+        dialog->setMaximumSize(room);
+        dialog->resize(QSize(760, 550).boundedTo(room));
         connect(dialog, &QDialog::finished, this, [this] { refresh(page()); });
         dialog->open();
     }
