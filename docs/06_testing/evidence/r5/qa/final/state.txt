@@ -1,0 +1,11 @@
+PASS all original payloads unchanged, only database/port configuration copy differs
+PASS packaged source files agree with integration tree after newline normalization: 151
+PASS readable PDFs: report 30, database 2, user guide 3 pages
+PASS 8/8 vendor Qt DLLs agree byte-for-byte with local SDK
+PASS targeted path and credential checks on 195 entries; 10 upstream Qt build path markers
+Checked 4 NUL-terminated PEM parser labels in byte-identical Qt6Network SDK library
+Backup and two upstream Qt source archives covered by file integrity check, separate from text scans
+PASS initial restore evidence, backup SHA256, DBCC, 7 tables, 38 columns, 8/24/56/3/10/11/13 rows
+PASS final rows BookCategories/Books/BookCopies/ReaderCategories/Readers/Accounts/Loans=10/27/61/5/13/14/20
+PASS final borrowed/returned/cancelled/available=6/9/5/55
+PASS binding/flag/term mismatches, QA object remnants, enabled history trigger=0/0/0/0/1

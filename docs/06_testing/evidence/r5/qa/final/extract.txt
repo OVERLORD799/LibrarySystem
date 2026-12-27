@@ -1,0 +1,3 @@
+ZIP SHA256 0e7bd1c31419d25ecadf0a1fbfd72b036d0fbd829b2997f3ea063e4b6e6c446a bytes 73808809
+PASS CRC and SHA256 for two external Chinese/space paths: 198 entries, 197 payloads each
+PASS only the desktop copy reconfigured: DB=LibrarySystem_R5_QA_Final, loopback port 49970
