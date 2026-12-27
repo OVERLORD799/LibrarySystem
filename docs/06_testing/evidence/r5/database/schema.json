@@ -1,0 +1,1268 @@
+{
+  "columns": [
+    {
+      "schema": "dbo",
+      "table": "Accounts",
+      "ordinal": 1,
+      "column": "AccountID",
+      "sqlType": "int",
+      "maxBytes": 4,
+      "precision": 10,
+      "scale": 0,
+      "nullable": false,
+      "identity": true,
+      "identitySeed": 1,
+      "identityIncrement": 1,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "Accounts",
+      "ordinal": 2,
+      "column": "LoginName",
+      "sqlType": "nvarchar(64)",
+      "maxBytes": 128,
+      "precision": 0,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": "Chinese_PRC_CI_AS"
+    },
+    {
+      "schema": "dbo",
+      "table": "Accounts",
+      "ordinal": 3,
+      "column": "RoleCode",
+      "sqlType": "varchar(6)",
+      "maxBytes": 6,
+      "precision": 0,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": "Latin1_General_100_BIN2"
+    },
+    {
+      "schema": "dbo",
+      "table": "Accounts",
+      "ordinal": 4,
+      "column": "ReaderID",
+      "sqlType": "int",
+      "maxBytes": 4,
+      "precision": 10,
+      "scale": 0,
+      "nullable": true,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "Accounts",
+      "ordinal": 5,
+      "column": "PasswordHash",
+      "sqlType": "varchar(255)",
+      "maxBytes": 255,
+      "precision": 0,
+      "scale": 0,
+      "nullable": true,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": "Chinese_PRC_CI_AS"
+    },
+    {
+      "schema": "dbo",
+      "table": "Accounts",
+      "ordinal": 6,
+      "column": "IsEnabled",
+      "sqlType": "bit",
+      "maxBytes": 1,
+      "precision": 1,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": "((0))",
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "Accounts",
+      "ordinal": 7,
+      "column": "AccountVersion",
+      "sqlType": "rowversion",
+      "maxBytes": 8,
+      "precision": 0,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "BookCategories",
+      "ordinal": 1,
+      "column": "BookCategoryID",
+      "sqlType": "int",
+      "maxBytes": 4,
+      "precision": 10,
+      "scale": 0,
+      "nullable": false,
+      "identity": true,
+      "identitySeed": 1,
+      "identityIncrement": 1,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "BookCategories",
+      "ordinal": 2,
+      "column": "CategoryName",
+      "sqlType": "nvarchar(60)",
+      "maxBytes": 120,
+      "precision": 0,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": "Chinese_PRC_CI_AS"
+    },
+    {
+      "schema": "dbo",
+      "table": "BookCopies",
+      "ordinal": 1,
+      "column": "CopyID",
+      "sqlType": "int",
+      "maxBytes": 4,
+      "precision": 10,
+      "scale": 0,
+      "nullable": false,
+      "identity": true,
+      "identitySeed": 1,
+      "identityIncrement": 1,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "BookCopies",
+      "ordinal": 2,
+      "column": "BookID",
+      "sqlType": "int",
+      "maxBytes": 4,
+      "precision": 10,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "BookCopies",
+      "ordinal": 3,
+      "column": "ShelfLocation",
+      "sqlType": "nvarchar(80)",
+      "maxBytes": 160,
+      "precision": 0,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": "Chinese_PRC_CI_AS"
+    },
+    {
+      "schema": "dbo",
+      "table": "BookCopies",
+      "ordinal": 4,
+      "column": "IsBorrowed",
+      "sqlType": "bit",
+      "maxBytes": 1,
+      "precision": 1,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": "((0))",
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "Books",
+      "ordinal": 1,
+      "column": "BookID",
+      "sqlType": "int",
+      "maxBytes": 4,
+      "precision": 10,
+      "scale": 0,
+      "nullable": false,
+      "identity": true,
+      "identitySeed": 1,
+      "identityIncrement": 1,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "Books",
+      "ordinal": 2,
+      "column": "BookCategoryID",
+      "sqlType": "int",
+      "maxBytes": 4,
+      "precision": 10,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "Books",
+      "ordinal": 3,
+      "column": "Title",
+      "sqlType": "nvarchar(200)",
+      "maxBytes": 400,
+      "precision": 0,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": "Chinese_PRC_CI_AS"
+    },
+    {
+      "schema": "dbo",
+      "table": "Books",
+      "ordinal": 4,
+      "column": "Author",
+      "sqlType": "nvarchar(120)",
+      "maxBytes": 240,
+      "precision": 0,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": "Chinese_PRC_CI_AS"
+    },
+    {
+      "schema": "dbo",
+      "table": "Books",
+      "ordinal": 5,
+      "column": "Publisher",
+      "sqlType": "nvarchar(120)",
+      "maxBytes": 240,
+      "precision": 0,
+      "scale": 0,
+      "nullable": true,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": "Chinese_PRC_CI_AS"
+    },
+    {
+      "schema": "dbo",
+      "table": "Books",
+      "ordinal": 6,
+      "column": "ISBN",
+      "sqlType": "varchar(13)",
+      "maxBytes": 13,
+      "precision": 0,
+      "scale": 0,
+      "nullable": true,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": "Latin1_General_100_BIN2"
+    },
+    {
+      "schema": "dbo",
+      "table": "Loans",
+      "ordinal": 1,
+      "column": "LoanID",
+      "sqlType": "int",
+      "maxBytes": 4,
+      "precision": 10,
+      "scale": 0,
+      "nullable": false,
+      "identity": true,
+      "identitySeed": 1,
+      "identityIncrement": 1,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "Loans",
+      "ordinal": 2,
+      "column": "ReaderID",
+      "sqlType": "int",
+      "maxBytes": 4,
+      "precision": 10,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "Loans",
+      "ordinal": 3,
+      "column": "CopyID",
+      "sqlType": "int",
+      "maxBytes": 4,
+      "precision": 10,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "Loans",
+      "ordinal": 4,
+      "column": "LoanStatus",
+      "sqlType": "varchar(9)",
+      "maxBytes": 9,
+      "precision": 0,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": "('BORROWED')",
+      "collationName": "Latin1_General_100_BIN2"
+    },
+    {
+      "schema": "dbo",
+      "table": "Loans",
+      "ordinal": 5,
+      "column": "BorrowedAt",
+      "sqlType": "datetime2(3)",
+      "maxBytes": 7,
+      "precision": 23,
+      "scale": 3,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": "(sysutcdatetime())",
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "Loans",
+      "ordinal": 6,
+      "column": "ReturnedAt",
+      "sqlType": "datetime2(3)",
+      "maxBytes": 7,
+      "precision": 23,
+      "scale": 3,
+      "nullable": true,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "Loans",
+      "ordinal": 7,
+      "column": "CancelledAt",
+      "sqlType": "datetime2(3)",
+      "maxBytes": 7,
+      "precision": 23,
+      "scale": 3,
+      "nullable": true,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "Loans",
+      "ordinal": 8,
+      "column": "DueAt",
+      "sqlType": "datetime2(3)",
+      "maxBytes": 7,
+      "precision": 23,
+      "scale": 3,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "Loans",
+      "ordinal": 9,
+      "column": "ReaderCategorySnapshot",
+      "sqlType": "nvarchar(60)",
+      "maxBytes": 120,
+      "precision": 0,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": "Chinese_PRC_CI_AS"
+    },
+    {
+      "schema": "dbo",
+      "table": "Loans",
+      "ordinal": 10,
+      "column": "BorrowPeriodDaysSnapshot",
+      "sqlType": "smallint",
+      "maxBytes": 2,
+      "precision": 5,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "ReaderCategories",
+      "ordinal": 1,
+      "column": "ReaderCategoryID",
+      "sqlType": "int",
+      "maxBytes": 4,
+      "precision": 10,
+      "scale": 0,
+      "nullable": false,
+      "identity": true,
+      "identitySeed": 1,
+      "identityIncrement": 1,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "ReaderCategories",
+      "ordinal": 2,
+      "column": "CategoryName",
+      "sqlType": "nvarchar(60)",
+      "maxBytes": 120,
+      "precision": 0,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": "Chinese_PRC_CI_AS"
+    },
+    {
+      "schema": "dbo",
+      "table": "ReaderCategories",
+      "ordinal": 3,
+      "column": "MaxBorrowCount",
+      "sqlType": "smallint",
+      "maxBytes": 2,
+      "precision": 5,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "ReaderCategories",
+      "ordinal": 4,
+      "column": "BorrowPeriodDays",
+      "sqlType": "smallint",
+      "maxBytes": 2,
+      "precision": 5,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "Readers",
+      "ordinal": 1,
+      "column": "ReaderID",
+      "sqlType": "int",
+      "maxBytes": 4,
+      "precision": 10,
+      "scale": 0,
+      "nullable": false,
+      "identity": true,
+      "identitySeed": 1,
+      "identityIncrement": 1,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "Readers",
+      "ordinal": 2,
+      "column": "ReaderCategoryID",
+      "sqlType": "int",
+      "maxBytes": 4,
+      "precision": 10,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": null
+    },
+    {
+      "schema": "dbo",
+      "table": "Readers",
+      "ordinal": 3,
+      "column": "ReaderNumber",
+      "sqlType": "nvarchar(32)",
+      "maxBytes": 64,
+      "precision": 0,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": "Chinese_PRC_CI_AS"
+    },
+    {
+      "schema": "dbo",
+      "table": "Readers",
+      "ordinal": 4,
+      "column": "DisplayName",
+      "sqlType": "nvarchar(80)",
+      "maxBytes": 160,
+      "precision": 0,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": null,
+      "collationName": "Chinese_PRC_CI_AS"
+    },
+    {
+      "schema": "dbo",
+      "table": "Readers",
+      "ordinal": 5,
+      "column": "IsActive",
+      "sqlType": "bit",
+      "maxBytes": 1,
+      "precision": 1,
+      "scale": 0,
+      "nullable": false,
+      "identity": false,
+      "identitySeed": null,
+      "identityIncrement": null,
+      "default": "((1))",
+      "collationName": null
+    }
+  ],
+  "indexes": [
+    {
+      "table": "Accounts",
+      "name": "PK_Accounts",
+      "type": "CLUSTERED",
+      "primaryKey": true,
+      "unique": true,
+      "uniqueConstraint": false,
+      "disabled": false,
+      "filter": null,
+      "columns": [
+        {
+          "column": "AccountID",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        }
+      ]
+    },
+    {
+      "table": "Accounts",
+      "name": "UQ_Accounts_Login",
+      "type": "NONCLUSTERED",
+      "primaryKey": false,
+      "unique": true,
+      "uniqueConstraint": true,
+      "disabled": false,
+      "filter": null,
+      "columns": [
+        {
+          "column": "LoginName",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        }
+      ]
+    },
+    {
+      "table": "Accounts",
+      "name": "UX_Accounts_Reader",
+      "type": "NONCLUSTERED",
+      "primaryKey": false,
+      "unique": true,
+      "uniqueConstraint": false,
+      "disabled": false,
+      "filter": "([ReaderID] IS NOT NULL)",
+      "columns": [
+        {
+          "column": "ReaderID",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        }
+      ]
+    },
+    {
+      "table": "BookCategories",
+      "name": "PK_BookCategories",
+      "type": "CLUSTERED",
+      "primaryKey": true,
+      "unique": true,
+      "uniqueConstraint": false,
+      "disabled": false,
+      "filter": null,
+      "columns": [
+        {
+          "column": "BookCategoryID",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        }
+      ]
+    },
+    {
+      "table": "BookCategories",
+      "name": "UQ_BookCategories_Name",
+      "type": "NONCLUSTERED",
+      "primaryKey": false,
+      "unique": true,
+      "uniqueConstraint": true,
+      "disabled": false,
+      "filter": null,
+      "columns": [
+        {
+          "column": "CategoryName",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        }
+      ]
+    },
+    {
+      "table": "BookCopies",
+      "name": "IX_BookCopies_Allocation",
+      "type": "NONCLUSTERED",
+      "primaryKey": false,
+      "unique": false,
+      "uniqueConstraint": false,
+      "disabled": false,
+      "filter": null,
+      "columns": [
+        {
+          "column": "BookID",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        },
+        {
+          "column": "IsBorrowed",
+          "ordinal": 2,
+          "descendingKey": false,
+          "included": false
+        },
+        {
+          "column": "CopyID",
+          "ordinal": 3,
+          "descendingKey": false,
+          "included": false
+        }
+      ]
+    },
+    {
+      "table": "BookCopies",
+      "name": "PK_BookCopies",
+      "type": "CLUSTERED",
+      "primaryKey": true,
+      "unique": true,
+      "uniqueConstraint": false,
+      "disabled": false,
+      "filter": null,
+      "columns": [
+        {
+          "column": "CopyID",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        }
+      ]
+    },
+    {
+      "table": "Books",
+      "name": "IX_Books_Category_Title",
+      "type": "NONCLUSTERED",
+      "primaryKey": false,
+      "unique": false,
+      "uniqueConstraint": false,
+      "disabled": false,
+      "filter": null,
+      "columns": [
+        {
+          "column": "BookCategoryID",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        },
+        {
+          "column": "Title",
+          "ordinal": 2,
+          "descendingKey": false,
+          "included": false
+        }
+      ]
+    },
+    {
+      "table": "Books",
+      "name": "PK_Books",
+      "type": "CLUSTERED",
+      "primaryKey": true,
+      "unique": true,
+      "uniqueConstraint": false,
+      "disabled": false,
+      "filter": null,
+      "columns": [
+        {
+          "column": "BookID",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        }
+      ]
+    },
+    {
+      "table": "Books",
+      "name": "UX_Books_ISBN",
+      "type": "NONCLUSTERED",
+      "primaryKey": false,
+      "unique": true,
+      "uniqueConstraint": false,
+      "disabled": false,
+      "filter": "([ISBN] IS NOT NULL)",
+      "columns": [
+        {
+          "column": "ISBN",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        }
+      ]
+    },
+    {
+      "table": "Loans",
+      "name": "IX_Loans_ActiveReader",
+      "type": "NONCLUSTERED",
+      "primaryKey": false,
+      "unique": false,
+      "uniqueConstraint": false,
+      "disabled": false,
+      "filter": "([LoanStatus]='BORROWED')",
+      "columns": [
+        {
+          "column": "ReaderID",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        }
+      ]
+    },
+    {
+      "table": "Loans",
+      "name": "IX_Loans_Copy_History",
+      "type": "NONCLUSTERED",
+      "primaryKey": false,
+      "unique": false,
+      "uniqueConstraint": false,
+      "disabled": false,
+      "filter": null,
+      "columns": [
+        {
+          "column": "CopyID",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        },
+        {
+          "column": "LoanID",
+          "ordinal": 2,
+          "descendingKey": true,
+          "included": false
+        },
+        {
+          "column": "ReaderID",
+          "ordinal": 0,
+          "descendingKey": false,
+          "included": true
+        },
+        {
+          "column": "LoanStatus",
+          "ordinal": 0,
+          "descendingKey": false,
+          "included": true
+        }
+      ]
+    },
+    {
+      "table": "Loans",
+      "name": "IX_Loans_Reader_History",
+      "type": "NONCLUSTERED",
+      "primaryKey": false,
+      "unique": false,
+      "uniqueConstraint": false,
+      "disabled": false,
+      "filter": null,
+      "columns": [
+        {
+          "column": "ReaderID",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        },
+        {
+          "column": "LoanID",
+          "ordinal": 2,
+          "descendingKey": true,
+          "included": false
+        },
+        {
+          "column": "CopyID",
+          "ordinal": 0,
+          "descendingKey": false,
+          "included": true
+        },
+        {
+          "column": "LoanStatus",
+          "ordinal": 0,
+          "descendingKey": false,
+          "included": true
+        },
+        {
+          "column": "BorrowedAt",
+          "ordinal": 0,
+          "descendingKey": false,
+          "included": true
+        },
+        {
+          "column": "ReturnedAt",
+          "ordinal": 0,
+          "descendingKey": false,
+          "included": true
+        },
+        {
+          "column": "CancelledAt",
+          "ordinal": 0,
+          "descendingKey": false,
+          "included": true
+        }
+      ]
+    },
+    {
+      "table": "Loans",
+      "name": "PK_Loans",
+      "type": "CLUSTERED",
+      "primaryKey": true,
+      "unique": true,
+      "uniqueConstraint": false,
+      "disabled": false,
+      "filter": null,
+      "columns": [
+        {
+          "column": "LoanID",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        }
+      ]
+    },
+    {
+      "table": "Loans",
+      "name": "UX_Loans_ActiveCopy",
+      "type": "NONCLUSTERED",
+      "primaryKey": false,
+      "unique": true,
+      "uniqueConstraint": false,
+      "disabled": false,
+      "filter": "([LoanStatus]='BORROWED')",
+      "columns": [
+        {
+          "column": "CopyID",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        }
+      ]
+    },
+    {
+      "table": "ReaderCategories",
+      "name": "PK_ReaderCategories",
+      "type": "CLUSTERED",
+      "primaryKey": true,
+      "unique": true,
+      "uniqueConstraint": false,
+      "disabled": false,
+      "filter": null,
+      "columns": [
+        {
+          "column": "ReaderCategoryID",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        }
+      ]
+    },
+    {
+      "table": "ReaderCategories",
+      "name": "UQ_ReaderCategories_Name",
+      "type": "NONCLUSTERED",
+      "primaryKey": false,
+      "unique": true,
+      "uniqueConstraint": true,
+      "disabled": false,
+      "filter": null,
+      "columns": [
+        {
+          "column": "CategoryName",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        }
+      ]
+    },
+    {
+      "table": "Readers",
+      "name": "IX_Readers_Category",
+      "type": "NONCLUSTERED",
+      "primaryKey": false,
+      "unique": false,
+      "uniqueConstraint": false,
+      "disabled": false,
+      "filter": null,
+      "columns": [
+        {
+          "column": "ReaderCategoryID",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        },
+        {
+          "column": "ReaderID",
+          "ordinal": 2,
+          "descendingKey": false,
+          "included": false
+        }
+      ]
+    },
+    {
+      "table": "Readers",
+      "name": "PK_Readers",
+      "type": "CLUSTERED",
+      "primaryKey": true,
+      "unique": true,
+      "uniqueConstraint": false,
+      "disabled": false,
+      "filter": null,
+      "columns": [
+        {
+          "column": "ReaderID",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        }
+      ]
+    },
+    {
+      "table": "Readers",
+      "name": "UQ_Readers_Number",
+      "type": "NONCLUSTERED",
+      "primaryKey": false,
+      "unique": true,
+      "uniqueConstraint": true,
+      "disabled": false,
+      "filter": null,
+      "columns": [
+        {
+          "column": "ReaderNumber",
+          "ordinal": 1,
+          "descendingKey": false,
+          "included": false
+        }
+      ]
+    }
+  ],
+  "foreignKeys": [
+    {
+      "name": "FK_Accounts_Reader",
+      "table": "Accounts",
+      "column": "ReaderID",
+      "referencedTable": "Readers",
+      "referencedColumn": "ReaderID",
+      "deleteAction": "NO_ACTION",
+      "updateAction": "NO_ACTION",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "name": "FK_BookCopies_Book",
+      "table": "BookCopies",
+      "column": "BookID",
+      "referencedTable": "Books",
+      "referencedColumn": "BookID",
+      "deleteAction": "NO_ACTION",
+      "updateAction": "NO_ACTION",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "name": "FK_Books_Category",
+      "table": "Books",
+      "column": "BookCategoryID",
+      "referencedTable": "BookCategories",
+      "referencedColumn": "BookCategoryID",
+      "deleteAction": "NO_ACTION",
+      "updateAction": "NO_ACTION",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "name": "FK_Loans_Copy",
+      "table": "Loans",
+      "column": "CopyID",
+      "referencedTable": "BookCopies",
+      "referencedColumn": "CopyID",
+      "deleteAction": "NO_ACTION",
+      "updateAction": "NO_ACTION",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "name": "FK_Loans_Reader",
+      "table": "Loans",
+      "column": "ReaderID",
+      "referencedTable": "Readers",
+      "referencedColumn": "ReaderID",
+      "deleteAction": "NO_ACTION",
+      "updateAction": "NO_ACTION",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "name": "FK_Readers_Category",
+      "table": "Readers",
+      "column": "ReaderCategoryID",
+      "referencedTable": "ReaderCategories",
+      "referencedColumn": "ReaderCategoryID",
+      "deleteAction": "NO_ACTION",
+      "updateAction": "NO_ACTION",
+      "disabled": false,
+      "notTrusted": false
+    }
+  ],
+  "checks": [
+    {
+      "table": "Accounts",
+      "name": "CK_Accounts_Credential",
+      "definition": "([IsEnabled]=(0) AND [PasswordHash] IS NULL OR [PasswordHash] IS NOT NULL AND len(Trim([PasswordHash]))>(0))",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "table": "Accounts",
+      "name": "CK_Accounts_Login",
+      "definition": "(len(Trim([LoginName]))>(0))",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "table": "Accounts",
+      "name": "CK_Accounts_Role",
+      "definition": "([RoleCode]='ADMIN' AND datalength([RoleCode])=(5) AND [ReaderID] IS NULL OR [RoleCode]='READER' AND [ReaderID] IS NOT NULL)",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "table": "BookCategories",
+      "name": "CK_BookCategories_Name",
+      "definition": "(len(Trim([CategoryName]))>(0))",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "table": "BookCopies",
+      "name": "CK_BookCopies_Location",
+      "definition": "(len(Trim([ShelfLocation]))>(0))",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "table": "Books",
+      "name": "CK_Books_ISBN",
+      "definition": "([ISBN] IS NULL OR datalength([ISBN])=(13) AND NOT [ISBN] like '%[^0-9]%' OR datalength([ISBN])=(10) AND NOT left([ISBN],(9)) like '%[^0-9]%' AND right([ISBN],(1)) like '[0-9X]')",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "table": "Books",
+      "name": "CK_Books_Text",
+      "definition": "(len(Trim([Title]))>(0) AND len(Trim([Author]))>(0) AND ([Publisher] IS NULL OR len(Trim([Publisher]))>(0)))",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "table": "Loans",
+      "name": "CK_Loans_CancelWindow",
+      "definition": "([CancelledAt] IS NULL OR datediff_big(millisecond,[BorrowedAt],[CancelledAt])>=(0) AND datediff_big(millisecond,[BorrowedAt],[CancelledAt])<=(600000))",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "table": "Loans",
+      "name": "CK_Loans_Due",
+      "definition": "(datediff_big(millisecond,[BorrowedAt],[DueAt])=CONVERT([bigint],[BorrowPeriodDaysSnapshot])*(86400000))",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "table": "Loans",
+      "name": "CK_Loans_StateTimes",
+      "definition": "([LoanStatus]='BORROWED' AND datalength([LoanStatus])=(8) AND [ReturnedAt] IS NULL AND [CancelledAt] IS NULL OR [LoanStatus]='RETURNED' AND datalength([LoanStatus])=(8) AND [ReturnedAt] IS NOT NULL AND [ReturnedAt]>=[BorrowedAt] AND [CancelledAt] IS NULL OR [LoanStatus]='CANCELLED' AND [CancelledAt] IS NOT NULL AND [CancelledAt]>=[BorrowedAt] AND [ReturnedAt] IS NULL)",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "table": "Loans",
+      "name": "CK_Loans_Terms",
+      "definition": "([BorrowPeriodDaysSnapshot]>(0) AND len(Trim([ReaderCategorySnapshot]))>(0))",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "table": "ReaderCategories",
+      "name": "CK_ReaderCategories_Max",
+      "definition": "([MaxBorrowCount]>(0))",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "table": "ReaderCategories",
+      "name": "CK_ReaderCategories_Name",
+      "definition": "(len(Trim([CategoryName]))>(0))",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "table": "ReaderCategories",
+      "name": "CK_ReaderCategories_Period",
+      "definition": "([BorrowPeriodDays]>(0))",
+      "disabled": false,
+      "notTrusted": false
+    },
+    {
+      "table": "Readers",
+      "name": "CK_Readers_Text",
+      "definition": "(len(Trim([ReaderNumber]))>(0) AND len(Trim([DisplayName]))>(0))",
+      "disabled": false,
+      "notTrusted": false
+    }
+  ],
+  "defaults": [
+    {
+      "table": "Accounts",
+      "name": "DF_Accounts_IsEnabled",
+      "definition": "((0))"
+    },
+    {
+      "table": "BookCopies",
+      "name": "DF_BookCopies_IsBorrowed",
+      "definition": "((0))"
+    },
+    {
+      "table": "Loans",
+      "name": "DF_Loans_BorrowedAt",
+      "definition": "(sysutcdatetime())"
+    },
+    {
+      "table": "Loans",
+      "name": "DF_Loans_Status",
+      "definition": "('BORROWED')"
+    },
+    {
+      "table": "Readers",
+      "name": "DF_Readers_IsActive",
+      "definition": "((1))"
+    }
+  ],
+  "views": [
+    {
+      "name": "BookInventory",
+      "definition": "CREATE VIEW dbo.BookInventory AS\n        SELECT b.BookID, COUNT(c.CopyID) AS TotalCopies,\n               COUNT(CASE WHEN c.IsBorrowed = 0 THEN 1 END) AS AvailableCopies\n        FROM dbo.Books AS b\n        LEFT JOIN dbo.BookCopies AS c ON c.BookID = b.BookID\n        GROUP BY b.BookID;"
+    }
+  ],
+  "triggers": [
+    {
+      "name": "TR_Loans_PreserveHistory",
+      "table": "Loans",
+      "definition": "CREATE TRIGGER dbo.TR_Loans_PreserveHistory ON dbo.Loans\n        AFTER UPDATE, DELETE AS\n    BEGIN\n        SET NOCOUNT ON;\n        IF EXISTS (\n            SELECT 1 FROM deleted d LEFT JOIN inserted i ON i.LoanID=d.LoanID\n            WHERE i.LoanID IS NULL OR d.LoanStatus<>'BORROWED'\n               OR i.LoanStatus NOT IN ('RETURNED','CANCELLED')\n               OR i.ReaderID<>d.ReaderID OR i.CopyID<>d.CopyID OR i.BorrowedAt<>d.BorrowedAt\n               OR i.DueAt<>d.DueAt OR i.BorrowPeriodDaysSnapshot<>d.BorrowPeriodDaysSnapshot\n               OR CONVERT(varbinary(120),i.ReaderCategorySnapshot)<>CONVERT(varbinary(120),d.ReaderCategorySnapshot)\n        ) THROW 51012, 'Loan history and original terms cannot be changed or deleted.', 1;\n    END;",
+      "disabled": false
+    }
+  ]
+}

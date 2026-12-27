@@ -1,0 +1,2 @@
+Original integrated login | FULL=True COPY_ONLY=True integrated username in header=True instance metadata=True user profile path in bytes=False
+Restore copy under EXECUTE AS USER dbo | FULL=True COPY_ONLY=True integrated username in header=True instance metadata=True user profile path in bytes=False

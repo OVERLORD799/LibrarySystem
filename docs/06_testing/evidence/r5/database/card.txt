@@ -1,0 +1,1 @@
+PASS disposable course-account test: 3 private entries, current-user-only protected ACL, repeated export refused.

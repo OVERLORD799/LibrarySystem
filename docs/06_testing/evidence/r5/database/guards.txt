@@ -1,0 +1,10 @@
+PASS rejected course installation replay before credentials
+PASS rejected backup reuse
+PASS rejected existing validation database
+PASS rejected development target
+PASS rejected invalid suffix
+PASS rejected wrong backup checksum before restore
+DBCC CHECKDB PASS [LibrarySystem]
+Course consistency PASS [LibrarySystem] BookCategories=8 Books=24 BookCopies=56 ReaderCategories=3 Readers=10 Accounts=11 Loans=13 Borrowed=6 Returned=5 Cancelled=2 Overdue=1 Available=50
+Metadata PASS tables=7 columns=38 PK=7 UQ=4 FK=6 CHECK=15 defaults=5 indexes=20 views=1 triggers=1
+PASS original backup unchanged and failed restore did not create a database
