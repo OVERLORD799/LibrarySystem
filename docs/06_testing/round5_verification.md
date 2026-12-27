@@ -29,7 +29,7 @@
 | 3 | `02_数据库备份/数据库恢复说明.pdf` 和 `LibrarySystem.bak` | 2 页恢复说明。只恢复到从未使用的新库名 |
 | 4 | `03_程序/程序使用说明.pdf`、`可运行程序/`、`项目源代码/` | 3 页使用说明。无需编译即可操作。源码有独立重建说明 |
 
-完整解压后共 198 个文件、100,411,220 字节。ZIP 为 73,810,840 字节，SHA-256 为 `eb78d4bfd9e82019cb52d1fb1ea863d96cfae53afeb8088f3d6297cfb0502933`。对两份 ZIP、未压缩目录与独立解压结果均已核对。原件保留，测试只在副本中改库名和端口。[核验记录](evidence/r5/candidate.txt) · [独立解压](evidence/r5/qa/named/extract.txt)
+完整解压后共 198 个文件、100,411,220 字节。ZIP 为 73,810,840 字节，SHA-256 为 `eb78d4bfd9e82019cb52d1fb1ea863d96cfae53afeb8088f3d6297cfb0502933`。对两份 ZIP、未压缩目录与独立解压结果均已核对。再次核验时，脚本分别拒绝仅改过配置的运行副本和先前多带一项文件的试制压缩包。原件保留，测试只在副本中改库名和端口。[核验记录](evidence/r5/candidate.txt) · [独立解压](evidence/r5/qa/named/extract.txt)
 
 ### 2.2 运行及停止
 
@@ -64,7 +64,7 @@ Agent-0 协调五个实际启动的子智能体。并发上限为主智能体和
 - 合并前按 `--business` 验证原仓库。确认旧主线和 v0.2.0 均为 `08ce2665e40bd8f190d5555103f01fad0bbae41f`，审核的 integration/business 为 `78fb1f1054d16dc0e4071ef1e5b23f05a72bde9f`，feature/auth 为 da78bd0。[原始记录](evidence/r5/baseline.txt)中含两配置 CTest、历史 50 项、80 个原编号、8 个业务场景、12 个已修问题和 36 操作复核。
 - 按 `--no-ff` 合并后，父节点依序为上述旧 main 和业务提交，树 `b97929ef5781361103605e8c1e8ced6aacd9631d` 与业务提交完全相同。随后建立 `v1.0.0`，与 main 同指 `5f2cb1c2a68aa4d976c5de561b89bb6b6709c1f5`。R5 从这里派生，所有发布工作仅集成至 integration/release。无文件合并冲突，未覆盖其他工作树。
 - 保留 feature/design-sync 42df81d。原五棵并列工作树后缀 auth_audit、books、readers、loans、testing 分别对应 feature/auth da78bd0、feature/books ccfd66d、feature/readers 6b0accb、feature/loans 8b2aa0f、test/business c6ac825。加根工作树与五棵新增工作树共 11 棵，14 个本地分支，三个既定阶段标签，无远程。
-- 交付源码冻结在 **`e8edf55f2fe26f214fa16db9bbdfc20078289738`**。首次实名打包额外包含一项回放 CMake 文件，修正后重建 198 项。实名 QA 合并 4a56d86。证据和说明随后提交，发布侧未打新标签。自包含报告用冻结点定位制品，最终提交含报告本身，以 `git rev-parse integration/release` 读取。见[工作流](../05_workflows/git_workflow.md)。
+- 交付源码冻结在 **`e8edf55f2fe26f214fa16db9bbdfc20078289738`**。首次实名打包额外包含一项回放 CMake 文件，修正后重建 198 项。实名 QA 合并 4a56d86。证据和说明随后提交，发布侧未打新标签。交付报告和复核工具提交为 `301152e1f59276b33469c7d12eb87cb2163b9a36`。该点自 v1.0.0 累计 49 次本地提交（含合并），203 个文件有变更。收尾提交仅归档本次[实测状态和复核记录](evidence/r5/closeout.txt)，最终节点以 `git rev-parse integration/release` 读取。见[工作流](../05_workflows/git_workflow.md)。
 
 ## 4　正式数据库和恢复结果
 

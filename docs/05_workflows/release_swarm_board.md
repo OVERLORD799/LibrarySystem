@@ -4,7 +4,7 @@
 
 | 智能体 | 任务和文件 | 工作树与分支 | 状态 | 依赖及阻塞 | 实测、提交和复审 | 缺陷处理 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Agent-0 Lead | 公共脚本、基线、集成、截图、指南、交付包 | library_system · integration/release | REVIEW | R4 核验通过 | 合并 5f2cb1c，双配置 14/14，实名载荷 e8edf55，8 个恢复目标复查 7ab6c12 | 八项缺陷已复核，汇总验证中 |
+| Agent-0 Lead | 公共脚本、基线、集成、截图、指南、交付包 | library_system · integration/release | DONE | R4 核验通过 | 合并 5f2cb1c，双配置 14/14，实名载荷 e8edf55，8 个恢复目标复查 7ab6c12 | 八项缺陷已复核，四十项技术验收记录齐全 |
 | Agent-1 Database | 正式库、备份、恢复脚本、tests/release_replay | library_system_r5_database · release/database | DONE | 首装已核实，正式库只读保留 | d8ce8c5、d724f4b、64f4bd5、8d2f2c3，七表恢复、72 组 HTTP 与 23 组业务 GUI 通过 | 备份头限制已披露，已复核 |
 | Agent-2 Release | 构建、运行环境、打包、启停 | library_system_r5_distribution · release/distribution | DONE | 集成发布目录隔离 | 16b4f8d、8dd3469、ee88da8，双配置各 14，分拆 2 和 12，启停 11 项通过 | DIST-01 修正及集成复验通过 |
 | Agent-3 Documentation | 设计报告、可复现源、图表 | library_system_r5_report · docs/course-report | DONE | 已收到单人组资料 | 512089a、7bd757f，已集成。两格式各 30 页，20 图、21 表，逐页复核 | 38 列、13 张截图独立比对通过 |
@@ -34,3 +34,4 @@
 - 13:07–13:10 按原定义汇总 80 项历史用例，分开记录 78 PASS、1 PARTIAL、1 NOT RUN。核对实名包 198 个文件、全部载荷指纹、13 张内嵌截图及 QA 和 HTTP 记录。工作分支和 11 棵工作树均保留。
 - 13:11–13:14 Agent-5 再次只读复核验收报告，发现 REV-02。管理员截图来自首次登录，重启后复核另有 GUI 与 SQL 日志。修改图题和时序检查后，审查员在内存中将图题和截图顺序分别改错，两次均被拒绝。累计 8 项已关闭，课程包不变。
 - 13:14–13:15 负责人复跑完整 Debug、Release CTest 各 14/14，检查 40 项矩阵和 80 项原编号。独立审查复算 10 项主清单的路径、字节数和指纹。比对解压目录时拒绝有一处配置差异的测试副本及较早的 199 项旧包。正式 ZIP、未压缩目录及实名副本一致。
+- 13:15–13:16 541158c 同步恢复、部署、架构与清单。301152e 汇总四十项验收和原八十用例，复跑[最终检查](../06_testing/evidence/r5/closeout.txt)。十四个分支的端点均已包含于发布分支，十一棵工作树干净，正式演示库与截图副本一致。未发现遗留客户端、服务端、启动器或本次端口监听。收尾提交归档证据，不改交付载荷。RAR、人工实屏组合、异机及人工提交条件见[验收报告](../06_testing/round5_verification.md)。

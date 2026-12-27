@@ -1,3 +1,48 @@
+--- closing_git ---
+PASS integration/release, all 14 local branch tips included, 3 tags, no remote, diff --check v1.0.0 HEAD clean
+PASS main v1.0.0 5f2cb1c2a68aa4d976c5de561b89bb6b6709c1f5 tree b97929ef5781361103605e8c1e8ced6aacd9631d parents 08ce2665e40bd8f190d5555103f01fad0bbae41f 78fb1f1054d16dc0e4071ef1e5b23f05a72bde9f
+PASS clean library_system integration/release 301152e
+PASS clean library_system_auth_audit feature/auth da78bd0
+PASS clean library_system_books feature/books ccfd66d
+PASS clean library_system_loans feature/loans 8b2aa0f
+PASS clean library_system_r5_database release/database 8d2f2c3
+PASS clean library_system_r5_distribution release/distribution ee88da8
+PASS clean library_system_r5_qa test/release 3f845bc
+PASS clean library_system_r5_report docs/course-report 7bd757f
+PASS clean library_system_r5_review review/release 018e816
+PASS clean library_system_readers feature/readers 6b0accb
+PASS clean library_system_testing test/business c6ac825
+PASS retained original PPT SHA256 69afc02c3864c0419fac3d9159471a414b6d0bdf2d51c5bb0eabe74ec8548439
+PASS 508 candidate repository files scanned, no exact member field matches
+PASS isolated profile, protected credentials and package ignored
+PASS real course name, archive aliases byte-identical, archive bytes 73810840
+Snapshot 301152e1f59276b33469c7d12eb87cb2163b9a36 commits since v1.0.0 49 including merges
+At this snapshot 203 files changed, 15239 insertions(+), 85 deletions(-)
+
+--- closing_guard ---
+Ignore probes 21 excluded, 5 retained. Index 508, untracked 0, candidate paths 508, PNG files for visual review 108. No credential matches.
+Release: main = v1.0.0 = 5f2cb1c2a68aa4d976c5de561b89bb6b6709c1f5. Both parents, tree, 11 refs verified. 340 original paths, 119 protected, 717 history blobs. No remotes.
+GIT-01 PASS
+
+--- closing_release ---
+R4 ledger unchanged, R5 outcomes {'PASS': 78, 'PARTIAL': 1, 'NOT RUN': 1}, 40 acceptance rows, 8 fixes
+6 isolated HTTP suites, 72 groups, 1227 requests, A-H and first-use tests matched
+23 independent cases, 36 successful routes, 140 requests, 6 GUI/SQL snapshots
+8 restores, 7 tables, 6 CTest runs, report 30 pages / 20 figures / 21 tables / 13 original Qt captures
+Verified 198 extracted files against the approved ZIP
+Verified archive SHA-256 and CRC for 198 entries, 197 file hashes
+R5 evidence cross-check PASS
+
+--- closing_design ---
+DDL / ER / dictionary: 38 columns, 6 NO ACTION relationships
+DB-12: LibrarySystem metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Course data: {'Accounts': 11, 'BookCategories': 8, 'BookCopies': 56, 'Books': 24, 'Loans': 13, 'ReaderCategories': 3, 'Readers': 10} matched all reader accounts and physical copy states
+DB-12: LibrarySystem_R5_Screenshots metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Course data: {'Accounts': 11, 'BookCategories': 8, 'BookCopies': 56, 'Books': 24, 'Loans': 13, 'ReaderCategories': 3, 'Readers': 10} matched all reader accounts and physical copy states
+DB-12: the two databases have matching definitions: {'columns': 38, 'constraints': 20, 'index parts': 33, 'foreign keys': 6, 'modules': 2}
+Decisions: 22 P1=10. Trace links: 261 cases: {'PASS': 75, 'NOT RUN': 4, 'PARTIAL': 1}
+DOC-01: 47 Markdown files, 2111 local links/images, 31 unique requirements, 3 draw.io pages (XML/references)
+
 --- close_swarm ---
 12 sections, 50 decisions, 80 cases (75 PASS, 1 PARTIAL, 4 NOT RUN), 12 verified fixes.
 36 API operations matched, 8 end-to-end cases, 1067 requests and 259 operation/status pairs.
@@ -43,7 +88,72 @@ ZIP 73810840 bytes SHA256 eb78d4bfd9e82019cb52d1fb1ea863d96cfae53afeb8088f3d6297
 03_程序/程序使用说明.pdf 445584 a8823e05c40aa6b17ec8d17eae6ce79df1baf51142e26b89015a89ef8b37468f
 SHA256SUMS.txt 23717 eadf09f5d8f5d95d7dc23cfe7b4aba6c8bb604bc8de662c42c0d3e6110b9b1c6
 
---- close_guard ---
-Ignore probes 21 excluded, 5 retained. Index 503, untracked 4, candidate paths 507, PNG files for visual review 108. No credential matches.
-Release: main = v1.0.0 = 5f2cb1c2a68aa4d976c5de561b89bb6b6709c1f5. Both parents, tree, 11 refs verified. 340 original paths, 119 protected, 695 history blobs. No remotes.
-GIT-01 PASS
+--- close_ctest_Debug ---
+Test project <local>/build/r5/final
+      Start  1: health_service
+ 1/14 Test  #1: health_service ...................   Passed    0.01 sec
+      Start  2: module_contracts
+ 2/14 Test  #2: module_contracts .................   Passed    0.01 sec
+      Start  3: business_infra
+ 3/14 Test  #3: business_infra ...................   Passed    0.01 sec
+      Start  4: auth_password
+ 4/14 Test  #4: auth_password ....................   Passed    3.76 sec
+      Start  5: auth_sessions
+ 5/14 Test  #5: auth_sessions ....................   Passed    0.02 sec
+      Start  6: auth_service
+ 6/14 Test  #6: auth_service .....................   Passed    3.70 sec
+      Start  7: books_service
+ 7/14 Test  #7: books_service ....................   Passed    0.01 sec
+      Start  8: books_csv
+ 8/14 Test  #8: books_csv ........................   Passed    0.02 sec
+      Start  9: books_replies
+ 9/14 Test  #9: books_replies ....................   Passed    0.02 sec
+      Start 10: readers_service
+10/14 Test #10: readers_service ..................   Passed    0.83 sec
+      Start 11: loans_permissions
+11/14 Test #11: loans_permissions ................   Passed    0.01 sec
+      Start 12: loans_borrow
+12/14 Test #12: loans_borrow .....................   Passed    0.01 sec
+      Start 13: loans_closing
+13/14 Test #13: loans_closing ....................   Passed    0.01 sec
+      Start 14: loans_recovery
+14/14 Test #14: loans_recovery ...................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Total Test time (real) =   8.46 sec
+
+--- close_ctest_Release ---
+Test project <local>/build/r5/final
+      Start  1: health_service
+ 1/14 Test  #1: health_service ...................   Passed    0.01 sec
+      Start  2: module_contracts
+ 2/14 Test  #2: module_contracts .................   Passed    0.01 sec
+      Start  3: business_infra
+ 3/14 Test  #3: business_infra ...................   Passed    0.01 sec
+      Start  4: auth_password
+ 4/14 Test  #4: auth_password ....................   Passed    3.83 sec
+      Start  5: auth_sessions
+ 5/14 Test  #5: auth_sessions ....................   Passed    0.01 sec
+      Start  6: auth_service
+ 6/14 Test  #6: auth_service .....................   Passed    3.77 sec
+      Start  7: books_service
+ 7/14 Test  #7: books_service ....................   Passed    0.01 sec
+      Start  8: books_csv
+ 8/14 Test  #8: books_csv ........................   Passed    0.02 sec
+      Start  9: books_replies
+ 9/14 Test  #9: books_replies ....................   Passed    0.02 sec
+      Start 10: readers_service
+10/14 Test #10: readers_service ..................   Passed    0.80 sec
+      Start 11: loans_permissions
+11/14 Test #11: loans_permissions ................   Passed    0.01 sec
+      Start 12: loans_borrow
+12/14 Test #12: loans_borrow .....................   Passed    0.01 sec
+      Start 13: loans_closing
+13/14 Test #13: loans_closing ....................   Passed    0.01 sec
+      Start 14: loans_recovery
+14/14 Test #14: loans_recovery ...................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Total Test time (real) =   8.54 sec
