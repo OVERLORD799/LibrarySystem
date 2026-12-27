@@ -1,6 +1,6 @@
 # R5 独立交付审查
 
-2026-12-27，Agent-5，`review/release`。本次为预审。已核验报告、备份、程序发布目录和真实运行记录，尚未验收最终压缩包、包内说明书与解压复测。结论限于下列版本。参见[缺陷与复验](release_defects.md)及[课程评分风险](course_scoring_review.md)。
+2026-12-27，Agent-5，`review/release`。**技术终审通过，仍需补齐组员信息并按课程要求定稿。** 审查覆盖冻结源码 `c9be8d7`、实际候选 ZIP、独立解压副本与执行记录。已复验的问题均关闭，未发现未解决的 P0 或 P1。参见[缺陷与复验](release_defects.md)及[课程评分风险](course_scoring_review.md)。
 
 ## 审查范围
 
@@ -42,6 +42,28 @@
 | 借阅 | [借阅事务](../../src/server/loans/sql_loan_store.cpp)按读者主键持有更新锁后读规则和当前占用，更新一个可借副本并取回真实编号。归还和撤销先锁本人记录，取锁后再读时间，条件更新后只释放原副本。取消为逻辑删除，归还为状态修改。[实际 SQL 锁等待和边界记录](evidence/swarm/loans.txt)属于 R4 历史证据。 |
 | 新旧测试区分 | [R4 八场景及 36 个操作](evidence/swarm/e2e.txt)与[新构建日志](evidence/r5/fresh.txt)分别核查。R5 首轮 `gui1.txt` 在等待副本窗口处失败，重测 `gui2.txt` 含新增、借还、再借撤销至重启后查验的 17 步，库存按 2、1、2、1、2 变化。`auth_gui1.txt` 有 1366×768 及 1920×1080 各三种倍率的 Qt 模拟记录。以上日志在主树 `build/verification/r5`，未据此推断实际切换六种显示设置或完成异机测试。 |
 
-## 后续核验
+## 候选包终审
 
-候选包到位后复核结构、介质与报告摘要、两份操作说明、源码及许可证、敏感路径、独立解压与测试结果。未完成成员资料和正式 RAR 命名，暂不建议提交。
+审查对象为主树 `delivery/LibrarySystem_R5_Candidate.zip`，文件 73,808,809 B，SHA-256 为 `0e7bd1c31419d25ecadf0a1fbfd72b036d0fbd829b2997f3ea063e4b6e6c446a`。独立解压至审查工作树 `build/终审 解压`，在另一副本启动服务。以下为终审实测，主树本地日志目录为 `build/verification/r5`。
+
+| 项目 | 审查员独立执行 | 结果 |
+| --- | --- | --- |
+| ZIP 与材料 | 读取全部条目，校验 CRC、根目录、路径安全、同名冲突和清单，逐文件对照未压缩候选目录 | 198 个文件，共 100,408,417 B。197 条 SHA-256 一一匹配，清单未自引。未见 .git、原始 PPT、调试文件、缓存和私有凭据文件。 |
+| 冻结源码 | 从 `c9be8d72ef49c05cde385df9206eddc58371bc5f` 直接用 `git cat-file --batch` 取对象，对照解压文件 | 152 个源码目录文件、6 个恢复用脚本和根阅读说明均对应。Windows 换行转换及两份中文阅读说明的 UTF-8 BOM 已计入，应用 src、include 与 cmake 下无缺失源文件。 |
+| 数据库与报告 | 复算备份及 DOCX、PDF 的 SHA-256，核对 `restore_course.ps1` 的固定备份校验值 | 与本报告的逐项预审原件相同。还原脚本与两份说明指向同一介质。 |
+| 说明书 | 独立解压后以 Poppler 渲染，逐页核对数据库恢复说明 2 页和程序使用说明 3 页 | 全部 A4，版面清晰。默认实例、服务身份、Windows 权限、备份摘要、恢复命令、配置名及启停路径与脚本一致。REV-01 关闭。 |
+| 发布实物 | 与 `build/r5/final_program` 的 33 文件逐一核验，直接检查 PE 架构、配置与授权材料 | 3 EXE 和 17 DLL 均为 x64。含 Qt 平台和 SVG 插件、CRT、libsodium、第三方许可和 Qt 两项对应源码。JSON 默认端口 18080，Windows 身份连接本机 SQLEXPRESS 的 LibrarySystem。 |
+| 运行 | 使用副本 `build/终审 启停核验`，只改库名与临时端口，系统目录 PATH，`--quiet --server-only` 接入 `LibrarySystem_RestoreValidation_R5` | 启动退出码 0，回环 GET /api/health 返回 200，数据库为 up，停止后端口释放。未向业务表写入数据。 |
+| 隐私检查 | 查验文件名、文本、DOCX 关系与 XML、PDF 文本和程序内的个人目录、凭据及令牌特征 | 未检出项目开发凭据。8 个 Qt 官方二进制含上游构建路径，逐一符合原版依赖摘要，不是本机用户目录。客户端 Bearer 前缀紧跟字符串终止符，未发现实际令牌。原生备份元数据限制如前，第三方源码归档按原件保留。 |
+
+### 解压后的运行证据
+
+- 复核 `final_Debug_ctest.txt`、`final_Release_ctest.txt` 和 `extracted_source_ctest.txt`，各 14/14 通过。解压源码重建日志中的 MSB8029 是临时目录增量构建提示，实际完成构建与测试。`extracted_restore_Package.txt` 与 `extracted_restore_QA_Final.txt` 记录从解压介质成功恢复、CHECKDB、结构与七表比较。
+- 复核 [QA 初测](evidence/r5/qa/deployment_before.txt)与[复验](evidence/r5/qa/deployment_after.txt)，并在最终程序 `final_program_retest.txt` 核对不兼容库拒绝、连接探测保留及外部进程保护。`extracted_bats_retest.txt` 验证实际启动批处理两次仅保留一组进程，停止批处理确认成功且端口释放。
+- 独立 QA 工作树 `library_system_r5_qa/build/qa_logs` 的 `extract_final.txt` 记录同一 ZIP 摘要。`gui_final.txt` 配合 `desktop_final` 的 9 张窗口截图，逐张核实新增书目与读者类别下拉、两册预览、前导零读者号、本人借阅、归还、撤销及双角色历史。两次借到同一 57 号副本，借期 21 天，读者与管理员历史都显示两笔不同终态。6 次 SQL 核对的可借量依次为 2、1、2、1、2、2。重启前后客户端与服务端进程编号均改变，17 步闭环通过。
+- 同目录 `api_final.txt` 在最终副本执行 15 组、140 次请求，覆盖 36 条成功路由、79 种方法与路径及状态组合。含业务失败回滚、末册、额度及归还与撤销两种先后顺序。审查员复核了日志、脚本和图像，桌面执行由 QA 完成。
+
+- 主树 `extracted_workflow.txt` 记录另一个 `LibrarySystem_R5_Package` 副本上重新跑通全部 17 步。另核对[隔离 HTTP 复验](evidence/r5/replay/readme.md)的借阅锁等待、毫秒边界、八个端到端场景与五库 [DBCC 复核](evidence/r5/replay/verify.txt)。六套件 72 组、1,227 个请求来自 RC 与专用时钟进程，不能挪作最终 ZIP 的 140 次 QA 请求或 80 个正式用例计数。
+- 最后核对主树至 `f8afdbc`，与冻结点之间的 src、include、cmake、根构建脚本及程序和备份发布工具无差异。再执行 `tests/check_git.py --release`，11 个引用、119 个保护路径和 596 个历史对象通过，无远程。
+
+**结论边界。** 本机隔离验证不代表异机部署。模拟倍率没有替代实际物理显示切换。报告仍有分组占位，组员和贡献排名必须据实补齐。当前包为技术候选 ZIP，尚需正式 RAR 命名、独立交接演示卡和负责人终审。变更后重新生成清单、核对报告和压缩包，不能沿用旧摘要。
