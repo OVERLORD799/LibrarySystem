@@ -9,10 +9,11 @@ SET CONCAT_NULL_YIELDS_NULL ON;
 SET QUOTED_IDENTIFIER ON;
 SET NUMERIC_ROUNDABORT OFF;
 
-IF DB_NAME() NOT LIKE N'LibrarySystem[_]Test[_]%' OR NOT EXISTS (
+IF (DB_NAME() NOT IN (N'LibrarySystem_Dev',N'LibrarySystem_Test_Integration')
+    AND DB_NAME() NOT LIKE N'LibrarySystem[_]Test[_]R2B[_]Regression%') OR NOT EXISTS (
     SELECT 1 FROM sys.extended_properties WHERE class = 0 AND name = N'LibrarySystemSchema'
         AND CONVERT(nvarchar(32), value) = N'round2a')
-    THROW 51002, N'不是本轮专用测试库。', 1;
+    THROW 51002, N'目标名称或结构标识不正确。', 1;
 IF EXISTS (SELECT 1 FROM dbo.BookCategories) OR EXISTS (SELECT 1 FROM dbo.Books)
     OR EXISTS (SELECT 1 FROM dbo.BookCopies) OR EXISTS (SELECT 1 FROM dbo.ReaderCategories)
     OR EXISTS (SELECT 1 FROM dbo.Readers) OR (SELECT COUNT(*) FROM dbo.Accounts)<>1
