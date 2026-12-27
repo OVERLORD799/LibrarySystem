@@ -1,13 +1,7 @@
 #include <QScrollArea>
-#ifdef LIBRARY_HAS_BOOKS
 #include "books/pages.hpp"
-#endif
-#ifdef LIBRARY_HAS_READERS
 #include "readers/pages.hpp"
-#endif
-#ifdef LIBRARY_HAS_LOANS
 #include "loans/pages.hpp"
-#endif
 #include "workspace_window.hpp"
 #include "artwork.hpp"
 #include "ui_workspace_window.h"
@@ -101,19 +95,10 @@ void WorkspaceWindow::navigate(int id) {
     scroll->setObjectName("businessArea");
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setWidgetResizable(true);
-    QWidget* page = nullptr;
-#ifdef LIBRARY_HAS_BOOKS
-    if (admin_ && (id == 1 || id == 2)) { page = books::createPage(api_, id, scroll); }
-#endif
-#ifdef LIBRARY_HAS_READERS
-    if (admin_ && (id == 3 || id == 4)) { page = readers::createPage(api_, id, scroll); }
-#endif
-#ifdef LIBRARY_HAS_LOANS
-    if (!admin_ || id == 5) { page = loans::createPage(api_, id, scroll); }
-#endif
-    if (!page) { // 单模块开发构建没有装配其他子目录。
-        page = new QLabel("当前构建未包含此模块。", scroll);
-    }
+    QWidget* page;
+    if (admin_ && id <= 2) { page = books::createPage(api_, id, scroll); }
+    else if (admin_ && id <= 4) { page = readers::createPage(api_, id, scroll); }
+    else { page = loans::createPage(api_, id, scroll); }
     scroll->setWidget(page);
     module_ = scroll;
     ui_->pages->addWidget(scroll);

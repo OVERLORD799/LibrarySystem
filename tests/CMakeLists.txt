@@ -22,9 +22,6 @@ if(TARGET LibraryServer)
     endforeach()
 endif()
 
-# 每棵开发树仅接入已交付的模块，集成后核验全套目标。
 foreach(module IN ITEMS books readers loans)
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${module}/CMakeLists.txt")
-        add_subdirectory("${module}")
-    endif()
+    add_subdirectory("${module}")
 endforeach()

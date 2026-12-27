@@ -155,7 +155,8 @@ private:
     }
 
     void openEditor(Operation operation) {
-        if (busy() || editor_) { return; }
+        // 关闭后 WA_DeleteOnClose 延迟释放。确认框已隐藏时允许立即重新操作。
+        if (busy() || (editor_ && editor_->isVisible())) { return; }
         const auto id = operation == Operation::create ? 0 : selected().value(idField(resource_)).toInt();
         if (operation != Operation::create && id <= 0) { return; }
         auto* dialog = new ReaderEditor(api_, resource_, operation, id, this);

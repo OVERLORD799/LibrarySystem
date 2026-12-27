@@ -88,7 +88,7 @@ LoanDialog::LoanDialog(Action action, const QJsonObject& data, QWidget* parent)
     ui_->loanConfirm->setProperty("kind", cancel ? "danger" : "primary");
     ui_->loanConfirm->setText(book ? "确认借阅" : cancel ? "确认撤销" : "确认归还");
     ui_->loanConfirm->setCursor(Qt::PointingHandCursor);
-    const int room = screen()->availableGeometry().height() - 80;
+    const int room = qMin(screen()->availableGeometry().height() - 80, parent->window()->height());
     resize(518, qMin(room, 244 + ui_->loanFacts->rowCount() * 32));
 }
 

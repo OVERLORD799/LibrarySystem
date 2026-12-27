@@ -184,7 +184,7 @@ public:
 
         // 书目号同时是 CSV 导入所需 BookID，类别只显示名称。
         columns({"书目号", "书名", "类别", "作者", "出版社", "ISBN", "可借", "总量"},
-                {82, 0, 105, 110, 116, 146, 68, 68});
+                {82, 0, 156, 105, 124, 146, 68, 68});
         connect(action("新增图书", "addBook", "primary"), &QPushButton::clicked, this, [this] { edit({}); });
         connect(action("编辑", "editBook", "secondary", true), &QPushButton::clicked, this,
                 &CatalogPage::editSelected);

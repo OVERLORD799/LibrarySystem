@@ -42,6 +42,9 @@ class Driver {
     void business();
     void catalog(QWidget* work);
     void readers(QWidget* work);
+    void maintenance(QWidget* work);
+    void transitions();
+    void compactDialogs(QWidget* work);
     void loans(QWidget* work);
     void dropdowns(QWidget* work);
 public:

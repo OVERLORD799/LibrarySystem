@@ -5,11 +5,11 @@
 | Task | Agent | Branch | Status | Progress | Tests | Blocker |
 | --- | --- | --- | --- | --- | --- | --- |
 | R2-C 公共修复及接口 | Agent-0 | integration/business | PASSED | 36 操作契约、写事务身份复核、分路径预算、公共分页和网络已编译，四库激活 | Release CTest 6/6，实库 ODBC 及 HTTP 152 请求通过，真实窗口正常、延迟、离线关窗均通过 | 无 |
-| R3-A 图书 | Agent-1 books | feature/books | REVIEW | 后端 6cf5edd → 8464320，GUI/CSV 83c8881 → 41ad10f | 7/7，集成版图书 181 次 HTTP、认证 152 次通过 | 无 |
+| R3-A 图书 | Agent-1 books | feature/books | INTEGRATED | 后端 6cf5edd → 8464320，GUI/CSV 83c8881 → 41ad10f，修复 ccfd66d → 9078226 | 14/14，集成版图书 181 次 HTTP、认证 152 次通过 | 无 |
 | R3-B 读者 | Agent-2 readers | feature/readers | INTEGRATED | 后端 5ab3c9a → 7325681，GUI 6b0accb → 96d7570，离屏通过 | 8/8，集成版读者 171 次 HTTP、认证 152 次通过 | 无 |
-| R3-C 借阅 | Agent-3 loans | feature/loans | FIXING | 后端 a42c234 → c6a425b，GUI df64226 → 7bf6501，修复 REV-01/06/08 | 集成版 12/12、借阅 138 请求、认证 152 请求通过 | 无 |
-| R3-D 独立测试 | Agent-4 qa | test/business | PASSED | 14c0121，独立设计 E2E-A 至 H | 专用服务 8/8、143 请求，独立到期检查待集成 | 无 |
-| R4 独立审查 | Agent-5 review | integration/business | REVIEW | 检查实际差异、GUI、SQL、证据 | 审查中 | 无 |
+| R3-C 借阅 | Agent-3 loans | feature/loans | INTEGRATED | 后端 a42c234 → c6a425b，GUI df64226 → 7bf6501，修复 8b2aa0f → a975a58 | 集成版 13/13、借阅 140 请求、认证 160 请求通过 | 无 |
+| R3-D 独立测试 | Agent-4 qa | test/business | INTEGRATED | 14c0121 → 4a90089，c6ac825 → 92c72f5 | 专用服务 8/8、143 请求，到期边界及 Qt 中继通过 | 无 |
+| R4 独立审查 | Agent-5 review | integration/business | REVIEW | 独立检查实际差异、GUI、SQL、证据 | 首轮 6 个 P2、2 个 P3，复审待完成 | 无 |
 | R4 集成和验收 | Agent-0 | integration/business | TESTING | 36 个操作与 5 个业务界面完成集成，测试中 | SQL 30 非法写及 4 组真实锁等待通过 | 无 |
 
 ## 协调日志
@@ -22,3 +22,6 @@
 - 10:41–10:43 串行合入读者 7325681、借阅 c6a425b，均无冲突，契约回归与对应专库复测通过。测试分支从原公共提交依次快进到 f4c5c29 和 c6a425b，便于读取最新 OpenAPI、调用同一正式服务及使用相同的测试库保护。
 - 10:44 图书和借阅开发者交付 GUI 并结束首轮，复用名额实际启动独立 qa 及 review。QA 用 c6a425b 服务代码单独构建，独占 BusinessE2E。review 仅写缺陷清单，不操作 Git 或数据库。读者页离屏验证与桌面测试分开统计。
 - 10:45–10:51 GUI 三次合并均无冲突，各次重验编译、CTest、对应专库、认证和 OpenAPI。读者开发者补核原 80 项用例。首轮 6 组 Windows 布局与角色切换通过，补测弹窗与小窗列宽。独立 QA 交还专库，主树补充 396 请求边界矩阵并开始窗口与 SQL 对账。借阅开发者接收审查修复。
+- 10:52–10:55 合入 E2E 和借阅修复。专用计时服务仅允许 Integration，首次对 BusinessE2E 的操作被保护拒绝，改用正常服务测库故障，用 Integration 单测时钟边界。读者、图书、借阅、测试分支均保留。独立审查首轮反馈 REV-01 至 08。
+- 10:56–11:02 图书开发者和 QA 复用名额分别交付回滚验证、紧凑弹窗、报文校验及真实中继，均无合并冲突。原 6 库元数据与原始 Git 树通过只读检查。新增 Windows 操作时发现取消读者删除后立即重试曾被延迟释放的编辑器挡住，已修复并按同样顺序验证。四项管理 CRUD、1 册、20 册、600＋400 册及换号后账户验证通过。读者和借阅开发者分别核对需求架构与数据库文档。
+- 11:02–11:04 六种窗口组合覆盖所有导航页，最小 892×432 工作区验证 7 种弹窗。QA 复核用例，补充双击与合法请求体对照。第一个样例已借满 5 册，借不存在的书按优先级返回额度冲突。改用 SQL 确认有额度的第二个样例后，432 请求全部符合契约。R4 构建移除并行开发期的可选业务模块开关。

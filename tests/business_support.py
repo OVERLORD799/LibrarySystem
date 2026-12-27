@@ -190,14 +190,14 @@ class BusinessRun:
 
     def finish(self):
         paths = sorted({name for name, status in self.events if status in (200, 201)})
-        self.log(f"PASS groups={self.groups} requests={len(self.events)} response schemas={len(self.checks)}")
-        self.log("Successful operations " + str(len(paths)) + " " + " ".join(paths))
         (self.folder / "operations.json").write_text(json.dumps(self.events, indent=1), encoding="utf8")
         for path in self.folder.rglob("*.txt"):
             text = path.read_bytes()
             require(not any(v.encode() in text for v in self.inputs.values()) and
                     not re.search(rb"Bearer [a-zA-Z0-9_-]{25,}|argon2id\$|[a-zA-Z0-9_-]{43}", text),
                     "sensitive log")
+        self.log(f"PASS groups={self.groups} requests={len(self.events)} response schemas={len(self.checks)}")
+        self.log("Successful operations " + str(len(paths)) + " " + " ".join(paths))
 
 
 def main(module, exercise):

@@ -1,7 +1,9 @@
 #include "list_page.hpp"
 #include "artwork.hpp"
 #include "ui_list_page.h"
+#include <QEvent>
 #include <QHeaderView>
+#include <QScopedValueRollback>
 #include <QStyle>
 
 namespace desktop {
@@ -61,12 +63,40 @@ QPushButton* ListPage::action(const QString& text, const QString& name, const QS
 }
 void ListPage::columns(const QStringList& labels, const QList<int>& widths) {
     auto* grid = table();
+    flexible_.clear();
     grid->setColumnCount(static_cast<int>(labels.size()));
     grid->setHorizontalHeaderLabels(labels);
     for (int i = 0; i < grid->columnCount(); ++i) {
         const auto width = widths.value(i);
-        grid->horizontalHeader()->setSectionResizeMode(i, width ? QHeaderView::Interactive : QHeaderView::Stretch);
+        grid->horizontalHeader()->setSectionResizeMode(i, QHeaderView::Interactive);
         if (width) { grid->setColumnWidth(i, width); }
+        else { flexible_.append(i); }
+    }
+    grid->viewport()->installEventFilter(this);
+    connect(grid->horizontalHeader(), &QHeaderView::sectionResized, this, [this](int column) {
+        if (!flexible_.contains(column)) { sizeColumns(); }
+    });
+    sizeColumns();
+}
+bool ListPage::eventFilter(QObject* node, QEvent* event) {
+    if (event->type() == QEvent::Resize && node == table()->viewport()) { sizeColumns(); }
+    return QWidget::eventFilter(node, event);
+}
+void ListPage::sizeColumns() {
+    if (sizing_ || flexible_.isEmpty()) { return; }
+    const QScopedValueRollback<bool> guard(sizing_, true);
+    auto* grid = table();
+    int space = grid->viewport()->width();
+    for (int i = 0; i < grid->columnCount(); ++i) {
+        if (!flexible_.contains(i)) { space -= grid->columnWidth(i); }
+    }
+    // 小窗口允许横向滚动，不要把最需要阅读的书名、类别、姓名挤成两个字。
+    int remaining = static_cast<int>(flexible_.size());
+    for (int i : flexible_) {
+        const int width = qMax(164, space / remaining);
+        grid->setColumnWidth(i, width);
+        space -= width;
+        --remaining;
     }
 }
 void ListPage::cell(int row, int column, const QString& value, const QString& color) {

@@ -38,7 +38,11 @@ public:
 signals:
     void reloadRequested(int page);
 private:
+    bool eventFilter(QObject*, QEvent*) override;
+    void sizeColumns();
     void updateButtons();
+    QList<int> flexible_;
+    bool sizing_ = false;
     std::unique_ptr<Ui::ListPage> ui_;
     int page_ = 1, total_ = 0;
     QJsonArray rows_;

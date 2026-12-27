@@ -164,7 +164,7 @@ private:
     void setUpCatalog() {
         setObjectName("loanCatalog");
         columns({"书名", "可借 / 馆藏", "作者", "图书类别", "出版社", "ISBN"},
-                {0, 108, 118, 113, 143, 140});
+                {0, 108, 118, 156, 143, 140});
         keyword_ = search("搜索书名、作者或 ISBN");
         bookOrCategory_ = choice("loanCategory", "全部类别", false, this);
         bookOrCategory_->setMinimumWidth(158);
@@ -214,11 +214,11 @@ private:
             status_->addItem("已撤销", "CANCELLED");
             filters()->addWidget(status_);
             columns({"书名", admin ? "读者" : "副本号", "图书类别", "借出时类别", "借期", "借出日期", "应还日期", "状态"},
-                    {0, admin ? 108 : 82, 102, 109, 76, 113, 113, 84});
+                    {0, admin ? 108 : 82, 156, 156, 66, 108, 108, 80});
         } else {
             const bool closing = view_ == View::closing;
             columns({"书名", "图书类别", "副本号", "借出时间", closing ? "撤销截止" : "借期", "应还时间", "状态"},
-                    {0, 105, 82, 155, closing ? 158 : 82, 155, 85});
+                    {0, 156, 82, 155, closing ? 158 : 82, 155, 85});
             addOperation("归还图书", "returnLoan", "primary", Action::returnBook);
             addOperation("撤销误借", "cancelLoan", "danger", Action::cancel);
         }

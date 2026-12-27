@@ -5,6 +5,8 @@
 #include <QDir>
 #include <QElapsedTimer>
 #include <QScrollArea>
+#include <QScrollBar>
+#include <QDialog>
 #include <QTableWidget>
 #include <QFile>
 #include <QWindow>
@@ -38,8 +40,33 @@ QWidget* window(const QString& name) {
 void wait(const std::function<bool()>& ready, const char* name, int ms) {
     require(QTest::qWaitFor(ready, ms), name);
 }
+// 小工作区有可滚动的筛选栏和表单。验证控件能整体进入视口，并在点击前真实滚到该处。
+static void reveal(QWidget* target, bool restore) {
+    auto* w = target->window();
+    for (auto* node = target->parentWidget(); node && node != w; node = node->parentWidget()) {
+        auto* area = qobject_cast<QScrollArea*>(node);
+        if (!area || !area->widget() || !area->widget()->isAncestorOf(target)) { continue; }
+        auto* view = area->viewport();
+        const auto x = area->horizontalScrollBar()->value();
+        const auto y = area->verticalScrollBar()->value();
+        area->ensureWidgetVisible(target, 2, 2);
+        const QRect box(target->mapTo(view, QPoint{}), target->size());
+        if (!view->rect().contains(box) || !w->rect().contains(QRect(target->mapTo(w, QPoint{}), box.size()))) {
+            throw std::runtime_error("unreachable " + target->objectName().toStdString());
+        }
+        if (restore) {
+            area->horizontalScrollBar()->setValue(x);
+            area->verticalScrollBar()->setValue(y);
+        }
+        return;
+    }
+    if (!w->rect().contains(QRect(target->mapTo(w, QPoint{}), target->size()))) {
+        throw std::runtime_error("outside window " + target->objectName().toStdString());
+    }
+}
 void click(QWidget* target) {
     require(target->isVisible() && target->isEnabled(), "button unavailable");
+    reveal(target, false);
     QTest::mouseClick(target, Qt::LeftButton);
 }
 void enter(QLineEdit* field, const QString& text) {
@@ -80,7 +107,7 @@ void Driver::fit(QWidget* w) {
         require(qAbs(ratio - options_["scale"].toDouble()) < .025, "unexpected Qt scale factor");
         const QSize screen(qFloor(width / ratio), qFloor(height / ratio));
         const QSize room = screen - QSize(18, 80);
-        w->resize(room);
+        if (!qobject_cast<QDialog*>(w)) { w->resize(room); }
         QTest::qWait(60);
         if (w->width() > room.width() || w->height() > room.height()) {
             log(QString("wanted=%1x%2 actual=%3x%4 min=%5x%6").arg(room.width()).arg(room.height())
@@ -93,11 +120,12 @@ void Driver::fit(QWidget* w) {
     }
     for (auto* text : w->findChildren<QLabel*>()) {
         if (!text->isVisible() || text->text().isEmpty()) { continue; }
-        const auto top = text->mapTo(w, QPoint{});
+        if (text->window() != w) { continue; }
+        reveal(text, true);
         const auto dims = text->size();
         const auto natural = text->fontMetrics().boundingRect(QRect(0, 0, dims.width(), 2000),
             text->wordWrap() ? Qt::TextWordWrap : Qt::TextSingleLine, text->text());
-        if (!(w->rect().contains(QRect(top, dims)) && natural.width() <= dims.width() + 2 &&
+        if (!(natural.width() <= dims.width() + 2 &&
               natural.height() <= dims.height() + 3)) {
             log("geometry failure " + text->objectName() + QString(" actual=%1x%2 needed=%3x%4")
                 .arg(dims.width()).arg(dims.height()).arg(natural.width()).arg(natural.height()));
@@ -106,9 +134,9 @@ void Driver::fit(QWidget* w) {
     }
     QList<QRect> buttons;
     for (auto* b : w->findChildren<QPushButton*>()) {
-        if (!b->isVisible()) { continue; }
+        if (!b->isVisible() || b->window() != w) { continue; }
         const QRect box(b->mapTo(w, QPoint{}), b->size());
-        require(w->rect().contains(box), "button outside window");
+        reveal(b, true);
         require(b->fontMetrics().horizontalAdvance(b->text()) +
             (b->icon().isNull() ? 0 : b->iconSize().width() + 4) <= box.width(), "button text");
         for (const auto& other : buttons) { require(!box.intersects(other), "overlapping buttons"); }
@@ -178,10 +206,16 @@ void Driver::nav(QWidget* work, bool admin) {
                 }
                 return false;
             }, "module table missing, empty or disabled");
-            if (i == 1) { fit(work); capture(work, admin ? "admin_categories" : "reader_catalog"); }
+            fit(work);
+            if (i == 1) { capture(work, admin ? "admin_categories" : "reader_catalog"); }
             click(child<QPushButton>(work, "nav0"));
             wait([&] { return child<QWidget>(work, "home")->isVisible(); }, "home missing");
         }
+    }
+    if (admin && mode_ == "layout" && options_["width"].toInt() == 1366 &&
+        options_["scale"].toDouble() == 1.5) {
+        compactDialogs(work);
+        click(child<QPushButton>(work, "nav0"));
     }
     log(admin ? "PASS 6 admin entries" : "PASS 5 reader entries");
 }
@@ -264,7 +298,9 @@ int Driver::run() {
         require(glyphs == sample.text().size(), "Chinese glyph count");
         capture(login_, "login");
         formChecks();
-        if (mode_ == "business" || mode_ == "dropdowns") {
+        if (mode_ == "transitions") {
+            transitions();
+        } else if (mode_ == "business" || mode_ == "dropdowns") {
             business();
         } else if (mode_ == "offline") {
             attempt("demo.admin", "admin");

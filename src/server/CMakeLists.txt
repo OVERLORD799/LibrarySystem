@@ -33,12 +33,7 @@ add_custom_target(server_config
     VERBATIM)
 add_dependencies(LibraryServer server_config)
 
-# 每棵开发树仅接入已交付的模块，集成后核验全套目标。
 foreach(module IN ITEMS books readers loans)
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${module}/CMakeLists.txt")
-        add_subdirectory("${module}")
-        string(TOUPPER "${module}" module_upper)
-        target_compile_definitions(LibraryServer PRIVATE "LIBRARY_HAS_${module_upper}")
-        target_link_libraries(LibraryServer PRIVATE "${module}_http" "${module}_store")
-    endif()
+    add_subdirectory("${module}")
+    target_link_libraries(LibraryServer PRIVATE "${module}_http" "${module}_store")
 endforeach()

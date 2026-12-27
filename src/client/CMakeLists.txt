@@ -26,7 +26,7 @@ if(LIBRARY_UI_DRIVER)
             "$<TARGET_FILE_DIR:LibraryClient>" VERBATIM)
 endif()
 
-# Copy only this app's Qt runtime and the Windows platform plug-in, per configuration.
+# 应用目录独立部署。QSS 的图标和复选框使用 Qt SVG 插件。
 add_custom_command(TARGET LibraryClient POST_BUILD
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different
         "$<TARGET_FILE:Qt6::Core>" "$<TARGET_FILE:Qt6::Gui>"
@@ -35,13 +35,11 @@ add_custom_command(TARGET LibraryClient POST_BUILD
     COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:LibraryClient>/platforms"
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:Qt6::QWindowsIntegrationPlugin>"
         "$<TARGET_FILE_DIR:LibraryClient>/platforms"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:LibraryClient>/imageformats" "$<TARGET_FILE_DIR:LibraryClient>/iconengines"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:Qt6::QSvgPlugin>" "$<TARGET_FILE_DIR:LibraryClient>/imageformats"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:Qt6::QSvgIconPlugin>" "$<TARGET_FILE_DIR:LibraryClient>/iconengines"
     VERBATIM)
 
-# 每棵开发树仅接入已交付的模块，集成后核验全套目标。
 foreach(module IN ITEMS books readers loans)
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${module}/CMakeLists.txt")
-        add_subdirectory("${module}")
-        string(TOUPPER "${module}" module_upper)
-        target_compile_definitions(LibraryClient PRIVATE "LIBRARY_HAS_${module_upper}")
-    endif()
+    add_subdirectory("${module}")
 endforeach()

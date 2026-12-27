@@ -31,6 +31,11 @@ ReaderEditor::ReaderEditor(BusinessApi& api, Resource resource, Operation operat
     : QDialog(parent), api_(api), resource_(resource), operation_(operation), id_(id),
       ui_(std::make_unique<Ui::ReaderEditor>()) {
     ui_->setupUi(this);
+    if (parent && parent->window()->height() < 510) {
+        ui_->outerLayout->setContentsMargins(18, 12, 18, 12);
+        ui_->outerLayout->setSpacing(8);
+        ui_->readerForm->setVerticalSpacing(7);
+    }
     setAttribute(Qt::WA_DeleteOnClose);
     setWindowIcon(QIcon(brand(36)));
     const bool category = resource == Resource::category;

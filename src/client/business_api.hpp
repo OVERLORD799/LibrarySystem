@@ -30,7 +30,7 @@ signals:
     void unauthorized();
 private:
     void send(QObject*, const QByteArray& method, const QString& path, const QJsonObject&, Callback);
-    void loadPage(QObject*, const QString& path, int page, QJsonArray items, Callback);
+    void loadPage(QObject*, const QString& path, int page, int expectedTotal, QJsonArray items, Callback);
     ApiClient& client_;
     const SessionContext& session_;
 };

@@ -74,6 +74,19 @@ void closeForm(QWidget* form, const QString& action) {
         throw std::runtime_error("form open after " + action.toStdString());
     }
 }
+void confirmTwice(QWidget* form) {
+    const QPointer<QWidget> guard(form);
+    auto* confirm = control<QPushButton>(form, "loanConfirm");
+    int submissions = 0;
+    const auto watch = QObject::connect(confirm, &QPushButton::clicked, [&] { ++submissions; });
+    click(confirm);
+    require(guard && !confirm->isEnabled() && !child<QPushButton>(form, "loanDismiss")->isEnabled(),
+            "submit not locked");
+    QTest::mouseClick(confirm, Qt::LeftButton);
+    QObject::disconnect(watch);
+    require(submissions == 1, "repeat confirmation");
+    wait([&] { return !guard || !guard->isVisible(); }, "pending loan submission");
+}
 void dismiss(QWidget* form) {
     const QPointer<QWidget> guard(form);
     QTest::keyClick(form, Qt::Key_Escape);
@@ -153,6 +166,8 @@ void Driver::catalog(QWidget* work) {
     press(page, "editBook");
     form = dialog("bookTitle");
     require(control<QLineEdit>(form, "bookTitle")->text() == title, "book detail");
+    control<QPushButton>(form, "saveBookForm");
+    require(control<QComboBox>(form, "bookCategory")->currentText() == category, "saved category not loaded");
     fill(form, "bookPublisher", "山东大学出版社");
     capture(form, "edit_book");
     closeForm(form, "saveBookForm");
@@ -160,14 +175,19 @@ void Driver::catalog(QWidget* work) {
     press(page, "manageCopies");
     auto* copies = dialog("addCopies");
     require(ready(copies)->rowCount() == 1, "initial quantity");
-    press(copies, "addCopies");
-    form = dialog("quantity");
-    number(form, "quantity", 2);
-    fill(form, "shelfLocation", "三楼 · B-02");
-    press(form, "previewBatch");
-    capture(control<QPushButton>(form, "commitBatch")->window(), "quantity_preview");
-    closeForm(form, "commitBatch");
-    require(ready(copies)->rowCount() == 3, "quantity after batch");
+    for (const int count : {1, 20}) {
+        press(copies, "addCopies");
+        form = dialog("quantity");
+        number(form, "quantity", count);
+        fill(form, "shelfLocation", count == 1 ? "三楼 · B-02" : "三楼 · B-04");
+        press(form, "previewBatch");
+        control<QPushButton>(form, "commitBatch");
+        sync(count == 1 ? "single_preview" : "twenty_preview");
+        if (count == 20) { capture(form, "quantity_preview"); }
+        closeForm(form, "commitBatch");
+        sync(count == 1 ? "single" : "twenty");
+        require(ready(copies)->rowCount() == (count == 1 ? 2 : 20), "paginated quantity after batch");
+    }
     select(copies, "A-01");
     press(copies, "editCopy");
     form = dialog("shelfLocation");
@@ -175,6 +195,10 @@ void Driver::catalog(QWidget* work) {
     closeForm(form, "saveBookForm");
     select(copies, "A-03");
     capture(copies, "copies");
+    select(copies, "B-02");
+    press(copies, "deleteCopy");
+    closeForm(dialog("confirmDelete"), "confirmDelete");
+    require(match(ready(copies), "B-02") < 0, "copy not deleted");
     dismiss(copies);
     sync("make_csv");
     ready(page);
@@ -188,10 +212,29 @@ void Driver::catalog(QWidget* work) {
     sync("preview");
     closeForm(form, "commitBatch");
     sync("imported");
+    ready(page);
+    press(page, "importCsv");
+    form = dialog("csvPath");
+    fill(form, "csvPath", QDir::toNativeSeparators(output_.filePath("invalid.csv")));
+    press(form, "previewBatch");
+    wait([&] {
+        const auto* message = visible<QLabel>(form, "batchMessage");
+        return message && message->text().contains("第 3 行") && message->property("error").toBool();
+    }, "invalid CSV source line");
+    require(!child<QPushButton>(form, "commitBatch")->isEnabled(), "invalid CSV can be committed");
+    capture(form, "csv_error");
+    fill(form, "csvPath", QDir::toNativeSeparators(output_.filePath("thousand.csv")));
+    press(form, "previewBatch");
+    control<QPushButton>(form, "commitBatch");
+    require(control<QTableWidget>(form, "batchRows")->rowCount() == 2, "large CSV preview");
+    capture(form, "csv_thousand");
+    sync("bulk_preview");
+    closeForm(form, "commitBatch");
+    sync("bulk_imported");
     search(page, title, "searchButton");
     select(page, title);
     capture(work, "books");
-    log("PASS category, title, initial copy, edit, empty state, quantity, location and CSV");
+    log("PASS UI-03/04 initial copy, preview 1/20, delete, quoted CSV, input line and 600+400");
 }
 
 void Driver::readers(QWidget* work) {
@@ -212,7 +255,7 @@ void Driver::readers(QWidget* work) {
     press(form, "readerSave");
     wait([&] {
         auto* label = visible<QLabel>(form, "readerError");
-        return label && (label->text().contains("重复") || label->text().contains("已存在")
+        return label && (label->text().contains("已有同名读者类别") || label->text().contains("已存在")
                          || label->text().contains("已被") || label->text().contains("已使用"));
     }, "duplicate category feedback");
     capture(form, "duplicate");
@@ -240,6 +283,209 @@ void Driver::readers(QWidget* work) {
     log("PASS duplicate feedback, reader rule and atomic enrollment");
 }
 
+void Driver::maintenance(QWidget* work) {
+    const auto topic = "书目校订 · " + options_["tag"].toString();
+    const auto group = "短期访问 · " + options_["tag"].toString();
+    const auto name = "临时书目 · " + options_["tag"].toString();
+    const auto numberA = "01" + options_["readerNumber"].toString();
+    const auto numberB = "02" + options_["readerNumber"].toString();
+    log("BEGIN UI-02 complete administration cycle");
+    auto* page = go(work, 1);
+    press(page, "addBookCategory");
+    auto* form = dialog("categoryName");
+    fill(form, "categoryName", topic + "初稿");
+    closeForm(form, "saveBookForm");
+    select(page, topic);
+    press(page, "editBookCategory");
+    form = dialog("categoryName");
+    fill(form, "categoryName", topic);
+    closeForm(form, "saveBookForm");
+    select(page, topic);
+
+    page = go(work, 2);
+    press(page, "addBook");
+    form = dialog("bookTitle");
+    fill(form, "bookTitle", name);
+    fill(form, "bookAuthor", "林知行");
+    choose(form, "bookCategory", topic);
+    number(form, "initialQuantity", 0);
+    closeForm(form, "saveBookForm");
+    select(page, name);
+    require(match(ready(page), topic) >= 0, "new book dynamic category");
+    press(page, "editBook");
+    form = dialog("bookTitle");
+    control<QPushButton>(form, "saveBookForm");
+    require(control<QComboBox>(form, "bookCategory")->currentText() == topic, "edit book original category");
+    choose(form, "bookCategory", options_["bookGroup"].toString());
+    fill(form, "bookAuthor", "王文远");
+    closeForm(form, "saveBookForm");
+    select(page, name);
+    require(match(ready(page), "王文远") >= 0 &&
+            match(ready(page), options_["bookGroup"].toString()) >= 0, "changed author and category");
+
+    page = go(work, 3);
+    press(page, "addReaderCategory");
+    form = dialog("categoryName");
+    fill(form, "categoryName", group + "初稿");
+    closeForm(form, "readerSave");
+    select(page, group);
+    press(page, "editReaderCategory");
+    form = dialog("categoryName");
+    fill(form, "categoryName", group);
+    number(form, "maxBorrowCount", 1);
+    number(form, "borrowPeriodDays", 8);
+    closeForm(form, "readerSave");
+    search(page, group, "readerSearch");
+    select(page, group);
+
+    page = go(work, 4);
+    press(page, "addReader");
+    form = dialog("readerNumber");
+    fill(form, "readerNumber", numberA);
+    fill(form, "displayName", "王群");
+    choose(form, "readerCategory", group);
+    fill(form, "initialPassword", options_["created"].toString());
+    closeForm(form, "readerSave");
+    select(page, numberA);
+    require(match(ready(page), group) >= 0, "new reader category");
+    sync("scratch_created");
+    press(page, "editReader");
+    form = dialog("readerNumber");
+    control<QPushButton>(form, "readerSave");
+    require(control<QComboBox>(form, "readerCategory")->currentText() == group, "edit reader category");
+    fill(form, "readerNumber", numberB);
+    fill(form, "displayName", "王群芳");
+    choose(form, "readerCategory", options_["readerGroup"].toString());
+    auto* active = control<QCheckBox>(form, "isActive");
+    require(active->isChecked(), "default eligibility");
+    QTest::keyClick(active, Qt::Key_Space);
+    closeForm(form, "readerSave");
+    search(page, numberB, "readerSearch");
+    select(page, numberB);
+    require(match(ready(page), "王群芳") >= 0 &&
+            match(ready(page), options_["readerGroup"].toString()) >= 0, "edited reader");
+    sync("scratch_changed");
+    capture(work, "reader_inactive");
+    press(page, "deleteReader");
+    closeForm(dialog("readerConfirmDelete"), "readerCancel");
+    log("PASS cancel delete, immediately retry same reader");
+    select(page, numberB);
+    press(page, "deleteReader");
+    closeForm(dialog("readerConfirmDelete"), "readerConfirmDelete");
+    require(ready(page)->rowCount() == 0, "reader delete");
+
+    page = go(work, 3);
+    search(page, group, "readerSearch");
+    select(page, group);
+    press(page, "deleteReaderCategory");
+    closeForm(dialog("readerConfirmDelete"), "readerConfirmDelete");
+    require(ready(page)->rowCount() == 0, "reader category delete");
+
+    page = go(work, 2);
+    search(page, name, "searchButton");
+    select(page, name);
+    press(page, "deleteBook");
+    closeForm(dialog("confirmDelete"), "cancelBookForm");
+    select(page, name);
+    press(page, "deleteBook");
+    closeForm(dialog("confirmDelete"), "confirmDelete");
+    require(ready(page)->rowCount() == 0, "book delete");
+    page = go(work, 1);
+    search(page, topic, "searchButton");
+    select(page, topic);
+    press(page, "deleteBookCategory");
+    closeForm(dialog("confirmDelete"), "confirmDelete");
+    require(ready(page)->rowCount() == 0, "book category delete");
+    sync("scratch_deleted");
+    log("PASS UI-02 four complete CRUD cycles including category changes, renumber and confirmation");
+}
+
+void Driver::compactDialogs(QWidget* work) {
+    const auto first = [](QWidget* page) {
+        auto* table = ready(page);
+        require(table->rowCount() && table->item(0, 0), "empty compact test fixture");
+        select(page, table->item(0, 0)->text());
+    };
+    auto* page = go(work, 2);
+    first(page);
+    press(page, "manageCopies");
+    auto* copies = dialog("addCopies");
+    ready(copies);
+    fit(copies);
+    capture(copies, "compact_copies");
+    press(copies, "addCopies");
+    auto* form = dialog("quantity");
+    fit(form);
+    closeForm(form, "cancelBatch");
+    dismiss(copies);
+    press(page, "importCsv");
+    form = dialog("csvPath");
+    fit(form);
+    capture(form, "compact_csv");
+    closeForm(form, "cancelBatch");
+    press(page, "addBook");
+    form = dialog("bookTitle");
+    press(form, "saveBookForm");
+    require(!control<QLabel>(form, "bookMessage")->text().isEmpty(), "missing book field error");
+    fit(form);
+    capture(form, "compact_book");
+    closeForm(form, "cancelBookForm");
+    for (const int id : {3, 4}) {
+        page = go(work, id);
+        press(page, id == 3 ? "addReaderCategory" : "addReader");
+        form = dialog("readerSave");
+        press(form, "readerSave");
+        require(!control<QLabel>(form, "readerError")->text().isEmpty(), "missing reader field error");
+        fit(form);
+        capture(form, id == 3 ? "compact_rule" : "compact_reader");
+        closeForm(form, "readerCancel");
+    }
+    page = go(work, 5);
+    first(page);
+    press(page, "loanDetail");
+    form = dialog("loanDismiss");
+    fit(form);
+    capture(form, "compact_loan");
+    closeForm(form, "loanDismiss");
+    log("PASS compact dialogs for copies, quantity, CSV, books, readers, rules and loans");
+}
+
+void Driver::transitions() {
+    auto* work = signIn("demo.admin", "admin", true);
+    press(work, "nav2");
+    auto* current = child<QStackedWidget>(work, "pages")->currentWidget();
+    wait([&] {
+        auto* alert = visible<QLabel>(current, "listNotice");
+        return alert && alert->text().contains("列表已变化");
+    }, "inconsistent total not detected");
+    require(!visible<QComboBox>(current, "bookCategoryFilter")->isEnabled() &&
+            child<QTableWidget>(current, "records")->rowCount() == 0, "partial options exposed");
+    capture(work, "page_changed");
+    press(current, "refreshList");
+    ready(current);
+    require(control<QComboBox>(current, "bookCategoryFilter")->count() == 1 + options_["afterTotal"].toInt(),
+            "fresh options after retry");
+    log("PASS REV-03 concurrent deletion reported, retry matches fresh SQL count");
+    press(work, "nav4");
+    const QPointer<QWidget> retired = child<QStackedWidget>(work, "pages")->currentWidget();
+    sync("held");
+    require(!child<QPushButton>(retired, "refreshList")->isEnabled(), "request not busy");
+    logout(work);
+    require(!retired, "retired page retained");
+    work = signIn("0001", "reader", false);
+    auto* reader = go(work, 1);
+    const int before = ready(reader)->rowCount();
+    sync("release");
+    QTest::qWait(240);
+    require(window("WorkspaceWindow") == work && !login_->isVisible() && before > 0 &&
+            child<QLabel>(work, "accountName")->text() == "0001" &&
+            child<QLabel>(work, "roleTag")->text() == "读者" &&
+            child<QLabel>(work, "pageTitle")->text() == "图书查询与借阅" &&
+            ready(reader)->rowCount() == before && !visible<QPushButton>(work, "addReader"), "stale data");
+    log("PASS E2E-H retired real admin response released after reader login");
+    logout(work);
+}
+
 void Driver::loans(QWidget* work) {
     const auto title = options_["title"].toString();
     const auto category = options_["bookGroup"].toString();
@@ -255,7 +501,7 @@ void Driver::loans(QWidget* work) {
         press(page, "borrowBook");
         auto* form = dialog("loanConfirm");
         if (!cancel) { capture(form, "borrow"); }
-        closeForm(form, "loanConfirm");
+        confirmTwice(form);
         sync(cancel ? "borrow_cancel" : "borrow_return");
         page = go(work, cancel ? 4 : 2);
         select(page, title);
@@ -264,7 +510,7 @@ void Driver::loans(QWidget* work) {
         press(page, cancel ? "cancelLoan" : "returnLoan");
         form = dialog("loanConfirm");
         capture(form, cancel ? "cancel" : "return");
-        closeForm(form, "loanConfirm");
+        confirmTwice(form);
         sync(cancel ? "cancelled" : "returned");
         require(ready(page)->rowCount() == 0, "outstanding count after close");
     }
@@ -278,7 +524,7 @@ void Driver::loans(QWidget* work) {
     auto* details = dialog("loanDismiss");
     capture(details, "loan_details");
     closeForm(details, "loanDismiss");
-    log("PASS reader search, two real loans, return, cancel, history and details");
+    log("PASS reader search, two real loans, return, cancel, duplicate clicks blocked, history and details");
 }
 
 void Driver::dropdowns(QWidget* work) {
@@ -333,6 +579,7 @@ void Driver::business() {
     catalog(work);
     log("BEGIN readers");
     readers(work);
+    maintenance(work);
     logout(work);
     const auto name = options_["readerNumber"].toString();
     work = signIn(name, "created", false);
@@ -356,6 +603,30 @@ void Driver::business() {
     press(history, "loanDetail");
     closeForm(dialog("loanDismiss"), "loanDismiss");
     log("PASS admin historical search and read-only detail");
+    sync("identical");
+    history = go(work, 5);
+    auto* combo = control<QComboBox>(history, "loanReader");
+    const auto common = options_["ambiguous"].toString();
+    const auto matches = combo->model()->match(combo->model()->index(0, 0), Qt::DisplayRole, common, -1,
+                                                Qt::MatchStartsWith);
+    require(matches.size() == 2, "missing two equivalent labels");
+    const int first = matches[0].row(), second = matches[1].row();
+    require(combo->itemText(first) != combo->itemText(second), "ambiguous reader labels");
+    const int secondId = combo->itemData(second).toInt();
+    combo->setCurrentIndex(second);
+    press(history, "searchLoans");
+    auto* filtered = ready(history);
+    require(combo->currentData().toInt() == secondId && filtered->rowCount() == 1 &&
+            match(filtered, options_["title"].toString()) == 0, "wrong reader with same display text");
+    press(history, "refreshList");
+    require(ready(history)->rowCount() == 1 && combo->currentData().toInt() == secondId, "reader filter reset");
+    combo->setEditText(common);
+    press(history, "searchLoans");
+    wait([&] {
+        auto* error = visible<QLabel>(history, "listNotice");
+        return error && error->text().contains("选择匹配");
+    }, "ambiguous reader text not refused");
+    log("PASS REV-01 distinct labels, second ID retained, ambiguous input refused");
     logout(work);
 }
 }  // namespace ui_test

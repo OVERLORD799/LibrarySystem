@@ -80,23 +80,38 @@ void BusinessApi::remove(QObject* owner, const QString& path, Callback done) {
     send(owner, "DELETE", path, {}, std::move(done));
 }
 void BusinessApi::loadAll(QObject* owner, const QString& path, Callback done) {
-    loadPage(owner, path, 1, {}, std::move(done));
+    loadPage(owner, path, 1, -1, {}, std::move(done));
 }
-void BusinessApi::loadPage(QObject* owner, const QString& path, int page, QJsonArray items, Callback done) {
+void BusinessApi::loadPage(QObject* owner, const QString& path, int page, int expectedTotal,
+                           QJsonArray items, Callback done) {
     get(owner, path, {{"page", QString::number(page)}, {"pageSize", "100"}},
-        [this, owner, path, page, items = std::move(items), done = std::move(done)](BusinessResult result) mutable {
+        [this, owner, path, page, expectedTotal, items = std::move(items), done = std::move(done)](BusinessResult result) mutable {
             if (!result.ok()) { done(std::move(result)); return; }
             const auto& data = result.data;
             const auto total = data.value("total").toInt(-1);
             const auto batch = data.value("items").toArray();
             if (data.value("page").toInt() != page || data.value("pageSize").toInt() != 100 ||
                 !data.value("items").isArray() || total < items.size() ||
+                (expectedTotal != -1 && expectedTotal != total) ||
                 batch.size() != qMin<qsizetype>(100, total - items.size())) {
                 done(problem("PROTOCOL", "列表已变化或分页异常，请刷新。"));
                 return;
             }
-            for (const auto& item : batch) { items.append(item); }
-            if (items.size() < total) { loadPage(owner, path, page + 1, std::move(items), std::move(done)); }
+            // 四个选项接口均按不可变的正整数主键升序返回。拒绝重复、乱序或变更总数的混合页。
+            const QString id = path == "/api/book-categories" ? "bookCategoryId" :
+                               path == "/api/reader-categories" ? "readerCategoryId" :
+                               path == "/api/books" ? "bookId" : path == "/api/readers" ? "readerId" : "";
+            int previous = items.isEmpty() ? 0 : items.last().toObject().value(id).toInt();
+            for (const auto& item : batch) {
+                const int current = item.toObject().value(id).toInt();
+                if (current <= previous) {
+                    done(problem("PROTOCOL", "选项顺序已变化，请刷新后重试。"));
+                    return;
+                }
+                items.append(item);
+                previous = current;
+            }
+            if (items.size() < total) { loadPage(owner, path, page + 1, total, std::move(items), std::move(done)); }
             else {
                 result.data.insert("items", items);
                 done(std::move(result));

@@ -26,5 +26,8 @@ if(TARGET LibraryClient AND LIBRARY_READER_OFFSCREEN_TEST)
             "$<TARGET_FILE_DIR:reader_ui_test>"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:reader_ui_test>/platforms"
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:Qt6::QOffscreenIntegrationPlugin>"
-            "$<TARGET_FILE_DIR:reader_ui_test>/platforms" VERBATIM)
+            "$<TARGET_FILE_DIR:reader_ui_test>/platforms"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:reader_ui_test>/imageformats" "$<TARGET_FILE_DIR:reader_ui_test>/iconengines"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:Qt6::QSvgPlugin>" "$<TARGET_FILE_DIR:reader_ui_test>/imageformats"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:Qt6::QSvgIconPlugin>" "$<TARGET_FILE_DIR:reader_ui_test>/iconengines" VERBATIM)
 endif()
