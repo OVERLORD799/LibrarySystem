@@ -2,6 +2,8 @@
 
 本表沿用[需求追踪矩阵](../01_requirements/traceability_matrix.md)的 80 项用例、31 个需求编号和 261 条关联。可按测试编号查前提、输入、操作与预期。每一行只计一次，跨模块需满足该行的全部条件。
 
+R5 沿用下方原始定义和 R4 判定，逐行复核及新增证据见[发布用例结果](release_cases.md)。新版本发布验收按[独立 QA 结果](evidence/r5/qa/named/results.md)和[四十项矩阵](round5_verification.md)单独计数。
+
 ## 执行和判定
 
 - **R4 判定**依据 `integration/business` 集成版实测和[独立复审](swarm_defects.md)。80 项中 PASS 75 项、PARTIAL 1 项、NOT RUN 4 项，FAIL 和 BLOCKED 均为 0。每项列出实测或未执行原因。单独的[八个跨模块场景和 50 项验收](swarm_verification.md)不重复计入本表。

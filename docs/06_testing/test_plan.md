@@ -1,4 +1,12 @@
-# R4 集成测试计划
+# 集成与课程交付验收
+
+## R5 候选版
+
+先按 [R4 原测项](test_cases.md)复核基线。保留 80 个编号及原执行记录，另列[补证状态](release_cases.md)。首次激活与历史迁移必须有全新、专用数据库。部署及权限的反例由[独立 QA](evidence/r5/qa/cases.md)设计，在最终压缩包和恢复库上按[实名复验](evidence/r5/qa/named/results.md)执行。分别核对恢复初态、应用写入、重启后持久性及 SQL 终态。正式库只做只读核对。Qt 模拟、Windows 当前实屏及另机验证分别说明条件。
+
+验收依据由[四十项矩阵](round5_verification.md)、[模拟评分](course_scoring_review.md)及[缺陷闭环](release_defects.md)组成。发布载荷冻结后，若改变交付文件，须重新生成清单、重新解压并复测相关项目。
+
+## R4 集成测试计划
 
 [用例状态](test_cases.md) · [追踪矩阵](../01_requirements/traceability_matrix.md) · [复现命令](../05_workflows/development_environment.md) · [交付报告](swarm_verification.md)
 

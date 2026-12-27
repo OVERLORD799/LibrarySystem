@@ -1,0 +1,49 @@
+--- close_swarm ---
+12 sections, 50 decisions, 80 cases (75 PASS, 1 PARTIAL, 4 NOT RUN), 12 verified fixes.
+36 API operations matched, 8 end-to-end cases, 1067 requests and 259 operation/status pairs.
+10 SQL count snapshots, 4 business database tables, loan states and inventory matched.
+28 Qt PNG files and links. All byte-identical to the originals.
+Original text records and ordered excerpts matched: 133
+File list matches the approved v1.0.0: 246
+R4 evidence cross-check PASS
+
+--- close_r4 ---
+DDL / ER / dictionary: 38 columns, 6 NO ACTION relationships
+Decisions: 22 P1=10. Trace links: 261 cases: {'PASS': 75, 'NOT RUN': 4, 'PARTIAL': 1}
+DOC-01: 30 Markdown files, 1538 local links/images, 31 unique requirements, 3 draw.io pages (XML/references)
+
+--- close_api ---
+R5 exact route + permission set matched, implemented: ['addCopies', 'batchCopies', 'borrowBook', 'cancelLoan', 'createBook', 'createBookCategory', 'createReader', 'createReaderCategory', 'deleteBook', 'deleteBookCategory', 'deleteCopy', 'deleteReader', 'deleteReaderCategory', 'getAnyLoan', 'getBook', 'getBookCategory', 'getCopy', 'getHealth', 'getMyLoan', 'getReader', 'getReaderCategory', 'listAllLoans', 'listBookCategories', 'listBooks', 'listCopies', 'listMyLoans', 'listReaderCategories', 'listReaders', 'login', 'logout', 'returnLoan', 'updateBook', 'updateBookCategory', 'updateCopy', 'updateReader', 'updateReaderCategory']
+OpenAPI 3.1: 19 paths, 36 operations, 37 schemas, 421 parameter/body examples validated
+Six invalid request/response examples rejected by schema
+Delta R4 -> R5 added [] removed []
+Direct changes 0
+With shared definitions 0 unchanged ['addCopies', 'batchCopies', 'borrowBook', 'cancelLoan', 'createBook', 'createBookCategory', 'createReader', 'createReaderCategory', 'deleteBook', 'deleteBookCategory', 'deleteCopy', 'deleteReader', 'deleteReaderCategory', 'getAnyLoan', 'getBook', 'getBookCategory', 'getCopy', 'getHealth', 'getMyLoan', 'getReader', 'getReaderCategory', 'listAllLoans', 'listBookCategories', 'listBooks', 'listCopies', 'listMyLoans', 'listReaderCategories', 'listReaders', 'login', 'logout', 'returnLoan', 'updateBook', 'updateBookCategory', 'updateCopy', 'updateReader', 'updateReaderCategory']
+Sample invariants: fixed 2h session, preview totals, ordered distinct committed copies
+P1: 31 additional negative checks, ISBN variants, UTC terms, SQL/C++ fields and errors matched
+API-02: 1000 records, UTF-8=318030, escaped=558030, budget=655360 bytes
+Debug HTTP 200 captured body valid
+Debug HTTP 503 captured body valid
+Release HTTP 200 captured body valid
+Release HTTP 503 captured body valid
+
+--- close_source ---
+Frozen source e8edf55f2fe26f214fa16db9bbdfc20078289738 files 152
+PASS matching single-member course filename and ZIP contents, private fields withheld
+PASS allowlist, configuration, no developer profiles, DOCX XML, original report and backup hashes
+PASS ZIP CRC, unique names, full contents and manifest 198 files 100411220 uncompressed bytes
+ZIP 73810840 bytes SHA256 eb78d4bfd9e82019cb52d1fb1ea863d96cfae53afeb8088f3d6297cfb0502933
+01_设计文档/图书管理系统设计及开发.docx 1794549 3056143386eef46cca3d4448ce067d4cfc0d9008214138fc47b495e96a5f97ea
+01_设计文档/图书管理系统设计及开发.pdf 3083167 c6d0a19dc61cb9e7922226e1d172ffdc91998c3d9f8c87030ced802093b39e12
+02_数据库备份/LibrarySystem.bak 5230592 7660e13b8b0702880e5bcf143a420db10fa55bd9ec2368f055ea0df170491591
+02_数据库备份/数据库恢复说明.pdf 207715 fcbff9b07bd75a2247cfeba713f8186aea96d640a10bebbeb4500f2fd537777b
+03_程序/可运行程序/client/LibraryClient.exe 496128 23fbe9a96bb7089d4af61d852a7d83bc2af7b8edb879f8688efff5ec9b92612f
+03_程序/可运行程序/scripts/LibraryLauncher.exe 414208 13e3a4b38fe56d6ff4f2ef2f6b0e03f2d82a429230fc4c27fbf097b61a221e14
+03_程序/可运行程序/server/LibraryServer.exe 882688 68c40beae1ea8d5e78f81a333f519574f62382635a8c18e8059b6ec8692a885e
+03_程序/程序使用说明.pdf 445584 a8823e05c40aa6b17ec8d17eae6ce79df1baf51142e26b89015a89ef8b37468f
+SHA256SUMS.txt 23717 eadf09f5d8f5d95d7dc23cfe7b4aba6c8bb604bc8de662c42c0d3e6110b9b1c6
+
+--- close_guard ---
+Ignore probes 21 excluded, 5 retained. Index 503, untracked 4, candidate paths 507, PNG files for visual review 108. No credential matches.
+Release: main = v1.0.0 = 5f2cb1c2a68aa4d976c5de561b89bb6b6709c1f5. Both parents, tree, 11 refs verified. 340 original paths, 119 protected, 695 history blobs. No remotes.
+GIT-01 PASS

@@ -498,7 +498,17 @@
         "ReaderCategories": 3,
         "Readers": 10
       },
-      "acceptanceCases": 40
+      "acceptanceCases": 40,
+      "releaseChecks": {
+        "sourceCommit": "e8edf55f2fe26f214fa16db9bbdfc20078289738",
+        "archiveSha256": "eb78d4bfd9e82019cb52d1fb1ea863d96cfae53afeb8088f3d6297cfb0502933",
+        "backupSha256": "7660e13b8b0702880e5bcf143a420db10fa55bd9ec2368f055ea0df170491591",
+        "archiveFiles": 198,
+        "restores": 8,
+        "cases": {"PASS": 78, "PARTIAL": 1, "NOT RUN": 1},
+        "independentCases": 23,
+        "verifiedFixes": 8
+      }
     }
   }
 }

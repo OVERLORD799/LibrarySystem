@@ -4,12 +4,12 @@
 
 | 智能体 | 任务和文件 | 工作树与分支 | 状态 | 依赖及阻塞 | 实测、提交和复审 | 缺陷处理 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Agent-0 Lead | 公共脚本、基线、集成、截图、指南、交付包 | library_system · integration/release | RUNNING | R4 核验通过 | 合并 5f2cb1c，双配置 14/14，实名载荷 e8edf55 | 持续跟踪 |
+| Agent-0 Lead | 公共脚本、基线、集成、截图、指南、交付包 | library_system · integration/release | REVIEW | R4 核验通过 | 合并 5f2cb1c，双配置 14/14，实名载荷 e8edf55，8 个恢复目标复查 7ab6c12 | 八项缺陷已复核，汇总验证中 |
 | Agent-1 Database | 正式库、备份、恢复脚本、tests/release_replay | library_system_r5_database · release/database | DONE | 首装已核实，正式库只读保留 | d8ce8c5、d724f4b、64f4bd5、8d2f2c3，七表恢复、72 组 HTTP 与 23 组业务 GUI 通过 | 备份头限制已披露，已复核 |
 | Agent-2 Release | 构建、运行环境、打包、启停 | library_system_r5_distribution · release/distribution | DONE | 集成发布目录隔离 | 16b4f8d、8dd3469、ee88da8，双配置各 14，分拆 2 和 12，启停 11 项通过 | DIST-01 修正及集成复验通过 |
 | Agent-3 Documentation | 设计报告、可复现源、图表 | library_system_r5_report · docs/course-report | DONE | 已收到单人组资料 | 512089a、7bd757f，已集成。两格式各 30 页，20 图、21 表，逐页复核 | 38 列、13 张截图独立比对通过 |
-| Agent-4 QA | 黑盒、恢复库业务与异常测试 | library_system_r5_qa · test/release | RUNNING | 已分配干净实名包恢复库 | ddfc0f0、d5cdb70、28cd6fb，已测 36 项接口，4 种回滚及 4 组竞争 | QA-A04 已独立复验 |
-| Agent-5 Reviewer | 代码、实物、评分和缺陷审查 | library_system_r5_review · review/release | RUNNING | 实名报告已复核 | 09be09d、a7ad512、dacad83，复查实名 ZIP | 关键缺陷已关闭 |
+| Agent-4 QA | 黑盒、恢复库业务与异常测试 | library_system_r5_qa · test/release | DONE | 已用实名包独立恢复副本 | ddfc0f0、d5cdb70、28cd6fb、3f845bc。23/23，36 项接口，4 种回滚及 4 组竞争 | QA-A04 已独立复验 |
+| Agent-5 Reviewer | 代码、实物、评分和缺陷审查 | library_system_r5_review · review/release | DONE | 报告、实名压缩包和恢复结果齐备 | 09be09d、a7ad512、dacad83、018e816，复查实名 ZIP，模拟估分 49.5/50 | 含内部图题共 8 项关闭 |
 
 ## 协调记录
 
@@ -29,3 +29,8 @@
 - 12:47–12:50 合入初版 QA 和审查资料，跨套件回放 1,227 条请求事件。检查演示卡、DPAPI 私有文件权限和包中实际凭据匹配情况。全部恢复库已按写入状态复核。
 - 12:50–12:55 收到负责人确认的单人资料，Agent-3 与 QA、审查员分别复核修订的封面和分组页。已隔离 GUI-03 中空输入测试被外来输入打断的现场。a75768e 加入截图前断言和负例，21 组 Qt 回归和六种模拟组合通过。仅归档不含个人信息的正文预览。
 - 12:56–12:57 初次实名打包对比发现额外的回放工程 CMake 文件。隔离保留该中间物，修正选择条件后按 e8edf55 冻结 198 项。QA 和负责人使用不同的全新恢复库，本地分发以实名 ZIP 和同内容的英文名 ZIP 相互校验。复查本机未发现 RAR 制作工具，课程容器格式保留待办。
+- 12:58–13:02 独立审查合并 a88877a，QA 于 3f845bc 完成单人组包 23 项复核，合并 4a56d86。姓名、学号和班级未写入 Git。实名版实际解压源码重建通过 Debug 及 Release 各 14 项。5c229a6 补齐答辩、演示和源码指南，另测查询返回《呐喊》3 个实际副本及 0 个库存差异。
+- 13:03–13:06 复查 msdb 时将早期界面演练副本也纳入终检。八次实恢同一个完整备份集，均无覆盖，重跑 CHECKDB 和一致性检查通过。实物完整性、隐私比对和源码重建检查归档 7ab6c12。
+- 13:07–13:10 按原定义汇总 80 项历史用例，分开记录 78 PASS、1 PARTIAL、1 NOT RUN。核对实名包 198 个文件、全部载荷指纹、13 张内嵌截图及 QA 和 HTTP 记录。工作分支和 11 棵工作树均保留。
+- 13:11–13:14 Agent-5 再次只读复核验收报告，发现 REV-02。管理员截图来自首次登录，重启后复核另有 GUI 与 SQL 日志。修改图题和时序检查后，审查员在内存中将图题和截图顺序分别改错，两次均被拒绝。累计 8 项已关闭，课程包不变。
+- 13:14–13:15 负责人复跑完整 Debug、Release CTest 各 14/14，检查 40 项矩阵和 80 项原编号。独立审查复算 10 项主清单的路径、字节数和指纹。比对解压目录时拒绝有一处配置差异的测试副本及较早的 199 项旧包。正式 ZIP、未压缩目录及实名副本一致。
