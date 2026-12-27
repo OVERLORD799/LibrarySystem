@@ -1,0 +1,12 @@
+=== signed_snapshot.txt ===
+DatabaseName|DB_ID|BookCategories|ReaderCategories|Books|Readers|Accounts|BookCopies|Loans|Borrowed|Occupied|ReaderWithoutAccount|LinksBroken
+LibrarySystem_Dev|9|3|4|4|4|5|10|8|5|5|0|0
+LibrarySystem_Test_R1|5|3|3|4|3|4|6|4|1|1|0|0
+LibrarySystem_Test_R2A|6|3|4|4|4|5|10|12|5|5|0|0
+LibrarySystem_Test_R2A_Migration|7|3|3|4|3|4|6|4|1|1|0|0
+LibrarySystem_Test_R2B_Regression|8|3|4|4|4|5|10|20|5|5|0|0
+LibrarySystem_Test_Integration|10|3|4|4|4|5|10|8|5|5|0|0
+LibrarySystem_Test_Books|11|10|4|18|4|5|7024|8|5|5|0|0
+LibrarySystem_Test_Readers|12|3|11|4|7|8|10|8|5|5|0|0
+LibrarySystem_Test_Loans|13|12|22|31|4|5|28|115|5|5|0|0
+LibrarySystem_Test_BusinessE2E|14|15|20|31|26|27|10207|71|5|5|0|0

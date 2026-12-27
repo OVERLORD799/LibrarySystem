@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>BookFields</class>
+ <widget class="QWidget" name="BookFields">
+  <layout class="QFormLayout" name="bookFields">
+   <property name="leftMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <property name="horizontalSpacing"><number>16</number></property>
+   <property name="verticalSpacing"><number>11</number></property>
+   <property name="labelAlignment"><set>Qt::AlignLeft|Qt::AlignVCenter</set></property>
+   <property name="fieldGrowthPolicy"><enum>QFormLayout::AllNonFixedFieldsGrow</enum></property>
+   <item row="0" column="0"><widget class="QLabel" name="titleLabel">
+    <property name="text"><string>书名</string></property>
+    <property name="buddy"><cstring>bookTitle</cstring></property>
+   </widget></item>
+   <item row="0" column="1"><widget class="QLineEdit" name="bookTitle">
+    <property name="placeholderText"><string>请输入书名</string></property>
+   </widget></item>
+   <item row="1" column="0"><widget class="QLabel" name="authorLabel">
+    <property name="text"><string>作者</string></property>
+    <property name="buddy"><cstring>bookAuthor</cstring></property>
+   </widget></item>
+   <item row="1" column="1"><widget class="QLineEdit" name="bookAuthor">
+    <property name="placeholderText"><string>请输入作者姓名</string></property>
+   </widget></item>
+   <item row="2" column="0"><widget class="QLabel" name="categoryLabel">
+    <property name="text"><string>图书类别</string></property>
+    <property name="buddy"><cstring>bookCategory</cstring></property>
+   </widget></item>
+   <item row="2" column="1"><widget class="QComboBox" name="bookCategory">
+    <property name="placeholderText"><string>请选择图书类别</string></property>
+   </widget></item>
+   <item row="3" column="0"><widget class="QLabel" name="publisherLabel">
+    <property name="text"><string>出版社</string></property>
+    <property name="buddy"><cstring>bookPublisher</cstring></property>
+   </widget></item>
+   <item row="3" column="1"><widget class="QLineEdit" name="bookPublisher">
+    <property name="placeholderText"><string>选填</string></property>
+   </widget></item>
+   <item row="4" column="0"><widget class="QLabel" name="isbnLabel">
+    <property name="text"><string>ISBN</string></property>
+    <property name="buddy"><cstring>bookIsbn</cstring></property>
+   </widget></item>
+   <item row="4" column="1"><widget class="QLineEdit" name="bookIsbn">
+    <property name="placeholderText"><string>选填，不含分隔符的 10 位或 13 位书号</string></property>
+   </widget></item>
+   <item row="5" column="0"><widget class="QLabel" name="initialLabel">
+    <property name="text"><string>首批入库</string></property>
+    <property name="buddy"><cstring>initialQuantity</cstring></property>
+   </widget></item>
+   <item row="5" column="1"><widget class="QWidget" name="initialGroup" native="true">
+    <layout class="QHBoxLayout" name="initialCopies">
+     <property name="leftMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property>
+     <property name="topMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
+     <item><widget class="QSpinBox" name="initialQuantity">
+      <property name="minimumSize"><size><width>108</width><height>0</height></size></property>
+      <property name="suffix"><string> 册</string></property>
+      <property name="maximum"><number>1000</number></property>
+     </widget></item>
+     <item><widget class="QLineEdit" name="initialLocation">
+      <property name="enabled"><bool>false</bool></property>
+      <property name="placeholderText"><string>存放位置</string></property>
+     </widget></item>
+    </layout>
+   </widget></item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

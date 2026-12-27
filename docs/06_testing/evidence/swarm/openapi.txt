@@ -1,0 +1,14 @@
+=== signed_openapi.txt ===
+R4 exact route + permission set matched, implemented: ['addCopies', 'batchCopies', 'borrowBook', 'cancelLoan', 'createBook', 'createBookCategory', 'createReader', 'createReaderCategory', 'deleteBook', 'deleteBookCategory', 'deleteCopy', 'deleteReader', 'deleteReaderCategory', 'getAnyLoan', 'getBook', 'getBookCategory', 'getCopy', 'getHealth', 'getMyLoan', 'getReader', 'getReaderCategory', 'listAllLoans', 'listBookCategories', 'listBooks', 'listCopies', 'listMyLoans', 'listReaderCategories', 'listReaders', 'login', 'logout', 'returnLoan', 'updateBook', 'updateBookCategory', 'updateCopy', 'updateReader', 'updateReaderCategory']
+OpenAPI 3.1: 19 paths, 36 operations, 37 schemas, 421 parameter/body examples validated
+Six invalid request/response examples rejected by schema
+Delta R2-B -> R4 added [] removed []
+Direct changes 34 addCopies,batchCopies,borrowBook,cancelLoan,createBook,createBookCategory,createReader,createReaderCategory,deleteBook,deleteBookCategory,deleteCopy,deleteReader,deleteReaderCategory,getAnyLoan,getBook,getBookCategory,getCopy,getMyLoan,getReader,getReaderCategory,listAllLoans,listBookCategories,listBooks,listCopies,listMyLoans,listReaderCategories,listReaders,logout,returnLoan,updateBook,updateBookCategory,updateCopy,updateReader,updateReaderCategory
+With shared definitions 34 unchanged ['getHealth', 'login']
+Sample invariants: fixed 2h session, preview totals, ordered distinct committed copies
+P1: 31 additional negative checks, ISBN variants, UTC terms, SQL/C++ fields and errors matched
+API-02: 1000 records, UTF-8=318030, escaped=558030, budget=655360 bytes
+Debug HTTP 200 captured body valid
+Debug HTTP 503 captured body valid
+Release HTTP 200 captured body valid
+Release HTTP 503 captured body valid

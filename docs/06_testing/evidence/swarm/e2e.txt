@@ -1,0 +1,25 @@
+=== BusinessE2E/Release/http_b0d56b91cc/results.txt ===
+Artifacts build/verification/swarm/BusinessE2E/Release/http_b0d56b91cc
+LibrarySystem_Test_BusinessE2E LibrarySystem_Test_BusinessE2E:7
+Initial BC/B/Copy/RC/R/A/L 11:22:6122:15:16:17:52
+START E2E-A
+PASS E2E-A book=34 reader=26 loan=61 stock 3-2-3, SQL +23d requests=23
+START E2E-B
+PASS E2E-B loan=62 default=1 full=2 repeat=409/409, stock 3 requests=8
+START E2E-C
+SQL LCK waiters observed on reader key 26 sessions=52/85
+PASS E2E-C limit 2, third blocked, post-return accepted, contention 201/409, winner=66 requests=11
+START E2E-D
+PASS E2E-D old loan=67 SQL +23d, new loan=68 SQL +32d, four live fields requests=11
+START E2E-E
+PASS E2E-E two old sessions and old name rejected, retained reader=26 history=8 requests=10
+START E2E-F
+PASS E2E-F six linked deletions blocked, six unlinked SQL rows absent, deleted session/login 401 requests=32
+START E2E-G
+PASS E2E-G preview=3/5 commit=5, revalidation record 2 physical line 4, 1001 denied, 1000 stored requests=8
+START E2E-H
+SQL LCK wait observed, protected GET 503; concurrent logout 200/401/401, recovered GET 401/200
+PASS E2E-H 401/403/404, inactive return, account disable, locked SQL logout, offline/restart requests=39
+Final BC/B/Copy/RC/R/A/L 12:25:7132:17:17:18:62
+PASS groups=8 requests=143 response schemas=73
+Successful operations 36 addCopies batchCopies borrowBook cancelLoan createBook createBookCategory createReader createReaderCategory deleteBook deleteBookCategory deleteCopy deleteReader deleteReaderCategory getAnyLoan getBook getBookCategory getCopy getHealth getMyLoan getReader getReaderCategory listAllLoans listBookCategories listBooks listCopies listMyLoans listReaderCategories listReaders login logout returnLoan updateBook updateBookCategory updateCopy updateReader updateReaderCategory

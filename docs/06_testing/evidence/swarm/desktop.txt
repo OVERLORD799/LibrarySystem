@@ -1,0 +1,11 @@
+=== signed_desktop.txt ===
+PASS Release visible login, production process 49012
+Qt6Widgets.dll
+Qt6Network.dll
+Qt6Svg.dll
+Qt6Core.dll
+Qt6Gui.dll
+qwindows.dll
+PASS demo.admin 管理员工作台 status + logout, cleared identity
+PASS 0001 读者中心 status + logout, cleared identity
+PASS 读者乙 读者中心 status + logout, cleared identity

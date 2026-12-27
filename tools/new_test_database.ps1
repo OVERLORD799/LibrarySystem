@@ -1,8 +1,8 @@
 #requires -Version 7.0
 [CmdletBinding()]
 param(
-    [ValidatePattern('^LibrarySystem_Test_[a-zA-Z0-9_]{1,64}$')]
-    [string]$Database = 'LibrarySystem_Test_R2A',
+    [ValidatePattern('^(LibrarySystem_Dev|LibrarySystem_Test_(Integration|Books|Readers|Loans|BusinessE2E)|LibrarySystem_Test_R2B_Regression[a-zA-Z0-9_]{0,32})$')]
+    [string]$Database = 'LibrarySystem_Test_R2B_Regression',
     [ValidatePattern('^\.\\[A-Za-z0-9_]+$')]
     [string]$Server = '.\SQLEXPRESS'
 )
@@ -10,6 +10,13 @@ $ErrorActionPreference = 'Stop'
 $schema = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../database/scripts/01_schema.sql') -Raw -Encoding utf8
 $admin = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../database/scripts/01a_admin.sql') -Raw -Encoding utf8
 $seed = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../database/scripts/02_seed.sql') -Raw -Encoding utf8
+$authEnvironment = $Database -cin 'LibrarySystem_Dev','LibrarySystem_Test_Integration',
+    'LibrarySystem_Test_Books','LibrarySystem_Test_Readers','LibrarySystem_Test_Loans','LibrarySystem_Test_BusinessE2E'
+if ($authEnvironment) {
+    $upgrade = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../database/scripts/05_auth_environment.sql') -Raw -Encoding utf8
+} elseif ($Database -cnotmatch '^LibrarySystem_Test_R2B_Regression[a-zA-Z0-9_]{0,32}$') {
+    throw 'Invalid database spelling'
+}
 $connection = [System.Data.Odbc.OdbcConnection]::new(
     "Driver={ODBC Driver 18 for SQL Server};Server=$Server;Database=master;Trusted_Connection=Yes;Encrypt=Yes;TrustServerCertificate=Yes;")
 try {
@@ -36,6 +43,11 @@ try {
     $cmd.CommandText = $seed
     [void]$cmd.ExecuteNonQuery()
     Write-Output '02_seed.sql OK'
+    if ($authEnvironment) {
+        $cmd.CommandText = $upgrade
+        [void]$cmd.ExecuteNonQuery()
+        Write-Output '05_auth_environment.sql OK (activation pending)'
+    }
 } finally {
     if ($cmd) { $cmd.Dispose() }
     $connection.Dispose()

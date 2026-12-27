@@ -1,18 +1,20 @@
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Segoe UI, sans-serif","fontSize":"16px","primaryColor":"#EAF1FC","primaryTextColor":"#17324D","primaryBorderColor":"#53759A","lineColor":"#506B82","secondaryColor":"#DBF3E9","tertiaryColor":"#FFF3D9","edgeLabelBackground":"#FFFFFF","actorBkg":"#EAF1FC","actorBorder":"#53759A","actorTextColor":"#17324D","signalColor":"#17324D","signalTextColor":"#17324D","noteBkgColor":"#FFF3D9","noteBorderColor":"#B17A25","noteTextColor":"#684211"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":32,"wrappingWidth":400,"padding":12}}}%%
 flowchart TB
-    Client["LibraryClient.exe · Qt Widgets 与 Qt Network<br/>界面输入、CSV 解析、结果展示"]
+    Client["LibraryClient.exe · Qt Widgets 与 Qt Network<br/>登录与业务页面 → AuthApi / BusinessApi → ApiClient"]
     subgraph Server[" "]
-        Handler["LibraryServer.exe · 接口层 Handler<br/>检查报文，经认证服务取得身份，转换响应"]
-        Service["业务层 · Service<br/>校验角色与归属，执行规则，划定事务"]
-        Store["数据层 · SqlStore<br/>绑定参数，在同一连接上提交或回滚"]
-        Handler -->|可信身份与业务参数| Service
-        Service -->|调用注入的 Store| Store
+        Handler["LibraryServer.exe · 接口层 Handler<br/>登录、健康、书目、读者、借阅 · 身份与报文转换"]
+        Service["业务层 · Service<br/>AuthService、BookService、ReaderService、LoanService"]
+        Store["数据层 · SqlStore<br/>参数绑定 · 单连接事务 · 写入时重验账户版本"]
+        Handler -->|凭据或会话身份与业务输入| Service
+        Service -->|构造注入对应 Store 接口| Store
+        Service --> Crypto["PasswordHasher<br/>Argon2id"]
+        Service --> RAM["SessionRegistry<br/>固定两小时"]
     end
     Client -->|本机 HTTP/1.1 与 JSON| Handler
     Store -->|ODBC Driver 18| DB[("SQL Server Express 2022")]
     Config["服务端启动时读取外部配置"] -.->|注入连接参数| Store
     class Client,DB primary
-    class Handler,Config action
+    class Handler,Config,Crypto,RAM action
     class Service,Store success
     style Server fill:#F7FAFC,stroke:#94AFC2
     classDef primary fill:#17324D,stroke:#17324D,color:#FFFFFF,font-weight:bold

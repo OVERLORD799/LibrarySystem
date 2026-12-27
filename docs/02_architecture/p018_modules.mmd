@@ -1,12 +1,15 @@
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Segoe UI, sans-serif","fontSize":"16px","primaryColor":"#EAF1FC","primaryTextColor":"#17324D","primaryBorderColor":"#53759A","lineColor":"#506B82","secondaryColor":"#DBF3E9","tertiaryColor":"#FFF3D9","edgeLabelBackground":"#FFFFFF","actorBkg":"#EAF1FC","actorBorder":"#53759A","actorTextColor":"#17324D","signalColor":"#17324D","signalTextColor":"#17324D","noteBkgColor":"#FFF3D9","noteBorderColor":"#B17A25","noteTextColor":"#684211"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":32,"wrappingWidth":400,"padding":12}}}%%
 flowchart TB
     UI["Qt 客户端 · 本机 HTTP 请求"]
-    UI -->|目录与馆藏| Books["图书 books<br/>类别、书目、统一批次"]
-    UI -->|资料与规则| Readers["读者 readers<br/>资料与账户原子写入"]
+    UI -->|管理与选书| Books["图书 books<br/>类别、书目、统一批次"]
+    UI -->|类别与资料| Readers["读者 readers<br/>资料与账户原子写入"]
     UI -->|登录与退出| Auth["认证 auth<br/>凭据与内存会话"]
-    UI -->|本人操作或管理员只读| Loans["借阅 loans<br/>限额、快照、终态"]
-    UI -->|连接探测| Health["健康检查 health<br/>唯一已运行路径"]
-    Readers -->|初始密码处理、失效通知| Auth
+    UI -->|本人操作与管理员只读| Loans["借阅 loans<br/>限额、快照、终态"]
+    UI -->|连接探测| Health["健康检查 health<br/>匿名探测或会话复核"]
+    Readers -->|密码处理与旧会话失效| Auth
+    Books -->|角色复核| Auth
+    Loans -->|会话绑定读者| Auth
+    Health -->|携带令牌时| Auth
     Books -.-> Infra["共享设施 infra · 配置、连接与事务"]
     Readers -.-> Infra
     Auth -.-> Infra
@@ -14,8 +17,8 @@ flowchart TB
     Health -.-> Infra
     Infra --> DB[("SQL Server Express")]
     class UI,DB primary
-    class Auth,Books,Readers,Loans action
-    class Health,Infra success
+    class Books,Readers,Loans action
+    class Auth,Health,Infra success
     classDef primary fill:#17324D,stroke:#17324D,color:#FFFFFF,font-weight:bold
     classDef action fill:#EAF1FC,stroke:#5879A4,color:#193D65
     classDef check fill:#FFF3D9,stroke:#B17A25,color:#684211

@@ -3,10 +3,12 @@ SET NOCOUNT ON;
 SET XACT_ABORT ON;
 SET ARITHABORT ON;
 SET QUOTED_IDENTIFIER ON;
-IF DB_NAME() NOT LIKE N'LibrarySystem[_]Test[_]%' OR NOT EXISTS (
+IF (DB_NAME() NOT IN (N'LibrarySystem_Dev',N'LibrarySystem_Test_Integration',
+        N'LibrarySystem_Test_Books',N'LibrarySystem_Test_Readers',N'LibrarySystem_Test_Loans',N'LibrarySystem_Test_BusinessE2E')
+    AND DB_NAME() NOT LIKE N'LibrarySystem[_]Test[_]R2B[_]Regression%') OR NOT EXISTS (
     SELECT 1 FROM sys.extended_properties WHERE class=0 AND name=N'LibrarySystemSchema'
         AND CONVERT(nvarchar(32), value)=N'round2a')
-    THROW 51010, N'请先在专用测试库安装 R2-A 结构。', 1;
+    THROW 51010, N'请先在新开发或测试库安装 R2-A 结构。', 1;
 
 BEGIN TRY
     BEGIN TRANSACTION;

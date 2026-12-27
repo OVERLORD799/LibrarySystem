@@ -60,13 +60,32 @@ def check_docs(base):
                 assert '未实现' in entry[-1], entry
             forward.update((entry[0], case) for case in tests)
         for row in cases:
-            assert len(row) == 9 and all(row), row
-            assert row[-1] in {'PASS', 'FAIL', 'PLANNED', 'BLOCKED', 'NOT RUN'}, row
+            assert len(row) == (12 if base.name == 'R4' else 9) and all(row), row
+            if base.name == 'R4':
+                assert re.fullmatch(r'(?:\[[^\]]+\]\([^)]+\)\s*)+', row[-2]), row
+                if row[-1] == 'PASS':
+                    assert '(evidence/swarm/' in row[-2], row
+            assert row[-1] in {'PASS', 'FAIL', 'PLANNED', 'BLOCKED', 'NOT RUN', 'PARTIAL'}, row
             reverse.update((req, row[0]) for req in row[1].split('、'))
         assert forward == reverse, forward ^ reverse
-        decisions = rows(base.read(DOCS / '02_architecture/design_decisions.md'), r'P[01]-\d{2}')
+        decisions = rows(base.read(DOCS / '02_architecture/design_decisions.md'), r'P[012]-\d{2}')
         approved = {row[0] for row in decisions}
         expected = {f'P1-{i:02d}' for i in range(1, 11)} | {'P0-01','P0-02','P0-03','P0-05','P0-17','P0-18'}
+        if base.name in ('R2-B', 'R4'):
+            expected.update(f'P2-{i:02d}' for i in range(1, 7))
+            prior = rows(Baseline('R2-A' if base.name == 'R2-B' else 'R2-B').read(TEST / 'test_cases.md'), CASE)
+            old_links = {(req, row[0]) for row in prior for req in row[1].split('、')}
+            assert old_links <= forward, old_links - forward
+            if base.name == 'R4':
+                assert {r[0] for r in prior} <= {r[0] for r in cases}
+                assert len(cases) >= 80 and len(forward) >= 261
+            for key, *rest in entries:
+                if key in ('FR-001','FR-007','FR-008'):
+                    assert rest[-1].startswith('已实现'), key
+                if base.name == 'R2-B' and key in {f'FR-{i:03d}' for i in range(2, 7)}:
+                    assert '未实现' in rest[-1], key
+                if base.name == 'R4' and key in {f'FR-{i:03d}' for i in range(2, 7)}:
+                    assert rest[-1].startswith('已实现'), key
         assert expected == approved and len(approved) == len(decisions), expected ^ approved
         for i in range(1, 11):
             decision_id = f'P1-{i:02d}'
@@ -122,6 +141,12 @@ def check_entities(base, fields):
             declared[name, col] = dtype, int(null == 'NULL')
         for col, parent, key in re.findall(r'FOREIGN KEY \((\w+)\)\s+REFERENCES dbo\.(\w+)\((\w+)\) ON DELETE NO ACTION',lines):
             links.add(f'{name}.{col}>{parent}.{key}')
+    if base.name in ('R2-B', 'R4'):
+        upgrade = base.read('database/scripts/05_auth_environment.sql')
+        added = re.findall(r'ALTER TABLE dbo\.(\w+) ADD (\w+) (\w+) (NOT NULL|NULL);', upgrade)
+        assert added == [('Accounts', 'AccountVersion', 'rowversion', 'NOT NULL')]
+        for table, col, dtype, null in added:
+            declared[table, col] = dtype, int(null == 'NULL')
     assert declared == fields, declared.items() ^ fields.items()
     assert diagram == {k: v[0].split('(')[0] for k,v in fields.items()}, 'ER/dictionary mismatch'
     relations = re.findall(r'^    (\w+) ([|o]{2}\.\.[o|{]+) (\w+) :', source, re.M)
@@ -135,8 +160,8 @@ def check_entities(base, fields):
     return links
 
 def database_reader(database):
-    if not re.fullmatch(r'LibrarySystem_Test_[a-zA-Z0-9_]{1,64}', database):
-        raise ValueError('Use only the local LibrarySystem_Test_ database')
+    if not re.fullmatch(r'LibrarySystem_(Dev|Test_[a-zA-Z0-9_]{1,64})', database):
+        raise ValueError('Expected a local development or test database')
     def query(sql):
         result = subprocess.check_output(['sqlcmd','-S',r'.\SQLEXPRESS','-E','-C','-l','5',
             '-b','-d',database,'-h','-1','-W','-w','65535','-s','|','-Q','SET NOCOUNT ON; '+sql])
@@ -174,7 +199,50 @@ def compare_databases(first, second):
         a, b = (sorted(read(sql)) for read in readers)
         assert a and a == b, (label, [v for v in a if v not in b], [v for v in b if v not in a])
         totals[label] = len(a)
-    print('DB-12: fresh and upgraded definitions match:', totals)
+    print('DB-12: the two databases have matching definitions:', totals)
+
+
+def check_business_rows(query, seed):
+    """Read-only after the suites. Preserve the initial ID ranges while allowing additional test records."""
+    ids = {'BookCategories': 'BookCategoryID', 'ReaderCategories': 'ReaderCategoryID',
+           'Books': 'BookID', 'Readers': 'ReaderID', 'Accounts': 'AccountID',
+           'BookCopies': 'CopyID', 'Loans': 'LoanID'}
+    assert ids.keys() == seed.keys()
+    counts = query(" UNION ALL ".join(
+        f"SELECT '{table}',COUNT_BIG(*),SUM(CASE WHEN {key} BETWEEN 1 AND {seed[table]} THEN 1 ELSE 0 END)"
+        f" FROM dbo.[{table}]" for table, key in ids.items()))
+    assert {table: int(n) for table, _, n in counts} == seed, counts
+    print('Original ID ranges intact:', seed)
+    print('Current rows:', {table: int(total) for table, total, _ in counts})
+    # Check the individual bindings. Equal totals would miss swapped active and inactive samples.
+    accounts = query("""SELECT AccountID,RoleCode,COALESCE(ReaderID,0),IsEnabled,
+        CASE WHEN PasswordHash IS NULL THEN 0 ELSE 1 END
+        FROM dbo.Accounts WHERE AccountID BETWEEN 1 AND 5 ORDER BY AccountID""")
+    assert accounts == [['1', 'ADMIN', '0', '1', '1'],
+                        ['2', 'READER', '1', '1', '1'],
+                        ['3', 'READER', '2', '1', '1'],
+                        ['4', 'READER', '3', '0', '0'],
+                        ['5', 'READER', '4', '0', '0']], accounts
+    assert query("""SELECT COUNT(*) FROM dbo.Readers r FULL JOIN
+        (SELECT ReaderID,LoginName FROM dbo.Accounts WHERE RoleCode='READER') a ON a.ReaderID=r.ReaderID
+        WHERE r.ReaderID IS NULL OR a.ReaderID IS NULL OR
+        CONVERT(varbinary(128),a.LoginName)<>CONVERT(varbinary(128),r.ReaderNumber)""") == [['0']]
+    assert query("""SELECT COUNT(*) FROM dbo.Loans WHERE LoanID BETWEEN 1 AND 8 AND LoanStatus<>
+        CASE WHEN LoanID=2 THEN 'CANCELLED' WHEN LoanID IN(1,3) THEN 'RETURNED' ELSE 'BORROWED' END""") == [['0']]
+    assert query("""SELECT COUNT_BIG(*) FROM dbo.Loans WHERE DueAt<>DATEADD(day,BorrowPeriodDaysSnapshot,BorrowedAt)
+        OR (LoanStatus='CANCELLED' AND CancelledAt>DATEADD(millisecond,600000,BorrowedAt))""") == [['0']]
+    assert query("""SELECT COUNT_BIG(*) FROM dbo.BookCopies c OUTER APPLY
+        (SELECT COUNT(*) AS n FROM dbo.Loans l WHERE c.CopyID=l.CopyID AND l.LoanStatus='BORROWED') active
+        WHERE active.n<>CONVERT(int,c.IsBorrowed)""") == [['0']]
+    assert query("""SELECT COUNT_BIG(*) FROM dbo.Books b LEFT JOIN dbo.BookInventory i ON i.BookID=b.BookID
+        WHERE i.BookID IS NULL OR i.TotalCopies<>(SELECT COUNT(*) FROM dbo.BookCopies WHERE BookID=b.BookID)
+        OR i.AvailableCopies<>(SELECT COUNT(*) FROM dbo.BookCopies WHERE BookID=b.BookID AND IsBorrowed=0)
+        """) == [['0']]
+    status = dict(query("SELECT LoanStatus,COUNT_BIG(*) FROM dbo.Loans GROUP BY LoanStatus"))
+    stocked = query("SELECT SUM(TotalCopies),SUM(AvailableCopies) FROM dbo.BookInventory")[0]
+    assert int(status['BORROWED']) == int(stocked[0])-int(stocked[1])
+    print('Loan states:', status, 'Stock total/available:', '/'.join(stocked))
+    print('PASS seed roles and states, matched accounts, terms, deadlines, occupancy and inventory')
 
 
 def check_database(base, database, fields, links, fixture):
@@ -188,7 +256,7 @@ def check_database(base, database, fields, links, fixture):
         FROM sys.tables t JOIN sys.columns c ON t.object_id=c.object_id
         JOIN sys.types ty ON ty.user_type_id=c.user_type_id WHERE t.schema_id=SCHEMA_ID('dbo');
     """)
-    sql_fields = {(t,c):(ty,int(n)) for t,c,ty,n in metadata}
+    sql_fields = {(t,c):("rowversion" if ty == "timestamp" else ty,int(n)) for t,c,ty,n in metadata}
     assert sql_fields == fields, sql_fields.items() ^ fields.items()
     fk = query("""
         SELECT CONCAT(OBJECT_NAME(k.parent_object_id),'.',COL_NAME(k.parent_object_id,k.parent_column_id),
@@ -223,6 +291,18 @@ def check_database(base, database, fields, links, fixture):
         filtered['IX_Loans_ActiveReader']=('0',"[LoanStatus]='BORROWED'",'ReaderID')
     assert {name:(uq,f.strip('()'),cols) for name,uq,f,cols in indexes if f!='-'}==filtered
     print('DB-12:',database,'metadata',actual,'indexes',len(indexes),'filtered',len(filtered))
+    if base.name in ('R2-B', 'R4'):
+        environments = {'LibrarySystem_Dev': wanted['devFixture'], 'LibrarySystem_Test_Integration': wanted['fixture']}
+        if base.name == 'R4':
+            environments.update(wanted['businessFixtures'])
+        assert database in environments
+        marker = environments[database]
+        assert query("SELECT CONVERT(nvarchar(32),value) FROM sys.extended_properties WHERE class=0 AND name='LibrarySystemFixture'")==[[marker]]
+        assert query("SELECT COUNT(*) FROM dbo.Accounts WHERE DATALENGTH(AccountVersion)<>8")==[['0']]
+    if fixture == 'business':
+        assert base.name == 'R4' and database in wanted['businessFixtures']
+        check_business_rows(query, wanted['seed'])
+        return
     if fixture:
         seed = MANIFEST['stages']['R1']['seed'] if fixture == 'migration' else wanted['seed']
         counts = {k:int(n) for k,n in query(' UNION ALL '.join(
@@ -237,6 +317,13 @@ def check_database(base, database, fields, links, fixture):
         if base.name in ('R1', 'R2-A'):
             assert query("SELECT COUNT(*) FROM dbo.Accounts WHERE IsEnabled<>0 OR PasswordHash IS NOT NULL")==[['0']]
             print('Disabled accounts without credentials:', counts['Accounts'])
+        if base.name in ('R2-B', 'R4'):
+            assert fixture == 'auth'
+            assert query("""SELECT SUM(CONVERT(int,IsEnabled)),COUNT(PasswordHash),
+                SUM(CASE WHEN RoleCode='ADMIN' AND ReaderID IS NULL AND IsEnabled=1 THEN 1 ELSE 0 END)
+                FROM dbo.Accounts""")==[[str(wanted['enabled']),str(wanted['enabled']),'1']]
+            assert query("""SELECT COUNT(*) FROM dbo.Accounts a JOIN dbo.Readers r ON r.ReaderID=a.ReaderID
+                         WHERE CONVERT(varbinary(128),a.LoginName)<>CONVERT(varbinary(128),r.ReaderNumber)""")==[['0']]
         print('Fixture',fixture,counts,'total',sum(counts.values()))
 
 
@@ -246,7 +333,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--database')
     parser.add_argument('--compare-database', help='Second isolated DB for installation/upgrade parity')
-    parser.add_argument('--fixture',choices=['seed','after','migration'])
+    parser.add_argument('--fixture',choices=['seed','after','migration','auth','business'])
     parser.add_argument('--stage',default=CURRENT,choices=MANIFEST['stages'])
     args=parser.parse_args()
     if (args.fixture or args.compare_database) and not args.database:
@@ -257,6 +344,9 @@ if __name__ == '__main__':
     if args.database:
         check_database(base,args.database,fields,edges,args.fixture)
     if args.compare_database:
-        check_database(base, args.compare_database, fields, edges, None)
+        second_fixture = args.fixture if base.name in ('R2-B', 'R4') else None
+        if second_fixture == 'business' and args.compare_database not in base.expected['businessFixtures']:
+            second_fixture = None  # Dev and Integration have their own exact-count auth verification.
+        check_database(base, args.compare_database, fields, edges, second_fixture)
         compare_databases(args.database, args.compare_database)
     check_docs(base)

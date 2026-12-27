@@ -1,0 +1,7 @@
+=== signed_odbc.txt ===
+ODBC binding, SQLSTATE, rollback PASS
+ODBC op=2 SQLSTATE=23000 native=2627
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=23000 native=547
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=42000 native=51899

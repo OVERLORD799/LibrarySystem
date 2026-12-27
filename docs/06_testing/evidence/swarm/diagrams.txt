@@ -1,0 +1,16 @@
+=== verified_diagrams.txt ===
+Mermaid Preview 2.2.2
+Headless Chrome 159.0.8154.113
+01_requirements\function_structure.mmd parse OK renderSuccess 1277x648 node overlaps 0 label overflows 0
+02_architecture\layers.mmd parse OK renderSuccess 752x988 node overlaps 0 label overflows 0
+02_architecture\p018_modules.mmd parse OK renderSuccess 1033x717 node overlaps 0 label overflows 0
+03_database\er_diagram.mmd parse OK renderSuccess 944x1474 node overlaps 0 label overflows 0
+05_workflows\auth_sequence.mmd parse OK renderSuccess 2120x2448 node overlaps 0 label overflows 0
+05_workflows\borrow.mmd parse OK renderSuccess 584x1540 node overlaps 0 label overflows 0
+05_workflows\cancel.mmd parse OK renderSuccess 674x1444 node overlaps 0 label overflows 0
+05_workflows\copy_batch.mmd parse OK renderSuccess 710x1240 node overlaps 0 label overflows 0
+05_workflows\loan_state.mmd parse OK renderSuccess 808x388 node overlaps 0 label overflows 0
+05_workflows\reader_account.mmd parse OK renderSuccess 886x1176 node overlaps 0 label overflows 0
+05_workflows\return.mmd parse OK renderSuccess 481x1144 node overlaps 0 label overflows 0
+05_workflows\session_state.mmd parse OK renderSuccess 1743x801 node overlaps 0 label overflows 0
+DOC-02 PASS: 12 SVGs

@@ -1,6 +1,6 @@
 # 数据库逻辑结构设计
 
-依据[实体关系图](er_diagram.mmd)建立七张 dbo 基表和一个只读聚合视图。字段顺序对应[建表脚本](../../database/scripts/01_schema.sql)。下列 PK 为主键，FK 为外键，UQ 为唯一约束，带条件的唯一规则另列。
+依据[实体关系图](er_diagram.mmd)建立七张 dbo 基表和一个只读聚合视图。字段顺序对应[基础建表](../../database/scripts/01_schema.sql)和[认证库增量](../../database/scripts/05_auth_environment.sql)。下列 PK 为主键，FK 为外键，UQ 为唯一约束，带条件的唯一规则另列。
 
 ## 1. 关系模式
 
@@ -11,14 +11,14 @@
 | BookCopies | **CopyID** PK, BookID FK, ShelfLocation, IsBorrowed | 副本号即每册馆藏标识 |
 | ReaderCategories | **ReaderCategoryID** PK, CategoryName, MaxBorrowCount, BorrowPeriodDays | CategoryName UQ |
 | Readers | **ReaderID** PK, ReaderCategoryID FK, ReaderNumber, DisplayName, IsActive | ReaderNumber UQ |
-| Accounts | **AccountID** PK, LoginName, RoleCode, ReaderID FK, PasswordHash, IsEnabled | LoginName UQ，非空 ReaderID 唯一 |
+| Accounts | **AccountID** PK, LoginName, RoleCode, ReaderID FK, PasswordHash, IsEnabled, AccountVersion | LoginName UQ，非空 ReaderID 唯一 |
 | Loans | **LoanID** PK, ReaderID FK, CopyID FK, LoanStatus, BorrowedAt, ReturnedAt, CancelledAt, DueAt, ReaderCategorySnapshot, BorrowPeriodDaysSnapshot | 同一 CopyID 在 BORROWED 子集中唯一 |
 
 `BookInventory(BookID, TotalCopies, AvailableCopies)` 从 Books 左连接 BookCopies 聚合。总数统计非空 CopyID，可借数只统计未占用的实际副本。零副本书目也返回一行。库存没有第二份手工维护的数字。
 
 ## 2. 参照完整性与删除
 
-所有外键均为 `NO ACTION`，无级联删除。业务层先检查引用，接口层将冲突映射为 409 IN_USE，数据库外键处理并发窗口中的最终冲突。标识值不允许编辑，修改类别使用另一个有效的类别标识。
+所有外键均为 `NO ACTION`，无级联删除。删除读者时先查借阅历史，删除副本时先查占用状态。数据库外键阻止仍有引用的删除，包括已归还和已撤销记录引用的副本。服务端将此类关联冲突映射为 409 IN_USE。标识值不允许编辑，修改类别使用另一个有效的类别标识。
 
 | 外键列 | 引用目标 | 试图删除被引用行时的策略 |
 | --- | --- | --- |
@@ -48,7 +48,7 @@
 - **第二范式**。各基表使用单列主键，无复合主键局部依赖。类别名、登录名及读者编号也各自唯一。
 - **第三范式与反例**。图书类别、读者类别、资料和账户按键拆分。CopyID 决定 BookID，BookID 决定书名与 ISBN。借阅经 CopyID 联查书目，不重复存标题或图书类别。当前类别决定当前借期，不能决定历史借期。借出时的类别和天数是事件事实，不能通过现有 ReaderID 还原。
 - **受控冗余**。BorrowedAt 与 BorrowPeriodDaysSnapshot 共同决定 DueAt。按此函数依赖，保留 DueAt 的借阅关系不能笼统声称严格满足第三范式。项目要求固化应还时刻，以精确时差 CHECK 和历史保护触发器防止漂移。IsBorrowed 也能从有效借阅推导，保留它便于条件占用。筛选唯一索引只限制活跃条数，跨表标志仍靠同一事务及[一致性核查](../../database/scripts/03_verify.sql)。
-- **1 对 1**。读者和账户通过非空 ReaderID 筛选唯一索引、角色检查和原子开通实现。管理员没有资料，所有读者资料在提交后都有账户。登录名和读者编号分属两个唯一域，旧库已有登录名不自动替换。
+- **1 对 1**。读者和账户通过非空 ReaderID 筛选唯一索引、角色检查和原子开通实现。管理员没有资料，所有读者资料在提交后都有账户。读者的登录名与业务编号在两个唯一域内保持同值。[改号事务](../../src/server/readers/sql_reader_store.cpp)同步更新两项，ReaderID、密码及借阅关联不变。提交后按原账户版本撤销旧会话。历史库差异仅报告。AccountVersion 是 SQL Server 自动生成的行版本，属于账户的并发元数据，不表示时间。
 
 ## 5. 查询映射
 

@@ -1,17 +1,29 @@
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Segoe UI, sans-serif","fontSize":"16px","primaryColor":"#EAF1FC","primaryTextColor":"#17324D","primaryBorderColor":"#53759A","lineColor":"#506B82","secondaryColor":"#DBF3E9","tertiaryColor":"#FFF3D9","edgeLabelBackground":"#FFFFFF","actorBkg":"#EAF1FC","actorBorder":"#53759A","actorTextColor":"#17324D","signalColor":"#17324D","signalTextColor":"#17324D","noteBkgColor":"#FFF3D9","noteBorderColor":"#B17A25","noteTextColor":"#684211"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":32,"wrappingWidth":400,"padding":12}}}%%
 stateDiagram-v2
     direction LR
-    state "未登录" as Guest
-    state "会话有效" as Active
-    state "令牌失效" as Invalid
+    state "登录页" as Guest
+    state "等待认证" as Pending
+    state "工作区" as Active
+    state "本地已退出" as Local
+    state "失效并清理" as Invalid
+    state "窗口已关闭" as Closing
     [*] --> Guest
-    Guest --> Active: 验证成功
-    Active --> Invalid: 满 2 小时
-    Active --> Invalid: 主动退出
-    Active --> Invalid: 账户禁用或删除
-    Active --> Invalid: 服务端重启
-    Invalid --> Guest: 清除令牌
+    Guest --> Pending: 提交并禁用表单
+    Pending --> Guest: 拒绝、离线或超时
+    Pending --> Active: 认证成功
+    Active --> Invalid: 到期或复核返回 401
+    Active --> Local: 主动退出
+    Active --> Closing: 清本地身份并异步注销
+    Closing --> [*]: 完成或等待 1.5 秒
+    Local --> Guest: 异步通知注销结果
+    Invalid --> Guest: 提示重新登录
     note right of Active
-        不自动续期
-        到期即拒绝
+        固定两小时，不续期
+        重启、改号、停删使原会话无效
+        离线或库故障只更新状态
+    end note
+    note right of Local
+        先清身份，可立即重登
+        服务端仅检查并撤销内存会话
+        旧响应不会覆盖新用户
     end note

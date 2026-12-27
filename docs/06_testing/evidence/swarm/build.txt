@@ -1,0 +1,47 @@
+=== signed_clean_before.txt (excerpts) ===
+UTC 2026-12-27T11:21:54.6685612Z confirmed absent build/verification/swarm/signed_clean
+
+=== pure_server_before.txt (excerpts) ===
+UTC 2026-12-27T11:05:25.6297690Z confirmed absent build/verification/swarm/pure_server
+
+=== client_final_before.txt (excerpts) ===
+UTC 2026-12-27T11:16:30.4368830Z confirmed absent build/verification/swarm/client_final
+
+=== signed_clean_configure.log (excerpts) ===
+-- The CXX compiler identification is MSVC 19.52.37032.0
+-- Configuring done (6.8s)
+-- Generating done (0.7s)
+-- Build files have been written to: C:/Users/39905/Desktop/projects/library_system/build/verification/swarm/signed_clean
+
+=== pure_server_configure.log (excerpts) ===
+-- The CXX compiler identification is MSVC 19.52.37032.0
+-- Configuring done (2.6s)
+-- Generating done (0.3s)
+-- Build files have been written to: C:/Users/39905/Desktop/projects/library_system/build/verification/swarm/pure_server
+
+=== client_final_configure.log (excerpts) ===
+-- The CXX compiler identification is MSVC 19.52.37032.0
+-- Configuring done (5.8s)
+-- Generating done (0.4s)
+-- Build files have been written to: C:/Users/39905/Desktop/projects/library_system/build/verification/swarm/client_final
+
+=== signed_clean_build.log (excerpts) ===
+  LibraryServer.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\verification\swarm\signed_clean\bin\Release\LibraryServer.exe
+  LibraryClient.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\verification\swarm\signed_clean\bin\Release\LibraryClient.exe
+
+=== pure_server_build.log (excerpts) ===
+  LibraryServer.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\verification\swarm\pure_server\bin\Release\LibraryServer.exe
+
+=== client_final_build.log (excerpts) ===
+  LibraryClient.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\verification\swarm\client_final\bin\Release\LibraryClient.exe
+
+=== signed_debug_build.txt (excerpts) ===
+  LibraryServer.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\msvc-x64\bin\Debug\LibraryServer.exe
+  LibraryClient.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\msvc-x64\bin\Debug\LibraryClient.exe
+
+=== signed_release_build.txt (excerpts) ===
+  LibraryServer.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\msvc-x64\bin\Release\LibraryServer.exe
+  LibraryClient.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\msvc-x64\bin\Release\LibraryClient.exe
+
+=== signed_only_client.txt (excerpts) ===
+  LibraryClient.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\verification\swarm\client_final\bin\Release\LibraryClient.exe

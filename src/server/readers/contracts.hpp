@@ -18,6 +18,12 @@ struct Reader {
     ReaderInput reader;
     std::string currentReaderCategoryName, loginName;
 };
+// R4 改号与改登录名同事务。只有确认提交后，才按返回的账户撤销旧会话。
+struct ReaderUpdate {
+    Reader reader;
+    std::optional<Id> invalidateAccountId;
+    std::string previousVersion{};
+};
 struct ReaderQuery {
     ListQuery list;
     std::optional<Id> readerCategoryId;
@@ -29,16 +35,17 @@ public:
     virtual ~IReaderStore() = default;
     virtual Result<Page<ReaderCategory>> categories(const ListQuery&) = 0;
     virtual Result<ReaderCategory> category(Id categoryId) = 0;
-    virtual Result<ReaderCategory> insertCategory(const ReaderCategoryInput&) = 0;
-    virtual Result<ReaderCategory> updateCategory(Id categoryId, const ReaderCategoryInput&) = 0;
-    virtual Result<Done> deleteCategory(Id categoryId) = 0;
+    virtual Result<ReaderCategory> insertCategory(const Principal& actor, const ReaderCategoryInput&) = 0;
+    virtual Result<ReaderCategory> updateCategory(const Principal& actor, Id categoryId, const ReaderCategoryInput&) = 0;
+    virtual Result<Done> deleteCategory(const Principal& actor, Id categoryId) = 0;
     virtual Result<Page<Reader>> readers(const ReaderQuery&) = 0;
     virtual Result<Reader> reader(Id readerId) = 0;
+    virtual Result<Done> checkCreation(const ReaderInput&) = 0;
     // 由服务端取 readerNumber 作为登录名，固定 READER。写入两表只开一个事务。
-    virtual Result<Reader> insertReaderWithAccount(const ReaderInput&, const auth::PasswordHash&) = 0;
-    virtual Result<Reader> updateReader(Id readerId, const ReaderInput&) = 0;
+    virtual Result<Reader> insertReaderWithAccount(const Principal& actor, const ReaderInput&, const auth::PasswordHash&) = 0;
+    virtual Result<ReaderUpdate> updateReader(const Principal& actor, Id readerId, const ReaderInput&) = 0;
     // 无历史才允许删除。提交后返回已删除的 AccountID，供认证模块撤销会话。
-    virtual Result<Id> deleteReaderWithAccount(Id readerId) = 0;
+    virtual Result<Id> deleteReaderWithAccount(const Principal& actor, Id readerId) = 0;
 };
 
 class ReaderService {

@@ -1,0 +1,129 @@
+=== BusinessE2E/Release/gui_27c2c2e3c8/results.txt ===
+Artifacts build/verification/swarm/BusinessE2E/Release/gui_27c2c2e3c8
+LibrarySystem_Test_BusinessE2E LibrarySystem_Test_BusinessE2E:7
+PASS UI-03 single_preview copies:distinct=1:1
+PASS UI-03 single copies:distinct=2:2
+PASS UI-03 twenty_preview copies:distinct=2:2
+PASS UI-03 twenty copies:distinct=22:22
+PASS Qt + SQL make_csv total:available:second=21:21:0
+PASS Qt + SQL preview total:available:second=21:21:0
+PASS Qt + SQL imported total:available:second=23:23:2
+PASS Qt + SQL bulk_preview total:available:second=23:23:2
+PASS Qt + SQL bulk_imported total:available:second=623:623:402
+PASS UI-02 SQL and login cross-check scratch_created
+PASS UI-02 SQL and login cross-check scratch_changed
+PASS UI-02 SQL and login cross-check scratch_deleted
+PASS Qt + SQL borrow_return total:available:second=623:622:402
+PASS Qt + SQL returned total:available:second=623:623:402
+PASS Qt + SQL borrow_cancel total:available:second=623:622:402
+PASS Qt + SQL cancelled total:available:second=623:623:402
+PASS REV-01 two matching display names, only second reader has one returned loan
+PASS Qt Test business
+PASS GUI 25 real window captures and independent SQL checks
+PASS Qt Test dropdowns
+PASS all pages and unchanged SQL bindings, books=118 readers=123
+PASS Qt Test transitions
+REV-03 actual (page,total)=[(1, 118), (2, 117), (1, 117), (2, 117), (1, 117), (2, 117)] deleted temporary ID 1472
+E2E-H old response held across successful logout and login, then forwarded
+PASS REV-03 and E2E-H transitions, temporary options removed, restored total=15
+PASS groups=23 requests=23 response schemas=12
+Successful operations 10 borrowBook createBook createReader deleteBookCategory getBook getBookCategory getHealth login logout returnLoan
+
+=== BusinessE2E/Release/gui_27c2c2e3c8/business/ui.txt ===
+Platform windows mode business
+DPR 1.25
+Desktop physical 2560x1440
+Chinese font Microsoft YaHei UI
+PNG login 1230x750
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+PNG admin 1763x1025
+BEGIN books
+PNG book_categories 1763x1025
+PNG empty_books 1763x1025
+PNG edit_book 675x513
+WAIT single_preview
+WAIT single
+WAIT twenty_preview
+PNG quantity_preview 700x459
+WAIT twenty
+PASS stock paging 20 + 2, previous, page size 50, borrowed 0 and all 22
+PNG copies 950x688
+WAIT make_csv
+PNG csv_preview 838x613
+WAIT preview
+WAIT imported
+PNG csv_error 838x613
+PNG csv_thousand 838x613
+WAIT bulk_preview
+WAIT bulk_imported
+PNG books 1763x1025
+PASS UI-03/04 initial copy, preview 1/20, delete, quoted CSV, input line and 600+400
+BEGIN readers
+PNG reader_categories 1763x1025
+PNG duplicate 573x425
+PNG new_reader 573x475
+PNG readers 1763x1025
+PASS duplicate feedback, reader rule and atomic enrollment
+BEGIN UI-02 complete administration cycle
+WAIT scratch_created
+WAIT scratch_changed
+PNG reader_inactive 1763x1025
+PASS cancel delete, immediately retry same reader
+WAIT scratch_deleted
+PASS UI-02 four complete CRUD cycles including category changes, renumber and confirmation
+PNG reader 1763x1025
+PNG catalog 1763x1025
+PNG borrow 648x505
+WAIT borrow_return
+PNG current 1763x1025
+PNG return 648x545
+WAIT returned
+WAIT borrow_cancel
+PNG cancel 648x585
+WAIT cancelled
+PNG history 1763x1025
+PNG loan_details 648x705
+PASS reader search, two real loans, return, cancel, duplicate clicks blocked, history and details
+PNG admin_loans 1763x1025
+PASS admin historical search and read-only detail
+WAIT identical
+PASS REV-01 distinct labels, second ID retained, ambiguous input refused
+PASS business
+
+=== BusinessE2E/Release/gui_27c2c2e3c8/dropdowns/ui.txt ===
+Platform windows mode dropdowns
+DPR 1.25
+Desktop physical 2560x1440
+Chinese font Microsoft YaHei UI
+PNG login 1230x750
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+PASS bookCategory full result=118
+PASS editBook full options and unchanged selection after cancel
+PASS bookCategoryFilter full result=118
+PASS bookCategory full result=118
+PASS readerCategory full result=123
+PASS editReader full options and unchanged selection after cancel
+PASS categoryFilter full result=123
+PASS readerCategory full result=123
+PASS loanCategory full result=118
+PASS dropdowns
+
+=== BusinessE2E/Release/gui_27c2c2e3c8/transitions/ui.txt ===
+Platform windows mode transitions
+DPR 1.25
+Desktop physical 2560x1440
+Chinese font Microsoft YaHei UI
+PNG login 1230x750
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+PNG page_changed 1550x925
+PASS REV-03 concurrent deletion reported, retry matches fresh SQL count
+WAIT held
+WAIT release
+PASS E2E-H retired real admin response released after reader login
+PASS transitions

@@ -39,6 +39,7 @@ erDiagram
         int ReaderID FK "仅读者账户绑定"
         varchar PasswordHash
         bit IsEnabled
+        rowversion AccountVersion
     }
     Loans["借阅记录 · Loans"] {
         int LoanID PK

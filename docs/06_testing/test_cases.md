@@ -1,74 +1,118 @@
 # 正式测试用例
 
-用例与[追踪矩阵](../01_requirements/traceability_matrix.md)双向对应。状态以本轮实际运行范围为准。R1 同编号的历史执行见[原始报告](round1_verification.md)。测试仅限隔离环境，凭据由测试人员本地输入。测试分组、前提和证据见[计划](test_plan.md)与[本轮报告](round2a_verification.md)。
+本表沿用[需求追踪矩阵](../01_requirements/traceability_matrix.md)的 80 项用例、31 个需求编号和 261 条关联。可按测试编号查前提、输入、操作与预期。每一行只计一次，跨模块需满足该行的全部条件。
 
-## 1. R2-A 可执行范围
+## 执行和判定
 
-| 测试编号 | 关联需求编号 | 测试名称 | 前置条件 | 输入数据 | 执行步骤 | 预期结果 | 测试类型 | 当前状态 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| BUILD-01 | NFR-001、NFR-002 | 双配置编译 | MSVC x64 与缓存就绪 | msvc-x64 | 配置并依次构建 Debug、Release | 两配置均生成两程序 | 构建 | PASS |
-| BUILD-02 | NFR-002、NFR-003 | 独立目标 | Qt、ODBC 可用 | 两独立预设 | 分别编译并用 dumpbin 检查 | 客户端无 ODBC，服务端无 Qt | 构建 | PASS |
-| UNIT-01 | NFR-003、BR-002 | 健康服务 | 已构建测试 | 先失败后成功的 Store 替身 | CTest 执行 health_service | 两次结果正确且各调用一次 | 单元 | PASS |
-| UNIT-02 | NFR-003、FR-001、FR-003、FR-004、FR-005、FR-006、BR-005、BR-006、BR-007、BR-010、BR-011、BR-012 | 契约可编译 | 标准库与领域头 | 四模块契约 | 编译静态断言并运行 module_contracts | 可空性、时间、事务所有权和依赖类型吻合 | 单元 | PASS |
-| ODBC-01 | NFR-001、NFR-004 | 只读探测 | 本机实例运行 | 新装测试库 | 运行 --probe | 匹配 DB_NAME 且常量查询返回 1 | 集成 | PASS |
-| CFG-01 | NFR-004 | 切换配置 | 仅变更 JSON | master、新装库、端口 65536 | 依次启动探测 | 两库匹配，非法端口退出 2 | 配置 | PASS |
-| HTTP-01 | NFR-001、NFR-002、NFR-003、NFR-004 | 双进程正常 | 本机 Qt 与服务可启动 | 健康 GET | 两配置运行 smoke，检查监听、响应及 Qt 事件 | 仅回环，HTTP/1.1 200、no-store、Qt 退出 0 | 联调 | PASS |
-| HTTP-02 | NFR-002、NFR-004、BR-002 | 异常可区分 | 本机 Qt 及测试端口 | 不存在的库、无服务端口、未注册路径 | 运行 smoke 并核对报文及截图 | 503 与离线分别退出 3、4。未注册路径 404 | 联调 | PASS |
-| DB-01 | FR-003、FR-004、BR-003、CR-004 | 全新安装 | 新空库名 | 结构、预置和种子 | 建库后执行 03_verify 并比对清单 | 各表至少三行。三态、库存和关联正确 | 数据库 | PASS |
-| DB-02 | FR-002、FR-003、FR-004、FR-005、FR-006、BR-003、BR-004、BR-008、BR-009、BR-010 | 关系及失败回滚 | 专用种子 | 主外键、重复或空 ISBN、非法上限与天数、无效状态、历史删除 | 执行 sql_constraints，逐例核验错误号并回滚 | 拒绝全部非法写入，允许多个 NULL，外键失败不残留占用 | 数据库 | PASS |
-| DB-03 | FR-006、BR-003、BR-010 | 竞争最后一册 | 两连接，书目 3 仅一册 | 读者 2 与 3 | 先占用未提交，再发第二笔，确认锁等待再提交 | 仅第一笔写入，另一笔无可用副本 | 数据库 | PASS |
-| DB-04 | FR-006、BR-003、BR-007 | 归还与撤销竞争 | DB-03 新借记录 | 同一读者两连接 | 第一笔归还未提交，第二笔在窗口内撤销 | 观察锁等待，最终归还，仅释放一次 | 数据库 | PASS |
-| DB-05 | FR-006、BR-010 | 竞争最后一个名额 | 访客上限 1，初始在借 0 | 读者 4 申请书目 1 和 2 | 两连接争同一读者锁，先提交第一笔 | 第二笔因额度拒绝，书目 2 库存不变 | 数据库 | PASS |
-| DB-06 | BR-003、BR-005、BR-010、BR-012 | 迁移与事务回滚 | 新迁移演练库 | 本地 R1 标签、模拟台账 | 依次缺历史、错误规则、完整升级、重放 | 51204、547、成功、51200。旧列投影相同 | 数据库 | PASS |
-| DB-07 | BR-004、BR-005、CR-004 | 初始化与重放 | 新装样例 | 预置脚本、同名库、建表与种子 | 核对禁用状态，重复预置，再尝试重建与重放 | 原账户标识不变，无摘要，同名、重复结构和种子均拒绝 | 数据库 | PASS |
-| DB-08 | BR-007、FR-006 | 撤销毫秒边界 | 回滚事务与本人在借行 | 借后 599000、600000、600001 毫秒 | 条件撤销并尝试反向终结 | 前两次可撤销，第三次仅能归还，终态不可再转 | 数据库 | PASS |
-| DB-09 | BR-010、BR-012、FR-004、FR-006 | 快照与动态关联 | 固定 UTC 样例 | 改类别名、天数、上限、当前类别、姓名与书名 | 重查借阅并回滚 | 快照和 DueAt 不变，姓名书名更新，仅 4 号在借逾期 | 数据库 | PASS |
-| DB-10 | BR-005、FR-005 | 资料与账户同事务 | 存在预置登录名 | 相同登录名和未占用编号各一组 | 先插资料再插禁用账户，冲突后回滚。另验证无历史两表同建同删并回滚 | 冲突 2627 且无遗留资料，正常组各命中一行，未执行认证 | 数据库 | PASS |
-| DB-11 | BR-011、FR-003 | 跨书目批次事务 | 两书目可用 | 600 加 400，另用无效书目作第二条 | 试写千册核对视图回滚，再令第二条失败 | 总数准确，失败后无新增副本 | 数据库 | PASS |
-| DB-12 | BR-003、BR-009、BR-010、BR-012、CR-002 | 数据库元数据 | 新装及迁移库只读 | SQL、字典、ER 和阶段清单 | 分别核对字段、索引、键、约束与视图，比较两条安装路径 | 字段类型长度与空值、FK 两端与删除行为一致，新装与升级对象定义相同 | 数据库 | PASS |
-| API-01 | FR-001、FR-002、FR-003、FR-004、FR-005、FR-006、FR-007、FR-008、BR-001、BR-002、BR-005、BR-006、BR-007、BR-008、BR-009、BR-010、BR-011、BR-012 | OpenAPI 静态校验 | 3.1 校验器及两种真实响应 | 所有操作、示例及反例 | 对照阶段集合、授权、错误、签名，再校验报文 | 正例符合，反例被拒，四份健康响应符合定义 | 接口 | PASS |
-| API-02 | FR-003、BR-011 | 正文容量计算 | 契约工具 | 千条中文位置和转义 JSON | 序列化计字节，核对条目及批次边界 | 16 KiB 不足，紧凑格式低于提议限制，仅静态测量 | 接口 | PASS |
-| DOC-01 | CR-002、NFR-005 | 文档与追踪 | 正式文档集 | 需求、矩阵、用例、链接及图 | 运行 check_design | 唯一、双向关联、无失效本地路径，XML 引用完整 | 文档 | PASS |
-| DOC-02 | CR-002 | Mermaid 渲染 | 本地预览扩展与 Chrome | 全部 mmd | 逐一解析和生成 SVG，检查重叠与溢出 | 全部成功且无明显排版错误 | 文档 | PASS |
-| GIT-01 | NFR-006、BR-004、BR-006 | 版本控制与敏感信息 | 当前分支可读 | 本地引用、候选清单、脱敏规则 | 检查祖先、标签、忽略、凭据候选及 R1 证据差异 | main 与标签一致，功能分支独立，未纳入私密项 | 配置管理 | PASS |
+- **R4 判定**依据 `integration/business` 集成版实测和[独立复审](swarm_defects.md)。80 项中 PASS 75 项、PARTIAL 1 项、NOT RUN 4 项，FAIL 和 BLOCKED 均为 0。每项列出实测或未执行原因。单独的[八个跨模块场景和 50 项验收](swarm_verification.md)不重复计入本表。
+- 历史基线见 [R1](round1_verification.md)、[R2-A](round2a_verification.md)、[R2-B](round2b_verification.md)及[测试计划](test_plan.md)。`da78bd0` 的 52 项 PASS、2 项 NOT RUN、26 项 PLANNED 反映当时的 3 个 HTTP 操作和预留页面，不能沿用为 R4 结果。DB-06 不重做迁移，UI-08 留待实屏人工检查，E2E-03、04 留待课程交付。
+- 本机使用 `127.0.0.1`、独立回环端口、受保护的本地凭据与 [R4 数据库清单](../../tests/baselines.json)。Dev 只读验证，认证回归用 `LibrarySystem_Test_Integration`。业务测试分别限定在 `LibrarySystem_Test_Books`、`LibrarySystem_Test_Readers`、`LibrarySystem_Test_Loans`、`LibrarySystem_Test_BusinessE2E`。执行前核对库名、`round2b` 版本、专库标记和样例数据。历史库只读，不清库、不重建、不回填历史。
+- 同一专库的写入测试串行调度，单个竞争场景内部才并发。DB-03/04/05/13 使用两条直接 SQL 连接。IT-05/06 通过两个真实 HTTP 请求竞争，由独立连接观测 SQL 等锁，再对账业务返回、借阅行与库存。Qt 操作另验。固定测试时钟仅供隔离进程，当前系统时间不作为精确边界依据。
 
-## 2. 后续业务与交付验收
+### 入口与证据
 
-| 测试编号 | 关联需求编号 | 测试名称 | 前置条件 | 输入数据 | 执行步骤 | 预期结果 | 测试类型 | 当前状态 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| API-03 | FR-001、BR-001、BR-004、BR-006 | 正确登录 | 本地已完成凭据设置 | 两角色有效输入 | 逐一提交登录并检查会话 | 200、角色与绑定正确，expiresAt 恰为签发后两小时 | 接口 | PLANNED |
-| API-04 | FR-001、BR-001、BR-006 | 错误密码 | 账户启用 | 不匹配的测试输入 | 登录并检查日志 | 401，无会话，日志无密码或令牌 | 接口 | PLANNED |
-| API-05 | FR-001、BR-001、BR-006 | 禁用账户 | 有已签发会话 | 禁用账户 | 用旧令牌查询再尝试登录 | 两者 401，重新启用后旧令牌仍无效 | 接口 | PLANNED |
-| API-06 | BR-001、BR-006 | 未提供或未知令牌 | 受保护路径 | 无头或无效令牌 | 请求受保护资源 | 401 且无业务操作 | 接口 | PLANNED |
-| UT-01 | BR-006 | 绝对到期 | 可控时钟与会话容器 | 7199999、7200000、7200001 毫秒 | 按序取同一会话 | 仅第一次有效，访问不延长寿命 | 单元 | PLANNED |
-| API-07 | FR-001、BR-006 | 主动退出 | 持有效令牌 | 当前令牌 | 退出后重用 | 退出 200，再用 401 | 接口 | PLANNED |
-| IT-01 | FR-001、BR-006 | 重启失效 | 登录成功 | 原令牌 | 服务端重启后访问 | 401，需重新登录 | 集成 | PLANNED |
-| IT-02 | FR-005、BR-005、BR-006、BR-008 | 删除账户与旧会话 | 无借阅历史的读者已登录 | 管理员删除该读者 | 查两表并重用令牌 | 资料和账户同删，旧令牌 401 | 集成 | PLANNED |
-| API-08 | FR-006、BR-001、BR-007 | 管理员越权 | 管理员登录 | 借书、归还、撤销请求 | 逐一尝试并读取全体历史 | 写入均 403，专用查询可用 | 接口 | PLANNED |
-| API-09 | FR-003、FR-005、FR-006、BR-001、BR-007 | 读者越权 | 读者甲乙均存在 | 乙的借阅编号及管理员路径 | 甲访问乙详情、归还、撤销和后台写接口 | 他人目标 404，后台 403，数据不变 | 接口 | PLANNED |
-| UT-02 | BR-006 | 会话并发 | 多个工作线程 | 并发验证、注销和禁用 | 控制认证读库期间同时撤销 | 复核失败，后续请求无效，容器无数据竞争 | 单元 | PLANNED |
-| IT-03 | BR-004、BR-006 | 本地激活 | 仅预置禁用管理员 | 缺少输入、有效私有输入、二次输入 | 依次执行初始化并验证原凭据 | 缺输入保持禁用，首次成功，重复不覆盖 | 集成 | PLANNED |
-| IT-04 | BR-005、FR-005 | 资料与账户同时开通 | 管理员及可用类别 | 唯一编号与初始密码 | 提交创建，登录并修改姓名和类别 | 角色固定读者，一对一绑定，密码不变 | 集成 | PLANNED |
-| API-10 | BR-005、BR-001、FR-005 | 冲突与角色注入 | 已有登录名 | 冲突编号、额外角色、PUT 携带密码 | 分别写入并查两表 | 冲突 409 DUPLICATE_LOGIN_NAME，非法字段 400，无半成品 | 接口 | PLANNED |
-| API-11 | BR-008、FR-002、FR-003、FR-004、FR-005 | 关联限制 | 准备六类历史及引用 | 类别、书目、副本、资料 | 逐一请求删除有引用对象 | 409 IN_USE 含原因，无级联破坏 | 接口 | PLANNED |
-| API-12 | BR-009、FR-003 | 书号规范化 | 管理员登录 | 空串、纯空白、重复 ISBN | 分别写入不同书目并查询 | 前两项返回 null，重复项 409，同版用副本 | 接口 | PLANNED |
-| E2E-01 | FR-006、BR-003、BR-010、BR-012 | 本人正常借阅 | 有资格且未满额 | 有可借副本的书目 | 借阅并查本人历史和库存 | 登记实际副本、借期快照和 DueAt，库存减一 | 端到端 | PLANNED |
-| API-13 | FR-006、BR-010 | 无可用副本 | 读者有额度 | 零库存书目 | 借书 | 409 NO_AVAILABLE_COPY，无写入 | 接口 | PLANNED |
-| API-14 | FR-006、BR-010 | 达到或超过上限 | 在借达上限后管理员降低上限 | 原读者新申请 | 调整前后分别借书 | 均 409 BORROW_LIMIT_REACHED，原记录不强制归还 | 接口 | PLANNED |
-| IT-05 | FR-006、BR-003、BR-010 | 并发通过真实服务 | 仅一册或一个名额 | 两读者同书、同读者不同书 | 两组同时提交 HTTP 请求 | 每组仅一人成功，另一人收到对应冲突 | 集成 | PLANNED |
-| E2E-02 | FR-006、BR-007 | 归还与重复归还 | 有本人在借，已超撤销期 | 同一记录 | 归还两次再撤销 | 第一次 200，后续 409，释放一次 | 端到端 | PLANNED |
-| API-15 | FR-006、BR-007 | 及时与超时撤销 | 三笔本人在借，可控 UTC | 9:59、10:00、10:00.001 | 各自撤销再归还 | 前两笔撤销后拒归还，第三笔超时报错后可归还 | 接口 | PLANNED |
-| IT-06 | FR-006、BR-003、BR-007 | 终结竞争与中断 | 借出未超时 | 并发归还及撤销，另注入释放失败 | 同时请求再做故障测试 | 最多一次成功，失败事务两侧回滚 | 集成 | PLANNED |
-| IT-07 | FR-004、FR-006、BR-010、BR-012 | 规则变更与历史 | 存在旧借阅 | 调整规则、转类别和改名 | 查询新旧记录并跨越应还时刻 | 旧借期不变，新借套新值，动态逾期但不据此拒借 | 集成 | PLANNED |
-| UI-01 | FR-001、FR-007、FR-008 | 两主界面 | 两角色已开通 | 两角色登录 | 核对菜单并逐一进入 | 管理员四入口及只读借阅，读者只进本人借阅 | 界面 | PLANNED |
-| UI-02 | FR-002、FR-003、FR-004、FR-005、FR-006 | 五模块共同验收 | 准备两类可选数据 | 逐模块测试数据 | 分别增删改查，复核列表、名称和增改下拉来源 | 五模块逐项满足规格 4.1，借阅按状态映射 | 界面 | PLANNED |
-| UI-03 | FR-003、BR-011 | GUI 单册与多册 | 管理员在副本页 | 数量 1、20 | 分别预览并提交 | 分别增加对应数量的独立副本 | 界面 | PLANNED |
-| UI-04 | FR-003、BR-011 | 跨书目与千册 | 有两个可用书目 | CSV 分别 600、400 册 | 预览再确认一次 | 预览不写库，提交创建 1000 个不同 CopyID | 界面 | PLANNED |
-| API-16 | FR-003、BR-011 | 超量与正文边界 | 批次路径已上线 | 合计 1001，正文上限与多 1 字节 | 分别提交并核对库存 | 超量 400，正文等值可受理，超出 413，失败无写入 | 接口 | PLANNED |
-| API-17 | FR-003、BR-011 | 非法记录定位 | 合法首行 | 不存在的书目、零、负、小数、空白或超长位置 | 依次作为第二行预览及提交 | 均返回行号和原因，整批未写 | 接口 | PLANNED |
-| UT-03 | FR-003、BR-011 | CSV 非法格式 | 客户端解析可用 | 未闭合引号、少列、错误表头、非法编码 | 分别导入 | 指出起始行和原因，不发送请求 | 单元 | PLANNED |
-| UT-04 | FR-003、BR-011 | 中文和引用字段 | 客户端解析可用 | 带或不带 BOM，逗号、双引号与字段内换行 | 解析并核对记录和物理行 | 内容保真，下一条记录行号正确 | 单元 | PLANNED |
-| IT-08 | FR-003、BR-011 | 批次回滚 | 预览成功 | 第二书目写入失败 | 确认后注入失败，查询两书目 | 无部分成功，能定位失败条目 | 集成 | PLANNED |
-| API-18 | BR-002、FR-002 | 空结果与异常 | 管理员登录 | 无匹配查询和不存在编号 | 分别请求列表与详情 | 空页 200 与 404 可区分 | 接口 | PLANNED |
-| E2E-03 | CR-001、CR-002、CR-003、NFR-005 | 报告与命名 | 最终报告和代码就绪 | 分工、贡献、图表及标识符 | 对照 PPT 第 2、3、4、9 至 12 页 | 分工排名明确、六部分完整、版式及命名合格 | 端到端 | PLANNED |
-| E2E-04 | CR-004、CR-005、NFR-001 | 备份与提交包 | 课程交付前 | 完整备份和程序 | 用新库恢复，核对一致性、启动程序和包名 | 七表各至少三行，程序可运行，三项材料齐全 | 端到端 | PLANNED |
+按[开发环境与命令](../05_workflows/development_environment.md)从根目录运行。证明材料链接到本轮 [evidence/swarm](evidence/swarm/) 内的脱敏记录，文件头标明相对于 `build/verification/swarm/` 的原始路径。命令、运行条件与观察范围见[测试计划](test_plan.md)。标为未执行的用例指向保留的历史资料或测试计划。
+
+| 范围 | 入口和取证方式 |
+| --- | --- |
+| 构建与联调 | [预设](../../CMakePresets.json)、[CTest](../../tests/CMakeLists.txt)、[双进程](../../tests/smoke.ps1)与[正式桌面](../../tests/release_desktop.ps1)。Debug、Release、全新 Release 各 14 个测试。 |
+| 数据库 | [初始化](../../tools/new_test_database.ps1)、[只读核查](../../database/scripts/03_verify.sql)、[约束](../../tests/sql_constraints.sql)及[双连接](../../tests/database.ps1)。只在 BusinessE2E 使用 `-Business`。 |
+| 认证与接口 | [真实会话](../../tests/run_integration.ps1)、[契约](../../tests/verify_openapi.py)、[36 个操作及请求预算](../../tests/review_cases.py)。[操作与响应码](evidence/swarm/operations.json)保留逐次记录。 |
+| 业务与竞争 | [图书](../../tests/books/http_cases.py)、[读者](../../tests/readers/http_cases.py)、[借阅](../../tests/loans/http_cases.py)、[等锁](../../tests/loans/concurrency.py)和[独立 A 至 H](../../tests/e2e/cases.md)共用[隔离入口](../../tests/run_business.ps1)。 |
+| GUI | [原生窗口](../../tests/gui_cases.py)、[业务驱动](../../tests/business_gui_driver.cpp)和[独立查库](../../tests/business_gui.py)验证输入、页面、提交及最终数据。预览、数量和跨角色历史对应[原图清单](evidence/swarm/screenshots.txt)。 |
+| 文档与保护 | [需求与结构](../../tests/check_design.py)、[Mermaid](../../tests/render_diagrams.cjs)、[Git](../../tests/check_git.py)。R4 使用 `--business`，R2-B 在受保护历史树另用 `--r2b`。 |
+
+## 1. 基础设施与数据库回归
+
+| 测试编号 | 关联需求编号 | 测试名称 | 前置条件 | 输入数据 | 执行步骤 | 预期结果 | 测试类型 | 模块 | 实际结果 | 证据 | 当前状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| BUILD-01 | NFR-001、NFR-002 | 双配置编译 | MSVC x64 与锁定依赖可用 | msvc-x64 | 按 msvc-x64 配置，同目录分别构建 Debug、Release | 两配置均生成 LibraryClient.exe 和 LibraryServer.exe，运行时依赖齐备 | 构建 | 构建 | 两配置均生成两端程序，各 14/14，依赖核对通过 | [build](evidence/swarm/build.txt) [ctest](evidence/swarm/ctest.txt) [dependencies](evidence/swarm/dependencies.txt) | PASS |
+| BUILD-02 | NFR-002、NFR-003 | 独立目标 | Qt、ODBC 可用 | client-only、server-only | 分别构建 Release，用 dumpbin /DEPENDENTS 检查两端可执行文件 | 客户端无 ODBC、libsodium 和 Qt Test，服务端无 Qt | 构建 | 构建 | 服务端 12/12，客户端 2/2，六份二进制依赖表符合分层 | [ctest](evidence/swarm/ctest.txt) [dependencies](evidence/swarm/dependencies.txt) | PASS |
+| UNIT-01 | NFR-003、BR-002 | 健康服务 | 已构建测试 | 先失败后成功的 Store 替身 | CTest 运行 health_service | 两次结果正确且各调用一次 | 单元 | 健康 | health_service 两配置通过，正常与降级各探测一次 | [ctest](evidence/swarm/ctest.txt) | PASS |
+| UNIT-02 | NFR-003、FR-001、FR-003、FR-004、FR-005、FR-006、BR-005、BR-006、BR-007、BR-010、BR-011、BR-012 | 契约可编译 | 标准库与领域头 | 四模块契约 | 编译静态断言并运行 module_contracts，核对业务模块各自的服务测试目标 | 可空性、时间、事务所有权和依赖类型吻合 | 单元 | 公共契约 | module_contracts 及四模块实际服务测试均通过 | [ctest](evidence/swarm/ctest.txt) | PASS |
+| ODBC-01 | NFR-001、NFR-004 | 只读探测 | 本机实例运行，配置指向授权库 | master 与新装测试库 | smoke 运行 --probe 并核对两个实际目标 | 匹配 DB_NAME 且常量查询返回 1 | 集成 | 基础设施 | master、Books 均匹配且 SELECT 1 正确，绑定及回滚另验 | [smoke](evidence/swarm/smoke.txt) [odbc](evidence/swarm/odbc.txt) | PASS |
+| CFG-01 | NFR-004 | 切换配置 | 仅变更 JSON | master、新装库、端口 65536 | smoke 仅改配置探测两个库，再指定非法端口 | 两库匹配，非法端口退出 2 | 配置 | 配置 | 两目标均成功，非法端口被拒绝 | [smoke](evidence/swarm/smoke.txt) | PASS |
+| HTTP-01 | NFR-001、NFR-002、NFR-003、NFR-004 | 双进程正常 | 本机 Qt 与服务可启动 | 健康 GET | Debug、Release 各运行一次 smoke，不用 -ServerOnly。核对监听、响应及 Qt 进程 | 仅回环，HTTP/1.1 200、no-store、Qt 退出 0 | 联调 | 健康 | 独立 Qt 和 HTTP 都收到 200，客户端退出 0 | [smoke](evidence/swarm/smoke.txt) | PASS |
+| HTTP-02 | NFR-002、NFR-004、BR-002 | 异常可区分 | 本机 Qt 及测试端口 | 不存在的库、无服务端口、/api/unregistered-test-path | 两配置运行 smoke，核对响应、退出码、脱敏及截图 | 数据库故障为 503，客户端退出 3。离线退出 4，未注册路径 404 | 联调 | 健康 | 坏库 503、未知路由 404、Qt 退出 3 或 4 | [smoke](evidence/swarm/smoke.txt) | PASS |
+| DB-01 | FR-003、FR-004、BR-003、CR-004 | 全新安装 | 批准的新业务专库，安装前确认不存在 | 01_schema、01a_admin、02_seed、05_auth_environment | 检查安装日志、03_verify 与 R4 种子清单，再核对认证版本及专库标记 | 初始七表各至少三行，三态、库存和关联正确，安装后需单独激活 | 数据库 | 建库 | 四库全新安装，保留种子主键范围、三种借阅状态，独立激活成功 | [database](evidence/swarm/database.txt) [metadata](evidence/swarm/metadata.txt) [inventory](evidence/swarm/inventory.txt) | PASS |
+| DB-02 | FR-002、FR-003、FR-004、FR-005、FR-006、BR-003、BR-004、BR-008、BR-009、BR-010 | 关系及失败回滚 | BusinessE2E 种子与约束就绪 | 主外键、重复或空 ISBN、非法上限与天数、无效状态、历史删除 | database.ps1 -Business 执行 sql_constraints，逐例核验错误号并回滚 | 30 次非法写入均拒绝，多个 NULL 可共存，外键校验失败不残留占用 | 数据库 | 约束 | 30 个写入被拒，空 ISBN 共存、库存与引用回滚通过 | [database](evidence/swarm/database.txt) | PASS |
+| DB-03 | FR-006、BR-003、BR-010 | 竞争最后一册 | BusinessE2E 两连接，书目 3 仅一册 | 读者 2 与 3 | SQL 占用未提交，再发第二笔，观测 LCK 等待后提交 | 仅第一笔写入，另一笔无可用副本 | 数据库 | 借阅 | 两条 SQL 连接确实等锁，写入数 1 和 0 | [database](evidence/swarm/database.txt) | PASS |
+| DB-04 | FR-006、BR-003、BR-007 | 归还与撤销竞争 | DB-03 新借记录 | 同一读者两连接 | SQL 第一笔归还未提交，第二笔在窗口内撤销，观察 LCK 等待后提交 | 观察锁等待，最终归还，仅释放一次 | 数据库 | 借阅 | 先归还，后撤销影响 0 行，原册只释放一次 | [database](evidence/swarm/database.txt) | PASS |
+| DB-05 | FR-006、BR-010 | 竞争最后一个名额 | 访客上限 1，初始在借 0 | 读者 4 申请书目 1 和 2 | SQL 两连接争同一读者锁，观察 LCK 等待后提交第一笔 | 第二笔因额度拒绝，书目 2 库存不变 | 数据库 | 借阅 | 同读者异书发生等锁，第一笔成功，第二笔无新增 | [database](evidence/swarm/database.txt) | PASS |
+| DB-06 | BR-003、BR-005、BR-010、BR-012 | 迁移与事务回滚 | 另行批准的全新迁移演练库，本轮只保留 R2-A 记录 | 本地 R1 标签、模拟台账 | 迁移演练依次缺历史、错误规则、完整升级、重放。现存迁移库只读 | 51204、547、成功、51200。旧列投影相同 | 数据库 | 迁移 | 保护历史库，只读比较结构，未重跑迁移或回滚 | [round2a](round2a_verification.md) | NOT RUN |
+| DB-07 | BR-004、BR-005、CR-004 | 初始化与重放 | BusinessE2E 全新安装记录及已激活样例 | 预置脚本、同名库、建表与种子 | 查禁用预置、拒绝同名建库，再用 -Business 核对重复结构、种子、环境及管理员预置 | 激活前禁用且无摘要，重名无改动。重放分别报 51001、51002、51200、51010，标识及既有凭据不变 | 数据库 | 初始化 | 同名拒绝前后七表数一致，四次重放错误号依序为 51001、51002、51200、51010 | [database](evidence/swarm/database.txt) [metadata](evidence/swarm/metadata.txt) | PASS |
+| DB-08 | BR-007、FR-006 | 撤销毫秒边界 | 回滚事务与本人在借行 | 借后 599000、600000、600001 毫秒 | sql_constraints 按毫秒条件撤销并尝试反向终结 | 前两次可撤销，第三次仅能归还，终态不可再转 | 数据库 | 借阅 | 599000 和 600000 毫秒成功，600001 毫秒拒绝 | [database](evidence/swarm/database.txt) | PASS |
+| DB-09 | BR-010、BR-012、FR-004、FR-006 | 快照与动态关联 | 固定 UTC 与种子范围，排除上次测试新增历史 | 改类别名、天数、上限、当前类别、姓名与书名 | sql_constraints 重查借阅并回滚 | 快照和 DueAt 不变，姓名书名更新，种子中仅 4 号在借逾期 | 数据库 | 借阅 | 固定基准时刻的逾期、快照及动态关联断言均通过 | [database](evidence/swarm/database.txt) | PASS |
+| DB-10 | BR-005、FR-005 | 资料与账户同事务 | 存在预置登录名 | 相同登录名和未占用编号各一组 | sql_constraints 先插资料再插禁用账户，冲突后回滚。另验证无历史两表同建同删并回滚 | 冲突 2627 且无遗留资料，正常组各命中一行，未执行认证 | 数据库 | 读者 | 重复登录名回滚，无历史资料和账户可一起删除 | [database](evidence/swarm/database.txt) | PASS |
+| DB-11 | BR-011、FR-003 | 跨书目批次事务 | 两书目可用 | 600 加 400，另用无效书目作第二条 | sql_constraints A 核对两书目与库存后回滚。B 确认首行已写，才写非法第二行 | A 计数均匹配。B 只接受第二行指定外键 547，均无残留 | 数据库 | 馆藏 | 600＋400 核对后回滚，第二行 547 时第一行也回滚 | [database](evidence/swarm/database.txt) | PASS |
+| DB-12 | BR-003、BR-009、BR-010、BR-012、CR-002 | 数据库元数据 | 只读，避开故障注入的临时触发器 | 各阶段 SQL、字典、ER、清单及对应数据库 | check_design.py 按阶段传 --database。用 --compare-database 比对新装与迁移、Dev 与 Integration，另查四个业务专库 | 类型、长度、可空性、外键两端与删除行为、约束、索引及视图吻合，同版本定义一致 | 数据库 | 元数据 | 四库与 Dev 对比 38 列、20 个约束条目、33 个索引列、6 个外键、2 个模块均一致 | [metadata](evidence/swarm/metadata.txt) | PASS |
+| API-01 | FR-001、FR-002、FR-003、FR-004、FR-005、FR-006、FR-007、FR-008、BR-001、BR-002、BR-005、BR-006、BR-007、BR-008、BR-009、BR-010、BR-011、BR-012 | OpenAPI 集合与实际报文 | 3.1 校验器及两配置的健康响应 | 19 条路径、36 项操作、示例及反例 | verify_openapi.py 核对 R4 集合、权限、签名、错误及示例，再用 --responses 验两配置的 200/503 | 正例符合、反例拒绝，4 份健康响应通过。业务操作另核对实际成功及失败响应 | 接口 | 契约 | 19 路径、36 操作、421 示例、6＋31 反例、4 份实测响应及业务报文通过 | [openapi](evidence/swarm/openapi.txt) [e2e](evidence/swarm/e2e.txt) [boundaries](evidence/swarm/boundaries.txt) | PASS |
+| API-02 | FR-003、BR-011 | 正文容量计算 | 契约工具 | 千条中文位置和转义 JSON | verify_openapi.py 序列化计 UTF-8 字节，核对记录数和批次上限 | 千条示例普通编码 318030、转义后 558030 字节，均大于 16 KiB 且低于 640 KiB。运行时边界见 API-16、20 | 接口 | 契约 | 千条原始和转义编码分别 318030、558030 字节 | [openapi](evidence/swarm/openapi.txt) | PASS |
+| DOC-01 | CR-002、NFR-005 | 文档与追踪 | 正式文档集 | 需求、矩阵、用例、链接及图 | 运行 python tests/check_design.py | 31 个需求与 80 项用例双向一致，链接有效，3 页 draw.io 的 XML 引用完整 | 文档 | 文档 | 31 需求、80 用例、261 条双向关联与 3 页可编辑图通过 | [checks](evidence/swarm/checks.txt) | PASS |
+| DOC-02 | CR-002 | Mermaid 渲染 | 本地预览扩展与 Chrome | 全部 mmd | 运行 node tests/render_diagrams.cjs，逐图验解析、SVG、节点及标签 | 12 张图全部渲染，未检测到节点重叠或标签溢出 | 文档 | 图形 | 12 幅 Mermaid 实际渲染，检查器报告重叠和溢出均为 0 | [diagrams](evidence/swarm/diagrams.txt) | PASS |
+| GIT-01 | NFR-006、BR-004、BR-006 | 版本控制与敏感信息 | 本地引用、工作树与候选文件可读 | 本地引用、候选清单、脱敏规则 | 运行 python tests/check_git.py --business，再核对分支、工作树与候选差异 | main 与 v0.2.0 一致，开发工作树分离，保留 feature/auth、历史证据和原 PPT，无私密材料入库 | 配置管理 | 仓库 | 核对两基线、受保护路径、差异与候选文件，未检出凭据 | [checks](evidence/swarm/checks.txt) | PASS |
+| DB-13 | FR-006、BR-003、BR-007 | 撤销先于归还 | BusinessE2E 读者 3 的新在借记录 | 副本 6，借后 30 秒 | SQL 第一连接撤销不提交，第二连接归还，确认 LCK 等待后提交 | 成功数 1 和 0，CANCELLED 保留，仅释放一次，库存 1/1 | 数据库 | 借阅 | 先撤销，后归还影响 0 行，保留撤销记录，库存 1/1 | [database](evidence/swarm/database.txt) | PASS |
+| DB-14 | FR-004、BR-010、BR-012 | 正 smallint 边界 | BusinessE2E 回滚事务 | 1、32767、32768 | sql_constraints 写类别两规则和借期快照，回滚，再使上限溢出 | 两端可存，32768 触发 220，无持久变更 | 数据库 | 读者 | 1 与 32767 写入后回滚，32768 被拒绝 | [database](evidence/swarm/database.txt) | PASS |
+| BUILD-03 | NFR-001、NFR-002、NFR-003 | 全新构建目录 | 版本锁定的依赖已缓存 | msvc-x64 加新 -B 路径 | 在不存在的 -B 路径配置并编译 Release，执行 CTest，指定同目录运行 -Suite dev 只读回归 | 两端可生成，测试及三账户认证通过 | 构建 | 构建 | 新目录 signed_clean 两端编译成功，14/14，开发身份 3/3 | [build](evidence/swarm/build.txt) [ctest](evidence/swarm/ctest.txt) [dev](evidence/swarm/dev.txt) | PASS |
+
+## 2. 认证、会话与角色导航回归
+
+| 测试编号 | 关联需求编号 | 测试名称 | 前置条件 | 输入数据 | 执行步骤 | 预期结果 | 测试类型 | 模块 | 实际结果 | 证据 | 当前状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-03 | FR-001、BR-001、BR-004、BR-006 | 正确登录 | 本地已完成凭据设置 | 管理员、前导零编号、中文编号 | 认证 http 逐一登录，检查身份绑定及签发时段 | 200，角色与绑定正确。expiresAt 为签发后恰好两小时，签发时刻落在请求时间区间，精确边界见 UT-01 | 接口 | 认证 | 两环境各三名样例均登录、复核与注销，期限固定两小时 | [auth](evidence/swarm/auth.txt) [dev](evidence/swarm/dev.txt) | PASS |
+| API-04 | FR-001、BR-001、BR-006 | 错误密码 | 账户启用 | 不匹配的测试输入 | 认证 http 对比错误、未知、禁用身份的响应并扫描日志 | 401，无会话，日志无密码或令牌 | 接口 | 认证 | 禁用、未知和错误密码对外一致，未发现敏感值回显 | [auth](evidence/swarm/auth.txt) | PASS |
+| API-05 | FR-001、BR-001、BR-006 | 禁用账户 | 有已签发会话 | 禁用后复核及未复核即恢复两种情况 | 认证 http 用旧令牌查询、禁用时重登，再恢复账户并重试旧会话 | 两者 401，重新启用后旧令牌仍无效 | 接口 | 认证 | 已观察及未观察的停启均使旧会话失效 | [auth](evidence/swarm/auth.txt) | PASS |
+| API-06 | BR-001、BR-006 | 未提供或未知令牌 | 带身份检查的路由及注销入口 | 缺失、重复、格式异常、未知的 Bearer 令牌 | 认证 http 验注销及受保护请求，三个业务模块另验匿名访问 | 401 且无业务操作 | 接口 | 认证 | 缺失、非法、重复和未知令牌均 401 | [auth](evidence/swarm/auth.txt) | PASS |
+| UT-01 | BR-006 | 绝对到期 | 可控时钟与会话容器 | 7199999、7200000、7200001 毫秒 | CTest auth_sessions 用同一会话验证到期前与等值点，另取同刻签发的会话验证超过边界 | 仅到期前有效，访问不延长寿命 | 单元 | 会话 | auth_sessions 通过，实测 7199999 有效，7200000 及以后无效 | [ctest](evidence/swarm/ctest.txt) [auth](evidence/swarm/auth.txt) | PASS |
+| API-07 | FR-001、BR-006 | 主动退出 | 持有效令牌 | 同一有效令牌与重复请求 | 认证 http 主动退出，重用令牌访问和再次注销 | 首次退出 200，旧令牌重用均为 401。账户库阻塞场景另见 IT-12 | 接口 | 会话 | 首次 200，重用 401，数据库等锁时另测 IT-12 | [auth](evidence/swarm/auth.txt) | PASS |
+| IT-01 | FR-001、BR-006 | 重启失效 | 登录成功 | 原令牌 | 认证 http 仅重启自建服务端，用原令牌复查并尝试注销 | 401，需重新登录 | 集成 | 会话 | 重启服务后原会话无效 | [auth](evidence/swarm/auth.txt) | PASS |
+| UT-02 | BR-006 | 会话并发 | 多个工作线程 | 认证读库期间并发撤销、账户禁用，另测存储不可达 | CTest auth_service 阻塞复核并撤销，对同一有效令牌并发注销 | 复核失败，旧会话后续无效。注销仅一次成功且不访问存储，未观察到容器竞争导致的错误 | 单元 | 会话 | auth_service 并发撤销仅一次成功，读库中的身份复核被阻止 | [ctest](evidence/swarm/ctest.txt) [auth](evidence/swarm/auth.txt) | PASS |
+| IT-03 | BR-004、BR-006 | 本地激活 | 首次竞争需未激活的 Integration 样例。已激活库只测保护与重放 | 空管道、两份有效私有输入、重放 | 认证 http 查空输入、两个服务并发首次激活、激活两名样例读者和重放 | 缺输入无改动，首次竞争退出码 0 和 5，重放不覆盖。本轮已激活，首次并发未重跑 | 集成 | 开户 | 空输入及重放无修改。四新库顺序激活成功，Integration 已启用，缺首次并发前提 | [auth](evidence/swarm/auth.txt) [database](evidence/swarm/database.txt) | PARTIAL |
+| UI-01 | FR-001、FR-007、FR-008 | 两主界面 | Windows 平台、两个角色、具备种子数据 | 两角色登录 | 认证 gui 的 flow 核对身份、菜单并逐一进入真实业务页 | 管理员首页、四个管理入口与只读借阅查询共 6 项。读者有首页和“图书借阅管理”下四项，无后台入口 | 界面 | 导航 | 管理员 6 项与读者 5 项分别可用，切换后入口隔离 | [auth](evidence/swarm/auth.txt) [windows](evidence/swarm/windows.txt) | PASS |
+| UT-05 | FR-001、BR-006 | 密码哈希 | libsodium 已加载 | 同一随机密码、空输入、中文符号和前后空格、损坏编码 | CTest auth_password 生成两次并验证正反例，计时 7 次 | 随机盐不同，合法输入通过，错误拒绝，编码不超 255 字节 | 单元 | 认证 | auth_password 验证随机盐、编码长度及正确错误输入 | [ctest](evidence/swarm/ctest.txt) | PASS |
+| UT-06 | FR-001、BR-001、BR-004、BR-006、BR-008、NFR-003 | 隔离业务验证 | 注入 Store 替身 | 两种角色、未知、错误、禁用、删除、错误绑定、库故障 | CTest auth_service 登录、改变模拟账户再复核，另测查询中撤销 | 仅合法身份获会话，状态变化或故障时拒绝受保护访问。有效会话仍可注销 | 单元 | 认证 | auth_service 验证身份、异常绑定、故障及本地注销 | [ctest](evidence/swarm/ctest.txt) | PASS |
+| UT-07 | BR-006 | 多令牌、清理和并发 | 会话容器与时钟 | 两账户、重复注销、各 100 次的 8 个线程 | CTest auth_sessions 验证签发、查找、整户撤销、指定版本撤销、过期清扫及并发撤销 | 另一账户和新版本会话不受影响，重复与未知令牌均拒绝，清理后无残留 | 单元 | 会话 | auth_sessions 覆盖 8 线程、多会话、版本与到期清扫 | [ctest](evidence/swarm/ctest.txt) | PASS |
+| IT-09 | FR-001、BR-004、BR-005、BR-006、NFR-004 | 隔离与 Unicode | Dev、Integration 独立凭据 | 0001、读者乙、两个禁用身份 | 分别运行 -Suite dev 和 -Suite http，核对绑定、登录退出、环境、凭据格式与业务投影 | 两库各 3 启用 2 禁用，中文及前导零无损，借阅和库存不变 | 集成 | 认证 | Dev 和 Integration 均 3 启用 2 禁用，三人均能登录，借阅和库存投影未变 | [dev](evidence/swarm/dev.txt) [auth](evidence/swarm/auth.txt) | PASS |
+| IT-10 | BR-005、BR-006、BR-003、FR-005 | 改号与会话 | Integration 固定样例与 Readers 临时读者，分库执行 | 冲突登录名、临时编号 | 认证 http 用 SQL 造冲突、改号和还原。Readers RDR-07 至 09 用实际 PUT 验证冲突及成功改号 | 冲突双表回滚。成功保持 ReaderID 和原密码，旧编号与已有会话失效，新编号可登录 | 集成 | 读者 | 冲突回滚，改号后原密码可用，登录名与旧会话失效 | [auth](evidence/swarm/auth.txt) [readers](evidence/swarm/readers.txt) [e2e](evidence/swarm/e2e.txt) | PASS |
+| IT-11 | FR-001、BR-006、NFR-003 | 登录成本及连接回收 | 正式服务进程 | 串行 6 次及并发 4 次 | 认证 http 计时并检查十次成功、令牌唯一性、逐次注销及专属 SQL 连接 | 10 个不同令牌，注销成功，专属 APP 连接归零 | 集成 | 认证 | 10 次登录令牌互异，结束后专用连接释放 | [auth](evidence/swarm/auth.txt) | PASS |
+| IT-12 | BR-001、BR-002、BR-006、NFR-004 | 复核中断与离线注销 | Integration 两个已登录会话，可观察 SQL 锁等待 | 账户表排他锁、同一令牌 3 次并发注销、另测不存在的库 | 认证 http 观察受保护请求等锁。在锁释放前并发退出，恢复后重用两令牌，换不可用库登录 | 受保护请求超时及坏库登录均 503，错误脱敏。注销一次 200、两次 401。恢复后旧令牌仍 401，另一会话正常 | 集成 | 会话 | 受保护查询 503，注销 200/401/401，解锁后两会话分别 401/200 | [auth](evidence/swarm/auth.txt) [e2e](evidence/swarm/e2e.txt) | PASS |
+| API-19 | FR-001、BR-001、BR-002 | 登录报文 | 真实回环 | 空值、错类型、非法 JSON、重复及额外字段、错误媒体 | 认证 http 对比状态、统一错误、响应模式，并重试合法输入 | 400 或 415，后续合法请求仍可用 | 接口 | 认证 | 非法 JSON、多余字段及类型得到 400，不支持的媒体类型 415 | [auth](evidence/swarm/auth.txt) | PASS |
+| API-20 | FR-001、BR-011、NFR-002 | 普通正文与批次例外 | 真实 HTTP 路由，定长和分块传输 | 16383、16384、16385 字节，单独超限声明，另验批次上限 | 认证 http 验合法登录和仅发超限头。BusinessE2E review 按方法与路径核 36 项预算 | 普通上限 16 KiB，仅 POST /api/copies/batch 为 640 KiB。等值仍做业务校验，超限 413。合法登录边界可用 | 接口 | 路由 | 定长和分块请求均符合 16 KiB 与 640 KiB 独立限制，超限共 72 次 413 | [auth](evidence/swarm/auth.txt) [boundaries](evidence/swarm/boundaries.txt) | PASS |
+| API-21 | FR-001、BR-002、BR-006 | 过期与异常 | 独立时钟测试进程和真实 SQL | 两小时之前、等值、之后及投掷异常 | 认证 http 验到期前复核、到点注销、超时访问及异常响应 Schema | 到期前有效，等值或之后为 401，受控异常为 500 | 接口 | 会话 | 到期前后各 1 毫秒和等值判定正确，受控异常 500 | [auth_debug](evidence/swarm/auth_debug.txt) [auth](evidence/swarm/auth.txt) | PASS |
+| UI-05 | FR-001、BR-002 | 输入与重试 | Windows 平台 Qt Test | 空白、长中文、错误密码、正确密码 | 认证 gui 的 flow 验 Tab、Enter、显隐、悬停、按下、重复提交和失败重试 | 空字段获焦，提交禁用，失败清密码，可重试 | 界面 | 登录 | 空项、焦点、显示隐藏、提交、输错后重试通过 | [auth](evidence/swarm/auth.txt) | PASS |
+| UI-06 | FR-001、FR-007、FR-008 | 缩放与窗口布局 | 原生 Qt 平台和中文字体 | 1366×768 和 1920×1080 各 100%、125%、150% | 认证 gui 的 layout 改变窗口尺寸及进程缩放，逐页查边界、字体和截图 | 6 种模拟组合未检测到越界、重叠和截字。实屏人工体验另见 UI-08 | 界面 | 界面 | 六种模拟布局通过，最小工作区 892×432，七种紧凑弹窗已查 | [auth](evidence/swarm/auth.txt) [compact](evidence/swarm/compact.txt) | PASS |
+| UI-07 | FR-001、BR-002、BR-006 | 到期、异步竞态和关窗 | Windows Qt、独立时钟、正常与延迟响应、离线 | 短会话、慢登录、慢注销、登录中及已登录时关窗 | 认证 gui 验到期、跨用户旧回复、总超时，再查三组 shutdown 的耗时、事件循环与服务器撤销记录 | 到期回登录，旧响应不影响新身份。关窗先清本地会话，有令牌时异步注销，收到回复即退出，设置 1500 ms 兜底定时器，含离线。慢响应期间事件循环仍运行 | 界面 | 会话 | 到期回登录，旧响应跨身份丢弃，正常、延迟及离线关窗均退出且慢响应有事件循环 | [auth](evidence/swarm/auth.txt) [windows](evidence/swarm/windows.txt) | PASS |
+| E2E-05 | FR-001、FR-007、FR-008、BR-001、BR-002、BR-006、NFR-001、NFR-002 | 实际双进程 | Integration、Qt Test 和正式服务端 | 错误密码与真实两角色 | 认证 gui 的 flow 逐页访问，管理员切读者再切回，停服、本地退出、离线、坏库、恢复及重启 | 入口与身份隔离，注销未确认有提示，故障可区分，恢复后可登录，服务重启须重登 | 端到端 | 认证 | 真实窗口完成管理员切读者再切回，断网、坏库、恢复和重启均符合预期 | [auth](evidence/swarm/auth.txt) | PASS |
+| E2E-06 | FR-001、FR-007、FR-008、NFR-001 | 正式版桌面 | 已构建 Release 和 Dev | 3 名开发身份 | 运行 tests/release_desktop.ps1，经启动脚本以 Windows UI Automation 操作登录、检查身份与连接、退出 | 无测试驱动时均能进入正确工作区并收到注销确认 | 端到端 | 正式程序 | 正式客户端三名身份均进入工作区、确认注销并清除身份 | [desktop](evidence/swarm/desktop.txt) [dependencies](evidence/swarm/dependencies.txt) | PASS |
+| UI-08 | FR-001、FR-007、FR-008 | 实屏人工体验 | 物理显示器分别提供 1366×768 与 1920×1080 | 每种分辨率各用 Windows 缩放 100%、125%、150% | 人工检查焦点、移动、闪烁、字体及持续交互。模拟窗口不替代实屏 | 无明显卡顿、溢出或闪烁 | 人工 | 人工 | 实机为 2560×1440、125%，未人工切换到指定六组物理显示设置 | [test_plan](test_plan.md) [auth](evidence/swarm/auth.txt) | NOT RUN |
+
+## 3. 业务模块、跨模块验证与课程交付
+
+| 测试编号 | 关联需求编号 | 测试名称 | 前置条件 | 输入数据 | 执行步骤 | 预期结果 | 测试类型 | 模块 | 实际结果 | 证据 | 当前状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| IT-02 | FR-005、BR-005、BR-006、BR-008 | 删除账户与旧会话 | Readers 中无历史的临时读者已登录 | 删除第二张表时注入错误，随后并发两次删除 | Readers RDR-10、11 逐次查两表、复用会话并尝试登录 | 故障 500 后双表和会话仍在。并发删除仅一次 200、另一次 404，无孤立账户，旧令牌及登录均 401 | 集成 | 读者 | 51613 故障后双表和会话保留，并发删除得到 200、404，旧会话与登录均拒绝 | [readers](evidence/swarm/readers.txt) | PASS |
+| API-08 | FR-006、BR-001、BR-007 | 管理员越权 | 管理员登录 | 借书、归还、撤销及本人查询请求 | Loans 逐项尝试，再访问全体借阅列表和详情 | 管理员在读者接口均为 403，全体记录只读入口可用 | 接口 | 权限 | 管理身份代借、代还、代撤销均 403，只读列表和详情成功 | [loans](evidence/swarm/loans.txt) [e2e](evidence/swarm/e2e.txt) | PASS |
+| API-09 | FR-003、FR-005、FR-006、BR-001、BR-007 | 读者越权 | 读者甲乙均存在 | 乙的借阅编号及管理员路径 | Loans 检查跨读者详情、归还及撤销。Books、Readers 和 review 核对读者调用后台接口 | 他人记录 404，后台 403，借阅及库存不变。读者仅可读取选书目录 | 接口 | 权限 | 读者可读四个目录操作，不能管理资料，他人借阅详情 404 | [books](evidence/swarm/books.txt) [readers](evidence/swarm/readers.txt) [loans](evidence/swarm/loans.txt) | PASS |
+| IT-04 | BR-005、FR-005 | 资料与账户同时开通 | 管理员及可用类别 | 中文姓名、前导零编号、保留空格的初始密码 | Readers RDR-05 至 09 注入开户失败，另并发建档并登录，改姓名、类别和借阅资格 | 开户失败不残留资料或账户。并发开户一笔 201、一笔 409，固定 READER 且一对一绑定，资料修改不改密码，停借仍可登录 | 集成 | 读者 | 51611 双表回滚，并发创建 201/409，保留唯一绑定，停借后仍可登录 | [readers](evidence/swarm/readers.txt) | PASS |
+| API-10 | BR-005、BR-001、FR-005 | 冲突与角色注入 | 已有登录名 | 冲突编号、额外角色、PUT 携带密码 | Readers RDR-04、07 分别尝试冲突开户、冲突改号及非法字段，复查两表 | 冲突 409 DUPLICATE_LOGIN_NAME，非法字段 400，无半成品 | 接口 | 读者 | 重复登录名 409，额外角色等字段 400，未产生孤立行 | [readers](evidence/swarm/readers.txt) | PASS |
+| API-11 | BR-008、FR-002、FR-003、FR-004、FR-005 | 关联限制 | 有引用的两类类别、有副本的书目，副本与读者分别存在在借、仅归还、仅撤销历史 | 类别、书目、副本、资料 | Books 和 Readers RDR-07、12 逐项尝试删除并查询关系 | 均为 409 IN_USE，错误有说明，无级联破坏。无引用对象可正常删除 | 接口 | 关联删除 | 六种关联删除被拒，无关联对象已删除，三种借阅历史均受保护 | [e2e](evidence/swarm/e2e.txt) [books](evidence/swarm/books.txt) [readers](evidence/swarm/readers.txt) | PASS |
+| API-12 | BR-009、FR-003 | 书号规范化 | 管理员登录 | 空串、纯空白、重复 ISBN | Books 输入空串与混合空白，新增及修改时制造非空重复，查 HTTP 与 SQL | 空值返回 null 且数据库中两条 ISBN 均为 NULL，重复项 409 DUPLICATE，原记录不变，同版本通过增册维护 | 接口 | 书目 | 两条空 ISBN 均为空值，重复非空项拒绝，原行不变 | [books](evidence/swarm/books.txt) | PASS |
+| API-13 | FR-006、BR-010 | 无可用副本 | 读者有额度 | 无副本或最后一册已借的书目 | Loans 发起借阅，复查借阅和库存 | 409 NO_AVAILABLE_COPY，无写入 | 接口 | 借阅 | 无库存返回 409 NO_AVAILABLE_COPY，未新增借阅 | [loans](evidence/swarm/loans.txt) | PASS |
+| API-14 | FR-006、BR-010 | 达到或超过上限 | 在借两册且恰好满额 | 当前上限从 2 降到 1，原读者继续借书 | Loans 在降额前、降额后及归还一册后分别发起新借阅 | 均 409 BORROW_LIMIT_REACHED，原记录不强制归还 | 接口 | 借阅 | 达到上限或降额超限均拒借，归还释放名额后可再借 | [loans](evidence/swarm/loans.txt) [e2e](evidence/swarm/e2e.txt) | PASS |
+| IT-05 | FR-006、BR-003、BR-010 | 并发通过真实服务 | Loans 可观测 SQL 锁等待，每组准备一册或一个剩余名额 | 两读者同书、同读者不同书 | Loans 两组各发两个真实 HTTP 请求，确认两工作连接等待后放锁，独立查库 | 每组一次 201、一次 409，争副本报 NO_AVAILABLE_COPY，争名额报 BORROW_LIMIT_REACHED，库存与在借数一致 | 集成 | 借阅 | 两种竞争均观察到 SQL 等锁，每组 201/409，分别拒绝缺册和超额 | [loans](evidence/swarm/loans.txt) [e2e](evidence/swarm/e2e.txt) | PASS |
+| API-15 | FR-006、BR-007 | 及时与超时撤销 | 本人在借，Loans 独立时钟进程和真实 SQL | 0、9:59、10:00、10:00.001，另从 599999 等锁至 600001 毫秒 | Loans 各笔撤销后再归还，另在等待借阅锁期间跨越截止点 | 截至 600000 毫秒可撤销，记时准确，之后归还 409。超过时限及等锁跨界均拒绝撤销，超时仍可归还 | 接口 | 借阅 | 0、599000、600000 毫秒可撤，600001 及等锁跨界拒绝，仍能归还 | [loans](evidence/swarm/loans.txt) | PASS |
+| IT-06 | FR-006、BR-003、BR-007 | 终结竞争与中断 | Loans 可观察锁等待，借出未超时 | 归还先、撤销先，另注入借阅插入失败及两种释放失败 | Loans 两个方向都观察真实 HTTP 等锁。分别注入 SQL 错误 51601、51602、51603，复核数据库 | 每组一次成功，另一次 409，原册只释放一次。注入故障返回 500，副本和借阅同回滚 | 集成 | 借阅 | 两种终结顺序均仅一笔成功，51601、51602、51603 三处失败均回滚 | [loans](evidence/swarm/loans.txt) | PASS |
+| IT-07 | FR-004、FR-006、BR-010、BR-012 | 规则变更与历史 | Loans 已有旧借阅，隔离时钟可控 | 改规则、转类别、改姓名书名及图书类别，跨越 DueAt | Loans 复查旧记录及新借阅，并核对应还前 1 ms、等值、后 1 ms 和归还后 | 旧快照与 DueAt 不变，动态关联更新，新借按新规则。仅在借超时为逾期，不额外禁借 | 集成 | 借阅 | 旧借期 23 天，新借期 32 天，动态字段更新，归还后逾期消失 | [loans](evidence/swarm/loans.txt) [e2e](evidence/swarm/e2e.txt) | PASS |
+| UI-02 | FR-002、FR-003、FR-004、FR-005、FR-006 | 五模块共同验收 | BusinessE2E 真实窗口与可选类别，选项超过一页 | 四组基础资料、两次本人借阅、跨页类别 | 四管理页分别增改查删，书目和读者筛选、新增及编辑核对完整类别。编辑另测取消与重新打开、换类别后保存。借阅页选书、借两次，分别归还和撤销 | 逐模块满足需求 4.1。列表与查询显示类别名称，改名后下拉刷新。默认隐藏撤销，历史保留，库存准确 | 界面 | 五模块 | 四页完成增查改删，七个下拉与 SQL 的 118/123 匹配，取消不改绑定，借还撤与历史一致 | [editors](evidence/swarm/editors.txt) [windows](evidence/swarm/windows.txt) [compact](evidence/swarm/compact.txt) | PASS |
+| UI-03 | FR-003、BR-011 | GUI 单册与多册 | BusinessE2E 管理员进入副本页，先记录库存 | 数量模式分别输入 1、20 | Qt 分别预览、确认，再逐次查副本及 SQL 库存 | 两次预览均不写库，提交后分别增加 1、20 个独立副本 | 界面 | 馆藏 | 单册和 20 册预览原数 1、2 不变，提交后依次 2、22，主键互异 | [windows](evidence/swarm/windows.txt) | PASS |
+| UI-04 | FR-003、BR-011 | 跨书目与千册 | BusinessE2E 两个可用书目，先记录各自库存 | UTF-8 CSV 两行分别 600、400 册 | Qt 选择 CSV、预览再确认一次，独立查两书目的库存与新增编号 | 预览不写库，提交一次后各增 600、400 册，总共 1000 个不同 CopyID | 界面 | 馆藏 | 千册预览 23 和 2 册，确认后 623 和 402 册 | [windows](evidence/swarm/windows.txt) | PASS |
+| API-16 | FR-003、BR-011 | 超量与正文边界 | Books 管理员，定长和分块传输 | 1001 册及 1001 条，正文 655359、655360、655361 字节 | Books 分别提交超量、两种传输的合法预览和超限请求。review 验普通路由限制 | 超量 400，合法预览至 655360 字节均 200，再多 1 字节为 413，预览及失败均无写入 | 接口 | 馆藏 | 定长和分块恰好 655360 可校验，超 1 字节 413，1001 册拒绝 | [books](evidence/swarm/books.txt) [boundaries](evidence/swarm/boundaries.txt) | PASS |
+| API-17 | FR-003、BR-011 | 非法记录定位 | 合法首行 | 不存在的书目、零、负、小数、空白或超长位置 | Books 依次作为第二条预览及提交，再删除预览时有效的目标后提交 | 均返回 400、记录序号、原始行号与原因，确认时重验，整批未写 | 接口 | 馆藏 | 第二条位于原始第 4 行，定位正确，提交重查后未部分写入 | [books](evidence/swarm/books.txt) [e2e](evidence/swarm/e2e.txt) | PASS |
+| UT-03 | FR-003、BR-011 | CSV 非法格式 | 客户端解析可用 | 未闭合引号、少列、错误表头、非法编码 | CTest books_csv 调用客户端 parseCsv，逐例检查错误及结果集 | 错误非空、起始行正确、无可提交记录，解析过程不发请求 | 单元 | CSV | books_csv 对非法编码、标题、行与引号等验证拒绝及定位 | [ctest](evidence/swarm/ctest.txt) | PASS |
+| UT-04 | FR-003、BR-011 | 中文和引用字段 | 客户端解析可用 | 带或不带 BOM，逗号、双引号与字段内换行 | CTest books_csv 按 CRLF、LF 和文件末行换行变体解析，核对内容与物理行 | 中文、引号、逗号及字段内换行保真。两条起始行分别为 2 和 4 | 单元 | CSV | books_csv 通过中文、BOM、转义引号、逗号及跨行，实库也保留换行 | [ctest](evidence/swarm/ctest.txt) [books](evidence/swarm/books.txt) | PASS |
+| IT-08 | FR-003、BR-011 | 批次回滚 | Books 合法跨书目预览成功，可创建临时测试触发器 | 第二书目插入后制造 547，另测新书初始副本写入失败 | Books 在确认写入时触发失败，复查两本库存与新书，在清理段仅移除自建触发器 | 无部分成功，批次错误定位到第二条原始行，新建书目也随初始副本回滚 | 集成 | 馆藏 | 确认 51634 和第二条 547 各新增一次，书目与批次均未残留 | [books](evidence/swarm/books.txt) | PASS |
+| API-18 | BR-002、FR-002 | 空结果与异常 | BusinessE2E 管理员登录 | 无匹配的唯一关键词与不存在的编号 | review 分别查图书类别、书目、读者类别、读者的列表及详情 | 四类均返回 200 空页、total 为 0，详情为 404 NOT_FOUND | 接口 | 查询 | 四种列表为空且总数 0，缺失详情 404 | [boundaries](evidence/swarm/boundaries.txt) | PASS |
+| E2E-01 | FR-006、BR-003、BR-010、BR-012 | 本人正常借阅 | 读者已登录、有资格且未满额，目标书有可借副本 | 有可借副本的书目 | Loans 经 HTTP 借阅、查本人记录及管理员详情，独立核对库存和 SQL 借阅行 | 201，分配实际 CopyID，快照与 DueAt 正确，库存减一，仅本人能在读者端查询 | 端到端 | 借阅 | 借阅 61，库存 3→2，应还日期加 23 天，非本人不可查 | [e2e](evidence/swarm/e2e.txt) [loans](evidence/swarm/loans.txt) | PASS |
+| E2E-02 | FR-006、BR-007 | 归还与重复归还 | 本人在借，服务端可信时间已过撤销期 | 同一个 LoanID 及对应 CopyID | 对同一超时记录归还两次，再尝试撤销并查原册，分开两笔验证只能计部分 | 首次归还 200，后两次均 409，ReturnedAt 不变，库存只恢复一册 | 端到端 | 借阅 | 借阅 119，归还 200、重复归还和撤销各 409，库存仅 0→1 | [loans](evidence/swarm/loans.txt) | PASS |
+| E2E-03 | CR-001、CR-002、CR-003、NFR-005 | 报告与命名 | 课程最终报告及代码就绪 | 分工、贡献、图表及标识符 | 按原 PPT 第 2、3、4、9 至 12 页人工比对分工、排名、六部分、图表版式及标识符 | 分工排名明确、六部分完整、版式及命名合格 | 端到端 | 课程 | 排版、分工排名及提交文件命名留待课程阶段 | [test_plan](test_plan.md) | NOT RUN |
+| E2E-04 | CR-004、CR-005、NFR-001 | 备份与提交包 | 后续交付获授权并备妥正式材料 | 完整备份和程序 | 独立恢复到新库，核对一致性、启动程序、检查包名和三项材料 | 七表各至少三行，程序可运行，三项材料齐全 | 端到端 | 课程 | 正式备份恢复与课程提交包留待后续授权 | [test_plan](test_plan.md) | NOT RUN |

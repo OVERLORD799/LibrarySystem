@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(LibrarySystem VERSION 0.1.0 LANGUAGES CXX)
+project(LibrarySystem VERSION 0.4.0 LANGUAGES CXX)
 
 if(NOT WIN32 OR NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "Use Windows MSVC x64 (-A x64).")

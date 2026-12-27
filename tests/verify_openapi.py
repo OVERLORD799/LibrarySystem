@@ -78,7 +78,21 @@ def check_examples():
                     'readers':'Reader','auth':'Auth'}[tag] + 'Service {', 1)[1].split('private:')[0]
                 assert re.search(r'\b' + re.escape(key) + r'\(', service), key
             assert operation['x-requirements'] and set(operation['x-requirements']) <= ids, key
-            assert bool(operation['security']) == (operation['x-permission'] != 'public')
+            if key == 'getHealth' and args.stage in ('R2-B','R4'):
+                assert operation['security'] == [{}, {'sessionBearer': []}]
+                assert '401' in operation['responses']
+            else:
+                assert bool(operation['security']) == (operation['x-permission'] != 'public')
+            if args.stage == 'R4':
+                assert operation['x-implementation-status'] == 'implemented', key
+                assert {'400', '413', '415', '500'} <= set(operation['responses']), key
+                assert operation['x-max-body-bytes'] == (655360 if key == 'batchCopies' else 16384), key
+            if args.stage == 'R4' and key == 'logout':
+                assert operation['x-max-body-bytes'] == 16384
+                assert set(operation['responses']) == {'200','400','401','413','415','500'}
+            if args.stage == 'R2-B' and key in target['implemented']:
+                assert operation['x-max-body-bytes'] == 16384
+                assert set(operation['responses']) == {'200','400','401','413','415','500','503'}
             assert operation['x-implementation-status'] in {'planned', 'implemented'}
             if operation['x-implementation-status'] == 'implemented':
                 implemented.add(key)
@@ -136,6 +150,8 @@ def check_examples():
     assert len(routes) == len(target['operations']) == len(operations)
     assert operations == routes, operations.items() ^ routes.items()
     assert implemented == set(target['implemented']), implemented
+    if args.stage == 'R4':
+        assert implemented == set(operations) and len(implemented) == 36
     print(args.stage, 'exact route + permission set matched, implemented:', sorted(implemented))
     print(f"OpenAPI 3.1: {len(spec['paths'])} paths, {len(operations)} operations, "
           f"{len(components['schemas'])} schemas, {examples} parameter/body examples validated")
@@ -310,6 +326,20 @@ def compare_contracts(previous):
     print('Direct changes', len(direct), ','.join(direct))
     print('With shared definitions', len(effective), 'unchanged',
           sorted(after[key]['operationId'] for key in common if after[key]['operationId'] not in effective))
+    if (previous, args.stage) == ('R2-B', 'R4'):
+        assert before.keys() == after.keys() and 'logout' in direct
+        for key in before:
+            for field in ('operationId', 'x-permission', 'security', 'parameters', 'requestBody'):
+                assert before[key].get(field) == after[key].get(field), (key, field)
+            for status, response in before[key]['responses'].items():
+                if status.startswith('2'):
+                    assert after[key]['responses'][status] == response
+    if (previous, args.stage) == ('R2-A', 'R2-B'):
+        assert before.keys() == after.keys()
+        assert set(direct) == {'getHealth', 'login', 'logout', 'updateReader'}
+        for status in ('200','503'):
+            assert before['get','/api/health']['responses'][status] == after['get','/api/health']['responses'][status]
+        assert after['put','/api/readers/{readerId}']['responses']['409']['$ref'].endswith('/ReaderConflict')
     if (previous, args.stage) == ('R1', 'R2-A'):
         assert before.keys() <= after.keys()
         assert before['get','/api/health']['operationId'] not in effective

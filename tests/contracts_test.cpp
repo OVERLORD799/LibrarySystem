@@ -22,7 +22,7 @@ static_assert(std::is_same_v<decltype(auth::AccountRecord::passwordHash), std::o
 static_assert(std::is_same_v<decltype(Principal::readerId), std::optional<Id>>);
 static_assert(std::is_constructible_v<readers::ReaderService, readers::IReaderStore&, auth::AuthService&>);
 static_assert(std::is_same_v<decltype(&readers::IReaderStore::insertReaderWithAccount),
-    Result<readers::Reader> (readers::IReaderStore::*)(const readers::ReaderInput&, const auth::PasswordHash&)>);
+    Result<readers::Reader> (readers::IReaderStore::*)(const Principal&, const readers::ReaderInput&, const auth::PasswordHash&)>);
 static_assert(std::is_same_v<decltype(&readers::ReaderService::createReader),
     Result<readers::Reader> (readers::ReaderService::*)(const Principal&, const readers::ReaderCreate&)>);
 static_assert(!std::is_convertible_v<readers::ReaderCreate, readers::ReaderInput>);
@@ -31,7 +31,7 @@ static_assert(std::is_same_v<decltype(readers::ReaderCategoryInput::borrowPeriod
 static_assert(std::is_same_v<decltype(books::BookInput::isbn), std::optional<std::string>>);
 static_assert(books::CopyBatchRequest::maxCopies == 1000);
 static_assert(std::is_same_v<decltype(&books::IBookStore::processBatch),
-    Result<books::BatchOutcome> (books::IBookStore::*)(const books::CopyBatchRequest&)>);
+    Result<books::BatchOutcome> (books::IBookStore::*)(const Principal&, const books::CopyBatchRequest&)>);
 static_assert(std::is_same_v<decltype(books::CopyBatchRequest::items), std::vector<books::CopyBatchItem>>);
 static_assert(std::is_same_v<decltype(Failure::issues), std::vector<BatchIssue>>);
 static_assert(loans::cancellationWindow == std::chrono::seconds{600});

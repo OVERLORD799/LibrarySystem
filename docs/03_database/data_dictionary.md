@@ -1,6 +1,6 @@
 # 数据字典
 
-本表以本轮 SQL Server 测试库元数据核对，覆盖 `dbo` 下七张表的 37 列。PK 为主键，FK 为外键，UQ 为唯一约束。IDENTITY 从 1 开始每次递增 1，允许跳号。nvarchar 的长度单位为 UTF-16 码元，varchar 仅存书号、枚举和编码后的摘要。smallint 取值 1 至 32767，正数为业务要求，存储上限为 PROPOSED 工程选择。服务端还需校验空白字符、长度和格式。
+本表沿用 R2-B 核对的 `round2b` 结构，覆盖 `dbo` 下七张表的 38 列。R2-C 至 R4 沿用同一业务结构，四个业务专库的样例标记见[物理设计](physical_design.md)。R2-A 对照库和原 R2-B 结构回归副本没有 AccountVersion，共 37 列。PK 为主键，FK 为外键，UQ 为唯一约束。IDENTITY 从 1 开始每次递增 1，允许跳号。nvarchar 的长度单位为 UTF-16 码元，varchar 仅存书号、枚举和编码后的摘要。smallint 业务取值为 1 至 32767，正数为业务要求，存储上限已由 P2-04 确认。服务端校验空白字符、长度和格式。
 
 ## 1. BookCategories · 图书类别
 
@@ -53,11 +53,12 @@
 | 字段 | SQL 类型 | 允许 NULL | 默认或生成方式 | 含义与约束 |
 | --- | --- | --- | --- | --- |
 | AccountID | int | 否 | IDENTITY(1,1) | PK，登录账户标识 |
-| LoginName | nvarchar(64) | 否 | — | UQ，统一登录名，非空白。新读者默认取建档时的 ReaderNumber，保留旧库登录名 |
+| LoginName | nvarchar(64) | 否 | — | UQ，统一登录名，非空白。新读者与 ReaderNumber 同值，改号同事务同步，旧库差异只读报告 |
 | RoleCode | varchar(6) | 否 | — | ADMIN 必须无 ReaderID，READER 必须绑定 ReaderID |
 | ReaderID | int | 是 | — | FK → Readers.ReaderID，非 NULL 唯一。每位读者在提交时必须有且仅有一个 READER 账户 |
-| PasswordHash | varchar(255) | 是 | — | 仅存编码后的口令加盐验证摘要（含算法、参数及盐）。启用时必填，样例账户均禁用且为 NULL，不经 API 返回 |
+| PasswordHash | varchar(255) | 是 | — | 仅存 Argon2id 编码（含算法、参数及盐），不经 API 返回。启用时必填，初装样例禁用且为 NULL。本机样例激活限管理员及两名指定读者，业务开户单独生成摘要 |
 | IsEnabled | bit | 否 | 0 | 0 禁用，1 可登录。默认禁用。业务建档成功且已设置合法摘要才显式启用 |
+| AccountVersion | rowversion | 否 | SQL Server 自动生成 | 8 字节不透明版本，账户任何更新均变动。仅在服务端比对，不是时间，不经 API 返回 |
 
 ## 7. Loans · 借阅记录
 
@@ -95,4 +96,4 @@
 | 查询时在借且可信 UTC 严格大于 DueAt | isOverdue | 逾期提示。恰好到期、已归还、已撤销均为 false，不持久化 |
 | Books.Title、BookCategories.CategoryName、Readers.DisplayName | title、bookCategoryName、displayName | 动态显示当前书名、图书类别、姓名 |
 
-借出时三个固定值、借出时间及主体由历史保护触发器禁止改写。SQL 投影见[只读检查](../../database/scripts/03_verify.sql)。账户字段 IsEnabled 决定认证有效性，资料字段 IsActive 只限制新增借阅。两小时会话仅在进程内。
+借出时三个固定值、借出时间及主体由历史保护触发器禁止改写。[只读检查](../../database/scripts/03_verify.sql)使用固定样例时钟，[借阅查询](../../src/server/loans/sql_loan_store.cpp)运行时读取数据库 UTC。账户字段 IsEnabled 决定登录资格，资料字段 IsActive 只限制新增借阅。两小时会话仅在进程内，受保护业务复核账户版本。

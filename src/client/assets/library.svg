@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 460 422">
+ <defs>
+  <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
+   <stop stop-color="#9cd7c0"/><stop offset=".72" stop-color="#f6e3ae"/><stop offset="1" stop-color="#f9c17d"/>
+  </linearGradient>
+  <linearGradient id="wall" x1="0" y1="0" x2=".8" y2="1">
+   <stop stop-color="#3b8c78"/><stop offset="1" stop-color="#215447"/>
+  </linearGradient>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2=".15">
+   <stop stop-color="#f8deac"/><stop offset=".68" stop-color="#ffefcc"/><stop offset="1" stop-color="#e4bf84"/>
+  </linearGradient>
+  <linearGradient id="beam" x1=".6" y1="0" x2=".48" y2="1">
+   <stop stop-color="#fff1af" stop-opacity=".45"/><stop offset="1" stop-color="#f9bd60" stop-opacity="0"/>
+  </linearGradient>
+  <g id="row">
+   <path fill="#267464" d="M1 0h9v38H1z"/><path fill="#7caf96" d="M12 8h7v30h-7z"/>
+   <path fill="#c99a62" d="M21 3h6v35h-6z"/><path fill="#356354" d="M28 0h8v38h-8z"/>
+   <path fill="#a7c2a2" d="M37 5h6v33h-6z"/><path fill="#6b947a" d="M44 9h8v29h-8z"/>
+   <path fill="#427966" d="M52 4l7-2 10 33-7 3z"/>
+   <path stroke="#edca81" stroke-width="1.5" d="M3 7h5M3 10h5M13 31h5M22 8h4M29 5h5M29 33h5M46 14h5"/>
+  </g>
+ </defs>
+ <!-- Window, distant hills and the central reading room -->
+ <path d="M78 308V165a152 152 0 0 1 304 0v143" fill="url(#wall)"/>
+ <path d="M62 266V166a168 168 0 0 1 336 0v100" fill="none" stroke="#4c8674" stroke-width="1.3"/>
+ <path d="M106 300V161a124 124 0 0 1 248 0v139" fill="#0b3833"/>
+ <path d="M115 300V161a115 115 0 0 1 230 0v139" fill="url(#sky)"/>
+ <circle cx="266" cy="112" r="39" fill="#fff6cc"/>
+ <path d="M115 174q36-25 77 4t77-5 76-14v139H115z" fill="#88b69a"/>
+ <path d="M115 210q36-20 93 0t74-4 63-18v110H115z" fill="#578f7b"/>
+ <path d="M115 227q34-22 72 3t76 6 82-25v87H115z" fill="#346f61"/>
+ <path fill="#fffae1" d="M139 126q6-9 17-7 8-18 23-2 12 0 16 9zM289 153q6-6 12-5 9-11 18 0l10 5z"/>
+ <path d="M181 86q5-3 10 3 2-7 9-7m-33 17q5-2 8 2 2-5 7-5" fill="none" stroke="#347165" stroke-width="2" stroke-linecap="round"/>
+ <path d="M111 162h238M229 37v227M149 80l80 82 81-82m-132 82v115m104-115v114" fill="none" stroke="#235548" stroke-width="6"/>
+ <path d="M156 162a73 73 0 0 1 146 0" fill="none" stroke="#235548" stroke-width="6"/>
+ <path fill="#1a5349" d="M0 124h76v189H0zM384 124h76v189h-76z"/>
+ <path fill="#092e2b" d="M0 130h69v173H0zM391 130h69v173h-69z"/>
+ <use xlink:href="#row" x="0" y="132"/><use xlink:href="#row" x="0" y="179"/><use xlink:href="#row" x="0" y="226"/>
+ <use xlink:href="#row" x="391" y="132"/><use xlink:href="#row" x="391" y="179"/><use xlink:href="#row" x="391" y="226"/>
+ <path stroke="#478875" stroke-width="4" d="M0 124h77m-77 48h72m-72 47h72m-72 47h72m311-142h77m-72 48h72m-72 47h72m-72 47h72"/>
+ <path fill="#215448" d="M0 274h460v15H0z"/><path fill="#0b302d" d="M0 286h460v87H0z"/>
+ <!-- Desk lamp -->
+ <path d="M97 297L64 200l53-44" fill="none" stroke="#dda456" stroke-width="6" stroke-linejoin="round"/>
+ <circle cx="64" cy="200" r="7" fill="#f6c576"/><path d="M74 299q24-16 49 0z" fill="#d49144"/>
+ <path d="M101 203l81-32 99 124-193 15z" fill="url(#beam)"/>
+ <g transform="rotate(-23 138 176)">
+  <rect x="124" y="142" width="27" height="31" rx="10" fill="#d08a3c"/>
+  <circle cx="138" cy="190" r="14" fill="#fff7c5"/>
+  <path d="M94 191q6-37 44-37t44 37z" fill="#e8aa4c"/>
+  <path d="M100 188q6-27 35-31-10 4-15 31z" fill="#f9c671"/>
+  <rect x="92" y="187" width="92" height="6" rx="3" fill="#ffd788"/>
+ </g>
+ <!-- Foliage -->
+ <path d="M391 298q10-76-36-119m41 88q9-46 43-61m-47 61q-8-29-40-35m46 36q14-13 43-11" fill="none" stroke="#8abb81" stroke-width="3"/>
+ <path fill="#80b888" d="M377 210q-39-11-34-49 37 7 34 49M405 234q-5-40 39-42-3 32-39 42M390 255q-35 7-53-29 39-9 53 29"/>
+ <path fill="#559870" d="M392 232q-25-37-4-68 25 28 4 68M408 264q25-31 49-11-25 24-49 11"/>
+ <path fill="#cf7947" d="M366 269h58l-7 43h-44z"/><path fill="#e99b62" d="M367 273h34l-6 39h-22z"/>
+ <rect x="361" y="266" width="67" height="10" rx="3" fill="#f1af78"/>
+ <path fill="#6b4936" d="M0 313h460v48H0z"/><path fill="#b67945" d="M0 310h460v8H0z"/>
+ <!-- Books and long shadows -->
+ <ellipse cx="226" cy="378" rx="208" ry="22" fill="#062d2a"/>
+ <path d="M164 326H38q-26 0-26 22t26 22h126z" fill="#d5814c"/>
+ <path d="M156 333H63q-12 0-12 15t12 15h93q-10-15 0-30z" fill="url(#paper)"/>
+ <path d="M65 339h83m-88 17h88" stroke="#ca9653" opacity=".65"/>
+ <path d="M181 293H58q-20 0-20 17t20 17h123z" fill="#488575"/>
+ <path d="M174 299H84q-12 0-12 11t12 11h90q-7-11 0-22z" fill="#efe0b9"/>
+ <path d="M149 260H56q-16 0-16 16t16 16h93z" fill="#e6ae5a"/>
+ <path d="M142 266H80q-11 0-11 10t11 10h62q-5-9 0-20z" fill="#ffeaca"/>
+ <path d="M325 308h100q15 0 15 15t-15 15H325z" fill="#c88248"/>
+ <path d="M337 314h48q9 0 9 9t-9 9h-48z" fill="#ecce95"/>
+ <path d="M304 339h131q20 0 20 18t-20 18H304z" fill="#39796e"/>
+ <path d="M326 345h87q11 0 11 12t-11 12h-87z" fill="#f1d59e"/>
+ <!-- Open volume -->
+ <path d="M229 395l-144-37 20-62q62-13 124 25 62-38 124-25l20 62z" fill="#993e2d"/>
+ <path d="M229 388L86 352l19-61q62-13 124 25 62-38 124-25l19 61z" fill="#dda35d"/>
+ <path d="M229 382L99 347l16-63q62-9 114 28 52-37 114-28l16 63z" fill="#efce8e"/>
+ <path d="M229 376q-48-33-124-36l17-67q65 3 107 34z" fill="url(#paper)"/>
+ <path d="M229 376q48-33 124-36l-17-67q-65 3-107 34z" fill="#fff0c7"/>
+ <path d="M229 307v68" stroke="#caa267" stroke-width="2"/>
+ <path d="M137 295q40 3 71 21m-73-12q40 4 73 22m-75-13q40 4 75 22m-78-13q43 5 78 23m43-29q23-15 68-21m-68 31q32-17 71-22m-71 31q32-17 73-22m-73 32q33-19 76-23" stroke="#c8a672" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+ <path d="M262 357q8-6 16-7l5 41-9-5-9 10z" fill="#e7704a"/>
+</svg>

@@ -1,0 +1,10 @@
+=== Readers/Release/gui_311de2f032/results.txt ===
+Artifacts build/verification/swarm/Readers/Release/gui_311de2f032
+LibrarySystem_Test_Readers LibrarySystem_Test_Readers:7
+PASS RUI-01 offscreen category and reader CRUD, >100 choices, SQL edits and real login
+PASS RUI-02 cancel, confirmed deletes, no orphan, session invalidated
+PASS groups=2 requests=4 response schemas=3
+Successful operations 2 getHealth login
+
+=== Readers/Release/gui_311de2f032/geometry.txt ===
+page 563 min 534 filter 126 active 115 search 74 reset 54

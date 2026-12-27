@@ -1,16 +1,34 @@
 # 项目进度与阶段记录
 
-**R2-A · 设计同步已完成，等待负责人审查。** 本地 main 与 v0.1.0 保留 R1。当前仅有一个功能分支 feature/design-sync。没有合并、远程推送或 R2-B 正式开发。评审入口为[本轮报告与文件清单](../06_testing/round2a_verification.md)、[设计决策](../02_architecture/design_decisions.md)、[测试用例](../06_testing/test_cases.md)及[分支流程](git_workflow.md)。
+**R4 · 集成分支待负责人审查。** [验收报告](../06_testing/swarm_verification.md) · [缺陷清单](../06_testing/swarm_defects.md) · [协作看板](swarm_board.md) · [复现说明](development_environment.md) · [分支流程](git_workflow.md)
 
-## 当前阶段
+## R2-C 至 R4 · 2026-12-27
 
-| 主题 | 可核查成果 | 尚未落地 |
+| 阶段 | 已交付工作 | 核查入口 |
 | --- | --- | --- |
-| 需求及决策 | 21 个原编号保留，新增 BR-004 至 BR-012 和 NFR-006。十项 P1 均 ACCEPTED | 负责人审查工程建议，课程分值保持原样 |
-| 设计与契约 | 7 表 37 列、库存视图、36 项 API、四个业务模块头文件、12 张 Mermaid 图及三页 draw.io | 35 项业务 API 均 planned |
-| 数据验证 | R2-A 独立新装库及 R1 模拟台账升级库通过结构与数据检查，验证并发竞争、原子回滚与快照保护 | R1 原库未做迁移。没有真实史料时不得补猜。未演练交付备份恢复 |
-| 构建与联调 | Debug、Release、单目标、CTest 及健康 HTTP 200、503、离线均有本轮证据 | 预置和测试账户均禁用，尚无认证和管理窗口 |
-| 交接 | [自动化命令](development_environment.md)及[流程图](business_flows.md)可独立复核 | 下一轮需单独授权。密码库与读者改号策略见 PROPOSED |
+| R2-C | 脱离数据库的原子注销、结构化 ODBC 错误、异步限时关窗、公共路由、网络和分页、四个隔离库 | [认证](../04_interfaces/authentication.md)、[模块契约](../04_interfaces/module_interfaces.md) |
+| R3-A | 16 个图书操作。书目、类别、库存、单册、数量批次及 CSV 预览和提交 | [图书](../../src/server/books/)、[用例](../../tests/books/) |
+| R3-B | 10 个读者操作。类别规则、资料、同步开户、改号与历史保护 | [读者](../../src/server/readers/)、[用例](../../tests/readers/) |
+| R3-C | 7 个借阅操作。本人借还撤销和查询、期限快照、库存一致性、管理员只读 | [借阅](../../src/server/loans/)、[用例](../../tests/loans/) |
+| R3-D 与 R4 | 独立 A 至 H 串联 36 个操作，真实 HTTP、双连接 SQL、Windows Qt 和正式程序分开取证。逐项见验收报告 | [独立验收](../../tests/e2e/)、[原编号](../06_testing/test_cases.md) |
+
+本机 Windows 通过 50 项范围内验收及 8 个独立跨模块场景。原 80 项用例中 75 项 PASS，1 项 PARTIAL，4 项 NOT RUN。详细范围见[逐项用例](../06_testing/test_cases.md)。应用源码至 a1426e3，补充编辑框验证至 a37ad8f。
+
+保留 main 和 v0.2.0 的 08ce266、feature/auth 的 da78bd0 及各工作树。当前为 integration/business。未推送、未合入主分支、未制作课程备份及提交包。以下各阶段内容反映对应交付时点。
+
+## R2-B · 2026-12-27
+
+| 范围 | 已落地 | 待审查或后续 |
+| --- | --- | --- |
+| 需求 | 保留 31 个需求编号，同步 [P2 六项](../02_architecture/design_decisions.md) 和四项审查修正 | FR-002 至 FR-006 尚未实现 |
+| 数据 | Dev 与 Integration 各 7 表 38 列，各激活管理员 1、读者 2，保留禁用样例 2。结构回归独立留存竞争历史 | 原三库仅核对，最终库与备份暂未建立 |
+| 认证 | 登录、退出、健康检查共 3 个 implemented，33 项 planned。ODBC 绑定查询、Argon2id 和两小时内存会话 | R4 正式改号和账户管理，后续角色授权 |
+| 界面 | 登录、两种工作区、真实状态、退出、故障提示和重新登录 | 其余页面明确待开放。物理多屏与人工体验待验 |
+| 验证 | 双配置、全新目录、单目标、CTest、真实 HTTP 与 Qt、SQL 竞争、契约和图形 | 负责人审查后另行授权下一阶段，尚未进入 R2-C |
+
+## R2-A · 已通过审查
+
+[原交付](../06_testing/round2a_verification.md)保留 21 个需求并新增 10 项。P1 十项批准，7 表 37 列、36 个操作、四模块契约、12 张 Mermaid 和 3 页 draw.io 已建立。该阶段仅健康检查运行。模拟台账证明独立升级流程，不用于推断 R1 真实借期。后来批准的 P2 取代保留旧登录名的建议，确定密码库、请求预算、类型、事务和环境隔离。
 
 以下是 **R1 历史记录**。当时未提交，后在 R2-A 修改前按授权保留为首个本地提交。历史文件内容从 v0.1.0 读取，链接指向当前同名资料。
 

@@ -1,0 +1,42 @@
+{
+  "E2E-A": {
+    "status": "PASS",
+    "actual": "book=34 reader=26 loan=61 stock 3-2-3, SQL +23d",
+    "requests": 23
+  },
+  "E2E-B": {
+    "status": "PASS",
+    "actual": "loan=62 default=1 full=2 repeat=409/409, stock 3",
+    "requests": 8
+  },
+  "E2E-C": {
+    "status": "PASS",
+    "actual": "limit 2, third blocked, post-return accepted, contention 201/409, winner=66",
+    "requests": 11
+  },
+  "E2E-D": {
+    "status": "PASS",
+    "actual": "old loan=67 SQL +23d, new loan=68 SQL +32d, four live fields",
+    "requests": 11
+  },
+  "E2E-E": {
+    "status": "PASS",
+    "actual": "two old sessions and old name rejected, retained reader=26 history=8",
+    "requests": 10
+  },
+  "E2E-F": {
+    "status": "PASS",
+    "actual": "six linked deletions blocked, six unlinked SQL rows absent, deleted session/login 401",
+    "requests": 32
+  },
+  "E2E-G": {
+    "status": "PASS",
+    "actual": "preview=3/5 commit=5, revalidation record 2 physical line 4, 1001 denied, 1000 stored",
+    "requests": 8
+  },
+  "E2E-H": {
+    "status": "PASS",
+    "actual": "401/403/404, inactive return, account disable, locked SQL logout, offline/restart",
+    "requests": 39
+  }
+}

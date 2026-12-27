@@ -9,10 +9,12 @@ SET CONCAT_NULL_YIELDS_NULL ON;
 SET QUOTED_IDENTIFIER ON;
 SET NUMERIC_ROUNDABORT OFF;
 
-IF DB_NAME() NOT LIKE N'LibrarySystem[_]Test[_]%' OR NOT EXISTS (
+IF (DB_NAME() NOT IN (N'LibrarySystem_Dev',N'LibrarySystem_Test_Integration',
+        N'LibrarySystem_Test_Books',N'LibrarySystem_Test_Readers',N'LibrarySystem_Test_Loans',N'LibrarySystem_Test_BusinessE2E')
+    AND DB_NAME() NOT LIKE N'LibrarySystem[_]Test[_]R2B[_]Regression%') OR NOT EXISTS (
     SELECT 1 FROM sys.extended_properties WHERE class = 0 AND name = N'LibrarySystemSchema'
         AND CONVERT(nvarchar(32), value) = N'round2a')
-    THROW 51002, N'不是本轮专用测试库。', 1;
+    THROW 51002, N'目标名称或结构标识不正确。', 1;
 IF EXISTS (SELECT 1 FROM dbo.BookCategories) OR EXISTS (SELECT 1 FROM dbo.Books)
     OR EXISTS (SELECT 1 FROM dbo.BookCopies) OR EXISTS (SELECT 1 FROM dbo.ReaderCategories)
     OR EXISTS (SELECT 1 FROM dbo.Readers) OR (SELECT COUNT(*) FROM dbo.Accounts)<>1
@@ -43,7 +45,7 @@ BEGIN TRY
         (3,N'R003',N'测试读者丙'),(4,N'R004',N'测试读者丁');
     -- 仅测试关系，禁止假哈希。正常业务由 auth 处理初始密码，再原子写两表。
     INSERT dbo.Accounts (LoginName,RoleCode,ReaderID)
-        SELECT ReaderNumber,'READER',ReaderID FROM dbo.Readers;
+        SELECT ReaderNumber,'READER',ReaderID FROM dbo.Readers ORDER BY ReaderID;
 
     -- 虚构的借出时规则。LoanID 1 的读者后来改为本科生。时间为 UTC。
     INSERT dbo.Loans (ReaderID,CopyID,LoanStatus,BorrowedAt,ReturnedAt,CancelledAt,
