@@ -2,7 +2,7 @@
 flowchart TB
     Start["读者申请撤销误借"] --> Identity{"有效读者身份？"}
     Identity -->|否| Deny["拒绝代办"]
-    Identity -->|是| Lock["同一事务先锁读者<br/>再锁本人记录，读取可信 UTC"]
+    Identity -->|是| Lock["同事务锁读者并复核账户<br/>再锁本人记录，等待后取 UTC"]
     Lock --> Active{"本人记录仍在借？"}
     Active -->|否| Abort["回滚，保持记录和副本"]
     Active -->|是| Time{"借出时间差<br/>在 0 至 10 分钟？"}

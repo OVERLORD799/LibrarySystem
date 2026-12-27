@@ -1,13 +1,13 @@
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Segoe UI, sans-serif","fontSize":"16px","primaryColor":"#EAF1FC","primaryTextColor":"#17324D","primaryBorderColor":"#53759A","lineColor":"#506B82","secondaryColor":"#DBF3E9","tertiaryColor":"#FFF3D9","edgeLabelBackground":"#FFFFFF","actorBkg":"#EAF1FC","actorBorder":"#53759A","actorTextColor":"#17324D","signalColor":"#17324D","signalTextColor":"#17324D","noteBkgColor":"#FFF3D9","noteBorderColor":"#B17A25","noteTextColor":"#684211"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":32,"wrappingWidth":400,"padding":12}}}%%
 flowchart TB
-    Client["LibraryClient.exe · Qt Widgets 与 Qt Network<br/>LoginWindow → ClientController → AuthApi → ApiClient"]
+    Client["LibraryClient.exe · Qt Widgets 与 Qt Network<br/>登录与业务页面 → AuthApi / BusinessApi → ApiClient"]
     subgraph Server[" "]
-        Handler["LibraryServer.exe · 接口层 Handler<br/>AuthHandler 与 HealthHandler · 报文与错误转换"]
-        Service["业务层 · Service<br/>AuthService · 密码验证、身份复核与签发"]
-        Store["数据层 · SqlStore<br/>SqlAuthStore · 参数绑定与本机激活事务"]
-        Handler -->|凭据或持有者令牌| Service
-        Service -->|注入 IAuthStore| Store
-    Service --> Crypto["PasswordHasher<br/>Argon2id"]
+        Handler["LibraryServer.exe · 接口层 Handler<br/>登录、健康、书目、读者、借阅 · 身份与报文转换"]
+        Service["业务层 · Service<br/>AuthService、BookService、ReaderService、LoanService"]
+        Store["数据层 · SqlStore<br/>参数绑定 · 单连接事务 · 写入时重验账户版本"]
+        Handler -->|凭据或会话身份与业务输入| Service
+        Service -->|构造注入对应 Store 接口| Store
+        Service --> Crypto["PasswordHasher<br/>Argon2id"]
         Service --> RAM["SessionRegistry<br/>固定两小时"]
     end
     Client -->|本机 HTTP/1.1 与 JSON| Handler

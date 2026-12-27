@@ -10,7 +10,6 @@ const ext = process.env.MERMAID_PREVIEW_DIR || path.join(os.homedir(), '.vscode'
 const bundle = path.resolve(ext, 'out/svelte/bundle.js');
 const dest = path.resolve(root, 'build/verification/swarm/diagrams');
 const publish = process.argv.includes('--publish');
-const selected = new Set(['auth_sequence', 'er_diagram', 'session_state', 'layers']);
 const reports = path.join(docs, '06_testing/evidence/swarm/diagrams');
 const diagrams = fs.readdirSync(docs, {recursive: true}).filter(f => f.endsWith('.mmd')).sort();
 const required = ['function_structure','layers','p018_modules','er_diagram','auth_sequence',
@@ -72,7 +71,7 @@ async function render(browser, file) {
         console.log(file,'parse OK renderSuccess',Math.ceil(data.width)+'x'+Math.ceil(data.height),
             'node overlaps',data.overlaps.length,'label overflows',data.clipped.length);
         if (data.overlaps.length || data.clipped.length) throw Error(JSON.stringify([data.overlaps,data.clipped]));
-        if (publish && selected.has(name)) fs.writeFileSync(path.join(reports,name+'.png'),png);
+        if (publish) fs.writeFileSync(path.join(reports,name+'.png'),png);
     } finally {await page.close();}
 }
 (async()=>{

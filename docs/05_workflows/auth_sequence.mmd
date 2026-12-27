@@ -42,3 +42,13 @@ sequenceDiagram
         Net-->>Qt: unauthorized
         Qt->>UI: rejectLogin 允许重试
     end
+    opt 主动退出或正常关窗
+        Qt->>Qt: 清除本地身份与定时器，隔离旧响应
+        Qt->>Net: 异步注销，关窗最多等待 1.5 秒
+        Net->>H: POST /api/auth/logout
+        H->>S: logout 校验令牌
+        S->>R: revokeActive 在同一锁内查验与撤销
+        R-->>S: 有效会话只能成功一次
+        S-->>H: 成功或未认证
+        H-->>Net: 200 或 401，不访问数据库
+    end

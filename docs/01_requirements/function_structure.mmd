@@ -1,7 +1,7 @@
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Segoe UI, sans-serif","fontSize":"16px","primaryColor":"#EAF1FC","primaryTextColor":"#17324D","primaryBorderColor":"#53759A","lineColor":"#506B82","secondaryColor":"#DBF3E9","tertiaryColor":"#FFF3D9","edgeLabelBackground":"#FFFFFF","actorBkg":"#EAF1FC","actorBorder":"#53759A","actorTextColor":"#17324D","signalColor":"#17324D","signalTextColor":"#17324D","noteBkgColor":"#FFF3D9","noteBorderColor":"#B17A25","noteTextColor":"#684211"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":32,"wrappingWidth":400,"padding":12}}}%%
 flowchart TB
-    Library["图书管理系统<br/>R2-B 登录、主界面与退出已开放"] --- Admin["系统管理员登录<br/>管理员工作台 · 下列业务待开放"]
-    Library --- Reader["读者登录<br/>读者中心 · 下列业务待开放"]
+    Library["图书管理系统<br/>R4 · 角色登录与退出"] --- Admin["系统管理员登录<br/>管理员工作台"]
+    Library --- Reader["读者登录<br/>读者中心"]
     Admin --- BC["图书类别管理<br/>维护类别名称"]
     Admin --- Book["图书管理<br/>书目与馆藏副本<br/>GUI 批量录入、CSV 导入"]
     Admin --- RC["读者类别管理<br/>最大借阅量与借期"]
@@ -13,7 +13,7 @@ flowchart TB
     RC --- Common
     Profile --- Common
     Loans --- Common
-    Common --- Actions["列表显示<br/>增加、删除、修改、查询"]
+    Common --- Actions["列表显示<br/>增、删、改、查<br/>借阅用撤销与归还保留历史"]
     Common --- Categories["类别显示名称<br/>增改下拉选项来自对应表"]
     Loans --- Terms["按当前类别限额<br/>保存借期与类别快照<br/>撤销不超过 10 分钟"]
     class Library primary

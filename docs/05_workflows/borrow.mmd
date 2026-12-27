@@ -2,7 +2,7 @@
 flowchart TB
     Start["读者提交书目编号"] --> Identity{"有效读者会话？"}
     Identity -->|否| Denied["拒绝，不开启事务"]
-    Identity -->|是| Lock["开启事务，锁定读者<br/>读取当前类别、上限与借期"]
+    Identity -->|是| Lock["开启事务，锁读者并复核账户版本<br/>读取当前类别、上限与借期"]
     Lock --> Count{"符合借阅条件<br/>且仍有名额？"}
     Count -->|是| Claim["按书目条件占用一册<br/>取得实际副本编号"]
     Claim --> Available{"占用恰好一册？"}

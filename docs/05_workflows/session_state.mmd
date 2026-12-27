@@ -6,12 +6,15 @@ stateDiagram-v2
     state "工作区" as Active
     state "本地已退出" as Local
     state "失效并清理" as Invalid
+    state "窗口已关闭" as Closing
     [*] --> Guest
     Guest --> Pending: 提交并禁用表单
     Pending --> Guest: 拒绝、离线或超时
     Pending --> Active: 认证成功
     Active --> Invalid: 到期或复核返回 401
     Active --> Local: 主动退出
+    Active --> Closing: 清本地身份并异步注销
+    Closing --> [*]: 完成或等待 1.5 秒
     Local --> Guest: 异步通知注销结果
     Invalid --> Guest: 提示重新登录
     note right of Active
@@ -21,5 +24,6 @@ stateDiagram-v2
     end note
     note right of Local
         先清身份，可立即重登
+        服务端仅检查并撤销内存会话
         旧响应不会覆盖新用户
     end note

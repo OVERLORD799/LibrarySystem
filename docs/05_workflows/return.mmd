@@ -2,7 +2,7 @@
 flowchart TB
     Start["读者提交归还请求"] --> Owner{"有效读者身份？"}
     Owner -->|否| Deny["拒绝代办"]
-    Owner -->|是| Lock["同一事务先锁读者<br/>再按本人及记录编号锁定借阅"]
+    Owner -->|是| Lock["同事务锁读者并复核账户<br/>再按本人及记录编号锁定借阅"]
     Lock --> Active{"本人记录仍在借？"}
     Active -->|否| Abort["回滚，保持原状态"]
     Active -->|是| Update["条件更新为已归还<br/>写入可信归还时间"]
