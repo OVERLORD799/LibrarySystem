@@ -1,0 +1,76 @@
+=== signed_design_r1.txt (excerpts) ===
+DDL / ER / dictionary: 32 columns, 6 NO ACTION relationships
+DB-12: LibrarySystem_Test_R1 metadata {'C': 10, 'D': 5, 'F': 6, 'PK': 7, 'U': 7, 'UQ': 4, 'V': 1} indexes 19 filtered 3
+Fixture seed {'Accounts': 4, 'BookCategories': 3, 'BookCopies': 6, 'Books': 4, 'Loans': 4, 'ReaderCategories': 3, 'Readers': 3} total 27
+
+=== signed_design_r2a.txt (excerpts) ===
+DDL / ER / dictionary: 37 columns, 6 NO ACTION relationships
+DB-12: LibrarySystem_Test_R2A metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Fixture after {'Accounts': 5, 'BookCategories': 3, 'BookCopies': 10, 'Books': 4, 'Loans': 12, 'ReaderCategories': 4, 'Readers': 4} total 42
+DB-12: LibrarySystem_Test_R2A_Migration metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+DB-12: the two databases have matching definitions: {'columns': 37, 'constraints': 20, 'index parts': 33, 'foreign keys': 6, 'modules': 2}
+
+=== signed_design_migration.txt (excerpts) ===
+DDL / ER / dictionary: 37 columns, 6 NO ACTION relationships
+DB-12: LibrarySystem_Test_R2A_Migration metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Fixture migration {'Accounts': 4, 'BookCategories': 3, 'BookCopies': 6, 'Books': 4, 'Loans': 4, 'ReaderCategories': 3, 'Readers': 3} total 27
+
+=== signed_design_regression.txt (excerpts) ===
+DDL / ER / dictionary: 37 columns, 6 NO ACTION relationships
+DB-12: LibrarySystem_Test_R2B_Regression metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+
+=== signed_design_auth.txt (excerpts) ===
+DDL / ER / dictionary: 38 columns, 6 NO ACTION relationships
+DB-12: LibrarySystem_Test_Integration metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Fixture auth {'Accounts': 5, 'BookCategories': 3, 'BookCopies': 10, 'Books': 4, 'Loans': 8, 'ReaderCategories': 4, 'Readers': 4} total 38
+DB-12: LibrarySystem_Dev metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Fixture auth {'Accounts': 5, 'BookCategories': 3, 'BookCopies': 10, 'Books': 4, 'Loans': 8, 'ReaderCategories': 4, 'Readers': 4} total 38
+DB-12: the two databases have matching definitions: {'columns': 38, 'constraints': 20, 'index parts': 33, 'foreign keys': 6, 'modules': 2}
+
+=== signed_design_dev.txt (excerpts) ===
+DDL / ER / dictionary: 38 columns, 6 NO ACTION relationships
+DB-12: LibrarySystem_Dev metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Fixture auth {'Accounts': 5, 'BookCategories': 3, 'BookCopies': 10, 'Books': 4, 'Loans': 8, 'ReaderCategories': 4, 'Readers': 4} total 38
+DB-12: LibrarySystem_Test_Integration metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Fixture auth {'Accounts': 5, 'BookCategories': 3, 'BookCopies': 10, 'Books': 4, 'Loans': 8, 'ReaderCategories': 4, 'Readers': 4} total 38
+DB-12: the two databases have matching definitions: {'columns': 38, 'constraints': 20, 'index parts': 33, 'foreign keys': 6, 'modules': 2}
+
+=== signed_design_Books.txt (excerpts) ===
+DDL / ER / dictionary: 38 columns, 6 NO ACTION relationships
+DB-12: LibrarySystem_Test_Books metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Original ID ranges intact: {'Accounts': 5, 'BookCategories': 3, 'BookCopies': 10, 'Books': 4, 'Loans': 8, 'ReaderCategories': 4, 'Readers': 4}
+Current rows: {'BookCategories': 10, 'ReaderCategories': 4, 'Books': 18, 'Readers': 4, 'Accounts': 5, 'BookCopies': 7024, 'Loans': 8}
+Loan states: {'BORROWED': '5', 'CANCELLED': '1', 'RETURNED': '2'} Stock total/available: 7024/7019
+PASS seed roles and states, matched accounts, terms, deadlines, occupancy and inventory
+DB-12: LibrarySystem_Dev metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+DB-12: the two databases have matching definitions: {'columns': 38, 'constraints': 20, 'index parts': 33, 'foreign keys': 6, 'modules': 2}
+
+=== signed_design_Readers.txt (excerpts) ===
+DDL / ER / dictionary: 38 columns, 6 NO ACTION relationships
+DB-12: LibrarySystem_Test_Readers metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Original ID ranges intact: {'Accounts': 5, 'BookCategories': 3, 'BookCopies': 10, 'Books': 4, 'Loans': 8, 'ReaderCategories': 4, 'Readers': 4}
+Current rows: {'BookCategories': 3, 'ReaderCategories': 11, 'Books': 4, 'Readers': 7, 'Accounts': 8, 'BookCopies': 10, 'Loans': 8}
+Loan states: {'BORROWED': '5', 'CANCELLED': '1', 'RETURNED': '2'} Stock total/available: 10/5
+PASS seed roles and states, matched accounts, terms, deadlines, occupancy and inventory
+DB-12: LibrarySystem_Dev metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+DB-12: the two databases have matching definitions: {'columns': 38, 'constraints': 20, 'index parts': 33, 'foreign keys': 6, 'modules': 2}
+
+=== signed_design_Loans.txt (excerpts) ===
+DDL / ER / dictionary: 38 columns, 6 NO ACTION relationships
+DB-12: LibrarySystem_Test_Loans metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Original ID ranges intact: {'Accounts': 5, 'BookCategories': 3, 'BookCopies': 10, 'Books': 4, 'Loans': 8, 'ReaderCategories': 4, 'Readers': 4}
+Current rows: {'BookCategories': 12, 'ReaderCategories': 22, 'Books': 31, 'Readers': 4, 'Accounts': 5, 'BookCopies': 28, 'Loans': 115}
+Loan states: {'BORROWED': '5', 'CANCELLED': '36', 'RETURNED': '74'} Stock total/available: 28/23
+PASS seed roles and states, matched accounts, terms, deadlines, occupancy and inventory
+DB-12: LibrarySystem_Dev metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+DB-12: the two databases have matching definitions: {'columns': 38, 'constraints': 20, 'index parts': 33, 'foreign keys': 6, 'modules': 2}
+
+=== signed_design_BusinessE2E.txt (excerpts) ===
+DDL / ER / dictionary: 38 columns, 6 NO ACTION relationships
+DB-12: LibrarySystem_Test_BusinessE2E metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Original ID ranges intact: {'Accounts': 5, 'BookCategories': 3, 'BookCopies': 10, 'Books': 4, 'Loans': 8, 'ReaderCategories': 4, 'Readers': 4}
+Current rows: {'BookCategories': 15, 'ReaderCategories': 20, 'Books': 31, 'Readers': 26, 'Accounts': 27, 'BookCopies': 10207, 'Loans': 71}
+Loan states: {'BORROWED': '5', 'CANCELLED': '17', 'RETURNED': '49'} Stock total/available: 10207/10202
+PASS seed roles and states, matched accounts, terms, deadlines, occupancy and inventory
+DB-12: LibrarySystem_Dev metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+DB-12: the two databases have matching definitions: {'columns': 38, 'constraints': 20, 'index parts': 33, 'foreign keys': 6, 'modules': 2}

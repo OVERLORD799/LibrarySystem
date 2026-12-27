@@ -1,0 +1,27 @@
+=== auth/Debug/http/758a14c894/results.txt ===
+Artifacts build/verification/swarm/auth/Debug/http/758a14c894
+PASS IT-03 empty stdin leaves accounts intact
+Existing active fixture retained. First activation not repeated.
+PASS IT-03 repeated admin/readers blocked; disabled non-sample unchanged
+PASS LibrarySystem_Test_Integration ADMIN=1 READER=2 disabled=2 hashes=3 length=98
+PASS API-03/07 login, account, authenticated health, logout and old token for all 3 identities
+PASS 400 invalid JSON, empty/type/Unicode limits, duplicate/extra identity and 415 MIME checks
+PASS API-04 disabled/unknown/wrong password identical; exact spaces and Unicode
+PASS API-06 missing, invalid, duplicate and unknown bearer rejected
+PASS Content-Length 16383/16384 accepted, all three reject 16385
+PASS chunked 16383/16384 accepted, all three reject 16385
+PASS early 413, no registration, catalog and bulk require a session
+PASS P2-02 login uniqueness and both rows rollback
+PASS API-05 observed and unobserved disable/enable invalidates all prior tokens
+PASS P2-02 rename and restore preserve password and ReaderID, revoke both generations
+PASS IT-12 observed ODBC lock timeout, protected 503, concurrent logout 200/401/401, no revival
+PASS 10 distinct logins serial ms=[439.6, 462.4, 439.5, 390.7, 371.5, 367.0] median=415.1 parallel4 ms=[468.7, 459.6, 459.6, 460.2] wall=469.1
+PASS ODBC connections released
+PASS IT-01 restart invalidates previous session
+PASS missing SQL database fails closed
+PASS E2E-H READER absolute expiry, two sessions, health/logout at 7199999/7200000/7200001 ms
+PASS test clock +7199999/+7200000/+7200001 ms, controlled 500
+PASS LibrarySystem_Test_Integration ADMIN=1 READER=2 disabled=2 hashes=3 length=98
+PASS unchanged loans, copies and inventory
+PASS sanitized server and test logs
+PASS groups=23 requests=160 checked=18 response schemas

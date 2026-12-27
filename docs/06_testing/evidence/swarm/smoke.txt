@@ -1,0 +1,29 @@
+=== signed_smoke_Release.txt ===
+Integration: Release 2026-12-27T19:24:32.9703105+08:00
+ODBC OK: DB_NAME() matched master, SELECT 1 = 1
+ODBC OK: DB_NAME() matched LibrarySystem_Test_Books, SELECT 1 = 1
+GET http://127.0.0.1:62615/api/health HTTP/1.1 200 {"database":"up","status":"ok"}
+Planned or unknown route /api/unregistered-test-path returned 404
+Qt ready exit=0 snapshot=ready.png
+Server confirmed independent HTTP and Qt requests with status 200
+GET http://127.0.0.1:58858/api/health HTTP/1.1 503 {"database":"down","error":{"code":"DB_UNAVAILABLE","message":"数据库暂不可用"},"status":"degraded"}
+Planned or unknown route /api/unregistered-test-path returned 404
+Qt unavailable exit=3 snapshot=unavailable.png
+Server confirmed independent HTTP and Qt requests with status 503
+Qt offline exit=4 snapshot=offline.png
+Invalid port rejected. Negative route check passed. PASS
+
+=== signed_smoke_Debug.txt ===
+Integration: Debug 2026-12-27T19:24:41.9433069+08:00
+ODBC OK: DB_NAME() matched master, SELECT 1 = 1
+ODBC OK: DB_NAME() matched LibrarySystem_Test_Books, SELECT 1 = 1
+GET http://127.0.0.1:54291/api/health HTTP/1.1 200 {"database":"up","status":"ok"}
+Planned or unknown route /api/unregistered-test-path returned 404
+Qt ready exit=0 snapshot=ready.png
+Server confirmed independent HTTP and Qt requests with status 200
+GET http://127.0.0.1:54316/api/health HTTP/1.1 503 {"database":"down","error":{"code":"DB_UNAVAILABLE","message":"数据库暂不可用"},"status":"degraded"}
+Planned or unknown route /api/unregistered-test-path returned 404
+Qt unavailable exit=3 snapshot=unavailable.png
+Server confirmed independent HTTP and Qt requests with status 503
+Qt offline exit=4 snapshot=offline.png
+Invalid port rejected. Negative route check passed. PASS

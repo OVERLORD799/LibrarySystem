@@ -13,7 +13,7 @@
 
 ## 2. 身份与数据范围
 
-健康检查及登录公开。健康检查若显式携带 Authorization，必须复核该会话，身份无效返回 401，数据库故障返回 503，原匿名成功与降级响应不变。其余契约用 `Authorization: Bearer <accessToken>`。登录请求只接收 loginName 和 password。成功后返回 accessToken、tokenType、expiresAt、accountId、role 和 readerId。ADMIN 的 readerId 必为 null。令牌不可预测，服务端内存保存，2 小时固定到期，不自动续期。注销在互斥区判定到期并移除当前内存令牌，不查数据库，并发只有一次成功，服务端重启清空全部会话，账户停用或删除使其全部会话失效。每次验证复核账户、角色与归属，见[认证实现](authentication.md)和[业务流程](../05_workflows/business_flows.md)。所有示例均无法登录。
+健康检查及登录公开。健康检查若显式携带 Authorization，必须复核该会话，身份无效返回 401，数据库故障返回 503，原匿名成功与降级响应不变。其余契约用 `Authorization: Bearer <accessToken>`。登录请求只接收 loginName 和 password。成功后返回 accessToken、tokenType、expiresAt、accountId、role 和 readerId。ADMIN 的 readerId 必为 null。令牌不可预测，服务端内存保存，2 小时固定到期，不自动续期。注销在互斥区判定到期并移除当前内存令牌，不查数据库，并发只有一次成功，服务端重启清空全部会话，账户停用或删除使其全部会话失效。除注销外的受保护操作均复核账户、角色与归属，见[认证实现](authentication.md)和[业务流程](../05_workflows/business_flows.md)。所有示例均无法登录。
 
 | x-permission | 使用范围 |
 | --- | --- |
@@ -81,7 +81,7 @@ Accept: application/json
 
 连通时返回 200 和 `{"database":"up","status":"ok"}`。服务端可达但数据库探测失败时返回 503，错误码为 `DB_UNAVAILABLE`。无 HTTP 响应时客户端显示服务未连接，数据库仍为“未验证”。健康检查只验证连接和只读查询，不证明所有表已存在或业务功能已实现。
 
-### 4.2 待实现的书目和借阅流程
+### 4.2 书目与借阅流程
 
 1. 管理员请求 `GET /api/book-categories?page=1&pageSize=20`，从返回列表选择图书类别。创建书目时可提交以下内容。
 
@@ -127,9 +127,9 @@ Accept: application/json
 1. 必须显式指定 previewOnly。true 只校验并返回 200 与 `{"recordCount":4,"totalCopies":200}`。false 重验全批，在同一事务内逐册生成标识，201 返回 CreatedCopies，按输入顺序展开。GUI 可提交单项预览。服务器不接收原始 CSV。
 2. 每行数量为正整数，故合计不超过 1000 册时自然最多 1000 行。以宽整数逐项累加并提前拒绝超额，不能只校验单行。bookId 必须存在，位置非空白且原值至多 80 个 UTF-16 码元，补充字符占两码元。JSON Schema 的 maxLength 按字符数检查，服务端仍须核对存储长度。重复书目可对应不同位置。
 3. 错误中 recordNumber 是从 1 起的逻辑序号，不包括表头，sourceLine 为原始起始物理行，GUI 用 1，来源本身非法时返回 null。保留原顺序，禁止把行号用作权限或书目标识。格式错误由客户端直接报告。服务端返回字段、位置、原因，不回显整行。预览后书目被移除仍须整批失败。
-4. **P2-03** 当前 [HTTP 适配](../../src/server/infra/http.cpp)全局上限 16384 字节，未开放批次。计划仅批次路由准许 655360 字节（640 KiB），普通 JSON 保持 16384 字节。启用时在读取前检查 Content-Length，分块读取累计实际字节，超限终止并返回 413，拒绝未支持的压缩编码。总上限有限，按路径另设更严格限制，禁止无限制缓冲。
-5. [容量测算](../../tests/verify_openapi.py)以千条单册、两个 10 位整数字段、每位置 80 个“架”、previewOnly=true 模拟紧凑报文。原生 UTF-8 为 318030 字节，全部位置转义为 558030 字节。保守按每码元最多 6 字节、每记录额外 96 字节、外层 64 字节计，1000 × (480 + 96) + 64 = 576064 字节，低于提议值。客户端用紧凑 JSON，不承诺接收任意缩进膨胀。此测算不含 HTTP 头，未验证真实上传。
+4. **P2-03** 仅 `POST /api/copies/batch` 的上限为 655360 字节（640 KiB），其他请求为 16384 字节。[HTTP 适配](../../src/server/infra/http.cpp)在读正文前核对 Content-Length，超限返回 413，拒绝未支持的压缩编码。[CMake](../../cmake/server_dependencies.cmake)在构建目录对锁定版本的 cpp-httplib 生成受限副本，读取正文时对全局和路由预算取较小值，分块传输也按实收字节计。原始缓存不改动，升级依赖须复核此读取点。
+5. [容量测算](../../tests/verify_openapi.py)以千条单册、两个 10 位整数字段、每位置 80 个“架”、previewOnly=true 模拟紧凑报文。原生 UTF-8 为 318030 字节，全部位置转义为 558030 字节。保守按每码元最多 6 字节、每记录额外 96 字节、外层 64 字节计，1000 × (480 + 96) + 64 = 576064 字节，低于批次上限。客户端用紧凑 JSON，不承诺接收任意缩进膨胀。此测算不含 HTTP 头。[边界测试](../../tests/review_cases.py)验证两种传输和全部 36 条路径方法组合的上限前一字节、恰好上限及超出一字节。[图书测试](../../tests/books/http_cases.py)另验真实批次及回滚。
 
 ## 7. 兼容影响
 
-0.2.0 保留 R1 所有路径。读者创建、读者类别写入增加必填数据，读者及借阅返回中的当前类别字段改为 currentReaderCategoryName，借阅返回增加固定历史字段及动态逾期。旧的宽泛撤销失败码收窄为超时码。未来客户端需同步更新序列化、列表列名和错误提示。R1 Qt 只调用未改动的健康接口，无业务调用方需要迁移。
+0.2.0 保留 R1 所有路径。读者创建、读者类别写入增加必填数据，读者及借阅返回中的当前类别字段改为 currentReaderCategoryName，借阅返回增加固定历史字段及动态逾期。旧的宽泛撤销失败码收窄为超时码。R4 的 Qt 客户端已使用现有字段和错误提示。R1 Qt 只调用未改动的健康接口，无业务调用方需要迁移。

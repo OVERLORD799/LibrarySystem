@@ -1,0 +1,146 @@
+=== signed_debug_ctest.txt ===
+Test project C:/Users/39905/Desktop/projects/library_system/build/msvc-x64
+      Start  6: auth_service
+      Start  4: auth_password
+      Start 10: readers_service
+      Start  9: books_replies
+ 1/14 Test  #9: books_replies ....................   Passed    0.04 sec
+      Start  8: books_csv
+ 2/14 Test  #8: books_csv ........................   Passed    0.03 sec
+      Start  7: books_service
+ 3/14 Test  #7: books_service ....................   Passed    0.02 sec
+      Start 11: loans_permissions
+ 4/14 Test #11: loans_permissions ................   Passed    0.02 sec
+      Start  3: business_infra
+ 5/14 Test  #3: business_infra ...................   Passed    0.02 sec
+      Start  2: module_contracts
+ 6/14 Test  #2: module_contracts .................   Passed    0.02 sec
+      Start  5: auth_sessions
+ 7/14 Test  #5: auth_sessions ....................   Passed    0.03 sec
+      Start 12: loans_borrow
+ 8/14 Test #12: loans_borrow .....................   Passed    0.01 sec
+      Start 13: loans_closing
+ 9/14 Test #13: loans_closing ....................   Passed    0.01 sec
+      Start 14: loans_recovery
+10/14 Test #14: loans_recovery ...................   Passed    0.01 sec
+      Start  1: health_service
+11/14 Test  #1: health_service ...................   Passed    0.02 sec
+12/14 Test #10: readers_service ..................   Passed    1.35 sec
+13/14 Test  #4: auth_password ....................   Passed    5.77 sec
+14/14 Test  #6: auth_service .....................   Passed    5.90 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Total Test time (real) =   5.91 sec
+
+=== signed_release_ctest.txt ===
+Test project C:/Users/39905/Desktop/projects/library_system/build/msvc-x64
+      Start  6: auth_service
+      Start  4: auth_password
+      Start 10: readers_service
+      Start  9: books_replies
+ 1/14 Test  #9: books_replies ....................   Passed    0.04 sec
+      Start  8: books_csv
+ 2/14 Test  #8: books_csv ........................   Passed    0.03 sec
+      Start  7: books_service
+ 3/14 Test  #7: books_service ....................   Passed    0.02 sec
+      Start 11: loans_permissions
+ 4/14 Test #11: loans_permissions ................   Passed    0.02 sec
+      Start  3: business_infra
+ 5/14 Test  #3: business_infra ...................   Passed    0.03 sec
+      Start  2: module_contracts
+ 6/14 Test  #2: module_contracts .................   Passed    0.02 sec
+      Start  5: auth_sessions
+ 7/14 Test  #5: auth_sessions ....................   Passed    0.02 sec
+      Start 12: loans_borrow
+ 8/14 Test #12: loans_borrow .....................   Passed    0.01 sec
+      Start 14: loans_recovery
+ 9/14 Test #14: loans_recovery ...................   Passed    0.01 sec
+      Start 13: loans_closing
+10/14 Test #13: loans_closing ....................   Passed    0.01 sec
+      Start  1: health_service
+11/14 Test  #1: health_service ...................   Passed    0.02 sec
+12/14 Test #10: readers_service ..................   Passed    1.54 sec
+13/14 Test  #4: auth_password ....................   Passed    6.28 sec
+14/14 Test  #6: auth_service .....................   Passed    6.35 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Total Test time (real) =   6.36 sec
+
+=== signed_clean_ctest.txt ===
+Test project C:/Users/39905/Desktop/projects/library_system/build/verification/swarm/signed_clean
+      Start  1: health_service
+      Start  2: module_contracts
+      Start  3: business_infra
+      Start  4: auth_password
+ 1/14 Test  #1: health_service ...................   Passed    0.52 sec
+ 2/14 Test  #2: module_contracts .................   Passed    0.42 sec
+      Start  5: auth_sessions
+      Start  6: auth_service
+ 3/14 Test  #3: business_infra ...................   Passed    0.30 sec
+      Start  7: books_service
+ 4/14 Test  #5: auth_sessions ....................   Passed    0.21 sec
+      Start  8: books_csv
+ 5/14 Test  #7: books_service ....................   Passed    0.37 sec
+      Start  9: books_replies
+ 6/14 Test  #8: books_csv ........................   Passed    0.29 sec
+      Start 10: readers_service
+ 7/14 Test  #9: books_replies ....................   Passed    0.24 sec
+      Start 11: loans_permissions
+ 8/14 Test #11: loans_permissions ................   Passed    0.20 sec
+      Start 12: loans_borrow
+ 9/14 Test #12: loans_borrow .....................   Passed    0.01 sec
+      Start 13: loans_closing
+10/14 Test #13: loans_closing ....................   Passed    0.02 sec
+      Start 14: loans_recovery
+11/14 Test #14: loans_recovery ...................   Passed    0.01 sec
+12/14 Test #10: readers_service ..................   Passed    1.22 sec
+13/14 Test  #4: auth_password ....................   Passed    4.75 sec
+14/14 Test  #6: auth_service .....................   Passed    4.69 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Total Test time (real) =   5.23 sec
+
+=== pure_server_ctest.txt ===
+Test project C:/Users/39905/Desktop/projects/library_system/build/verification/swarm/pure_server
+      Start  1: health_service
+      Start  2: module_contracts
+      Start  3: business_infra
+ 1/12 Test  #1: health_service ...................   Passed    0.32 sec
+ 2/12 Test  #2: module_contracts .................   Passed    0.21 sec
+      Start  4: auth_password
+      Start  5: auth_sessions
+ 3/12 Test  #3: business_infra ...................   Passed    0.22 sec
+      Start  6: auth_service
+ 4/12 Test  #5: auth_sessions ....................   Passed    0.01 sec
+      Start  7: books_service
+ 5/12 Test  #7: books_service ....................   Passed    0.11 sec
+      Start  8: readers_service
+ 6/12 Test  #8: readers_service ..................   Passed    1.22 sec
+      Start  9: loans_permissions
+ 7/12 Test  #9: loans_permissions ................   Passed    0.36 sec
+      Start 10: loans_borrow
+ 8/12 Test #10: loans_borrow .....................   Passed    0.01 sec
+      Start 11: loans_closing
+ 9/12 Test #11: loans_closing ....................   Passed    0.01 sec
+      Start 12: loans_recovery
+10/12 Test #12: loans_recovery ...................   Passed    0.01 sec
+11/12 Test  #4: auth_password ....................   Passed    5.66 sec
+12/12 Test  #6: auth_service .....................   Passed    5.66 sec
+
+100% tests passed, 0 tests failed out of 12
+
+Total Test time (real) =   6.09 sec
+
+=== signed_only_ctest.txt ===
+Test project C:/Users/39905/Desktop/projects/library_system/build/verification/swarm/client_final
+    Start 1: books_csv
+1/2 Test #1: books_csv ........................   Passed    0.03 sec
+    Start 2: books_replies
+2/2 Test #2: books_replies ....................   Passed    0.03 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.06 sec

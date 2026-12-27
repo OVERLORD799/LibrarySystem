@@ -1,0 +1,175 @@
+=== merge_books_auth.txt (excerpts) ===
+Artifacts build/verification/swarm/auth/Release/http/9527cfb520
+PASS groups=22 requests=152 checked=18 response schemas
+
+=== merge_books_Books.txt (excerpts) ===
+Artifacts build/verification/swarm/Books/Release/http_770470b337
+PASS groups=10 requests=181 response schemas=79
+
+=== merge_books_contract.txt (excerpts) ===
+OpenAPI 3.1: 19 paths, 36 operations, 37 schemas, 397 parameter/body examples validated
+
+=== merge_books_ctest.txt (excerpts) ===
+100% tests passed, 0 tests failed out of 7
+
+=== merge_books_build.log (excerpts) ===
+  LibraryClient.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryClient.exe
+  LibraryServer.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryServer.exe
+
+=== merge_readers_auth.txt (excerpts) ===
+Artifacts build/verification/swarm/auth/Release/http/ed3c9a733c
+PASS groups=22 requests=152 checked=18 response schemas
+
+=== merge_readers_contract.txt (excerpts) ===
+OpenAPI 3.1: 19 paths, 36 operations, 37 schemas, 409 parameter/body examples validated
+
+=== merge_readers_ctest.txt (excerpts) ===
+100% tests passed, 0 tests failed out of 8
+
+=== merge_readers_Readers.txt (excerpts) ===
+Artifacts build/verification/swarm/Readers/Release/http_a6f6df7b94
+PASS groups=12 requests=171 response schemas=61
+
+=== merge_readers_build.log (excerpts) ===
+  LibraryClient.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryClient.exe
+  LibraryServer.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryServer.exe
+
+=== merge_loans_auth.txt (excerpts) ===
+Artifacts build/verification/swarm/auth/Release/http/d4caa18526
+PASS groups=22 requests=152 checked=18 response schemas
+
+=== merge_loans_contract.txt (excerpts) ===
+OpenAPI 3.1: 19 paths, 36 operations, 37 schemas, 421 parameter/body examples validated
+
+=== merge_loans_ctest.txt (excerpts) ===
+100% tests passed, 0 tests failed out of 12
+
+=== merge_loans_Loans.txt (excerpts) ===
+Artifacts build/verification/swarm/Loans/Release/http_237f65a7ac
+PASS groups=15 requests=138 response schemas=37
+
+=== merge_loans_build.log (excerpts) ===
+  LibraryClient.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryClient.exe
+  LibraryServer.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryServer.exe
+
+=== ui_loans_auth.txt (excerpts) ===
+Artifacts build/verification/swarm/auth/Release/http/53d555c395
+PASS groups=22 requests=152 checked=18 response schemas
+
+=== ui_loans_contract.txt (excerpts) ===
+OpenAPI 3.1: 19 paths, 36 operations, 37 schemas, 421 parameter/body examples validated
+
+=== ui_loans_ctest.txt (excerpts) ===
+100% tests passed, 0 tests failed out of 12
+
+=== ui_loans_Loans.txt (excerpts) ===
+Artifacts build/verification/swarm/Loans/Release/http_00b6817b9c
+PASS groups=15 requests=138 response schemas=37
+
+=== ui_loans_build.log (excerpts) ===
+  LibraryServer.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryServer.exe
+  LibraryClient.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryClient.exe
+
+=== ui_books_auth.txt (excerpts) ===
+Artifacts build/verification/swarm/auth/Release/http/3bb0381091
+PASS groups=22 requests=152 checked=18 response schemas
+
+=== ui_books_Books.txt (excerpts) ===
+Artifacts build/verification/swarm/Books/Release/http_1892a3b500
+PASS groups=10 requests=181 response schemas=79
+
+=== ui_books_contract.txt (excerpts) ===
+OpenAPI 3.1: 19 paths, 36 operations, 37 schemas, 421 parameter/body examples validated
+
+=== ui_books_ctest.txt (excerpts) ===
+100% tests passed, 0 tests failed out of 13
+
+=== ui_books_build.log (excerpts) ===
+  LibraryServer.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryServer.exe
+  LibraryClient.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryClient.exe
+
+=== ui_readers_auth.txt (excerpts) ===
+Artifacts build/verification/swarm/auth/Release/http/5bc2d0863a
+PASS groups=22 requests=152 checked=18 response schemas
+
+=== ui_readers_contract.txt (excerpts) ===
+OpenAPI 3.1: 19 paths, 36 operations, 37 schemas, 421 parameter/body examples validated
+
+=== ui_readers_ctest.txt (excerpts) ===
+100% tests passed, 0 tests failed out of 13
+
+=== ui_readers_Readers.txt (excerpts) ===
+Artifacts build/verification/swarm/Readers/Release/http_9f0fe322e7
+PASS groups=12 requests=171 response schemas=61
+
+=== ui_readers_build.log (excerpts) ===
+  LibraryServer.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryServer.exe
+  LibraryClient.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryClient.exe
+
+=== merge_qa_auth.txt (excerpts) ===
+Artifacts build/verification/swarm/auth/Release/http/87533844c5
+PASS groups=23 requests=160 checked=18 response schemas
+
+=== merge_qa_BusinessE2E.txt (excerpts) ===
+Artifacts build/verification/swarm/BusinessE2E/Release/http_3a6e7b1953
+PASS groups=8 requests=143 response schemas=73
+
+=== merge_qa_contract.txt (excerpts) ===
+OpenAPI 3.1: 19 paths, 36 operations, 37 schemas, 421 parameter/body examples validated
+
+=== merge_qa_ctest.txt (excerpts) ===
+100% tests passed, 0 tests failed out of 13
+
+=== merge_qa_build.log (excerpts) ===
+  LibraryServer.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryServer.exe
+  LibraryClient.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryClient.exe
+
+=== review_loans_auth.txt (excerpts) ===
+Artifacts build/verification/swarm/auth/Release/http/0f3a0a2832
+PASS groups=23 requests=160 checked=18 response schemas
+
+=== review_loans_contract.txt (excerpts) ===
+OpenAPI 3.1: 19 paths, 36 operations, 37 schemas, 421 parameter/body examples validated
+
+=== review_loans_ctest.txt (excerpts) ===
+100% tests passed, 0 tests failed out of 13
+
+=== review_loans_Loans.txt (excerpts) ===
+Artifacts build/verification/swarm/Loans/Release/http_1ad666a1da
+PASS groups=16 requests=140 response schemas=37
+
+=== review_loans_build.log (excerpts) ===
+  LibraryServer.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryServer.exe
+  LibraryClient.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryClient.exe
+
+=== review_books_auth.txt (excerpts) ===
+Artifacts build/verification/swarm/auth/Release/http/319ef33f73
+PASS groups=23 requests=160 checked=18 response schemas
+
+=== review_books_Books.txt (excerpts) ===
+Artifacts build/verification/swarm/Books/Release/http_d598bed4bf
+PASS groups=10 requests=181 response schemas=79
+
+=== review_books_contract.txt (excerpts) ===
+OpenAPI 3.1: 19 paths, 36 operations, 37 schemas, 421 parameter/body examples validated
+
+=== review_books_ctest.txt (excerpts) ===
+100% tests passed, 0 tests failed out of 14
+
+=== review_books_build.log (excerpts) ===
+  LibraryServer.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryServer.exe
+  LibraryClient.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryClient.exe
+
+=== review_relay_auth.txt (excerpts) ===
+Artifacts build/verification/swarm/auth/Release/http/ac2fe9d90a
+PASS groups=23 requests=160 checked=18 response schemas
+
+=== review_relay_contract.txt (excerpts) ===
+OpenAPI 3.1: 19 paths, 36 operations, 37 schemas, 421 parameter/body examples validated
+
+=== review_relay_ctest.txt (excerpts) ===
+100% tests passed, 0 tests failed out of 14
+
+=== review_relay_build.log (excerpts) ===
+  LibraryServer.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryServer.exe
+  LibraryClient.vcxproj -> C:\Users\39905\Desktop\projects\library_system\build\swarm\bin\Release\LibraryClient.exe

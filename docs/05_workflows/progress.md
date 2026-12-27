@@ -1,6 +1,20 @@
 # 项目进度与阶段记录
 
-**R2-B · 已完成本机认证联调，等待独立审查。** 交接入口为[运行说明和验证报告](../06_testing/round2b_verification.md)、[测试用例](../06_testing/test_cases.md)与[分支流程](git_workflow.md)。main 和 v0.2.0 保留已审查的 R2-A，开发分支为 feature/auth。
+**R4 · 集成分支待负责人审查。** [验收报告](../06_testing/swarm_verification.md) · [缺陷清单](../06_testing/swarm_defects.md) · [协作看板](swarm_board.md) · [复现说明](development_environment.md) · [分支流程](git_workflow.md)
+
+## R2-C 至 R4 · 2026-12-27
+
+| 阶段 | 已交付工作 | 核查入口 |
+| --- | --- | --- |
+| R2-C | 脱离数据库的原子注销、结构化 ODBC 错误、异步限时关窗、公共路由、网络和分页、四个隔离库 | [认证](../04_interfaces/authentication.md)、[模块契约](../04_interfaces/module_interfaces.md) |
+| R3-A | 16 个图书操作。书目、类别、库存、单册、数量批次及 CSV 预览和提交 | [图书](../../src/server/books/)、[用例](../../tests/books/) |
+| R3-B | 10 个读者操作。类别规则、资料、同步开户、改号与历史保护 | [读者](../../src/server/readers/)、[用例](../../tests/readers/) |
+| R3-C | 7 个借阅操作。本人借还撤销和查询、期限快照、库存一致性、管理员只读 | [借阅](../../src/server/loans/)、[用例](../../tests/loans/) |
+| R3-D 与 R4 | 独立 A 至 H 串联 36 个操作，真实 HTTP、双连接 SQL、Windows Qt 和正式程序分开取证。逐项见验收报告 | [独立验收](../../tests/e2e/)、[原编号](../06_testing/test_cases.md) |
+
+本机 Windows 通过 50 项范围内验收及 8 个独立跨模块场景。原 80 项用例中 75 项 PASS，1 项 PARTIAL，4 项 NOT RUN。详细范围见[逐项用例](../06_testing/test_cases.md)。应用源码至 a1426e3，补充编辑框验证至 a37ad8f。
+
+保留 main 和 v0.2.0 的 08ce266、feature/auth 的 da78bd0 及各工作树。当前为 integration/business。未推送、未合入主分支、未制作课程备份及提交包。以下各阶段内容反映对应交付时点。
 
 ## R2-B · 2026-12-27
 

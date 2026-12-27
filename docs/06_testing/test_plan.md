@@ -1,32 +1,34 @@
-# R2-B 测试计划
+# R4 集成测试计划
 
-[用例状态](test_cases.md) · [追踪矩阵](../01_requirements/traceability_matrix.md) · [复现命令](../05_workflows/development_environment.md) · [交付报告](round2b_verification.md)
+[用例状态](test_cases.md) · [追踪矩阵](../01_requirements/traceability_matrix.md) · [复现命令](../05_workflows/development_environment.md) · [交付报告](swarm_verification.md)
 
-本轮验收从真实 Qt 账号输入到 SQL Server 认证，再到角色主页、注销及重新登录。只有健康检查、登录和退出注册为 HTTP 操作。管理和 CSV 仍按后续计划记录。数据库事务演练不代替业务接口测试。
+本轮界面、HTTP、C++ 业务和 SQL 独立核对。保留 80 项原编号，新增独立场景 A 至 H 和 AC-01 至 AC-50 验收矩阵。测试顺序为构建、单元、SQL、真实 API、Qt、端到端、独立审查与回归。
 
 ## 1. 分层与判定
 
 | 范围 | 证据与检查 | 不覆盖的内容 |
 | --- | --- | --- |
 | BUILD、UNIT | MSVC 双配置、全新目录、单目标构建、dumpbin 依赖、健康服务及契约测试 | 编译不能证明业务行为 |
-| UT | [认证单测](../../tests/auth_test.cpp)运行真实 libsodium，隔离 Store，测试注入时钟、停删、多会话和并发 | 不使用真实数据库，也未人为阻断随机源 |
+| UT | [认证](../../tests/auth_test.cpp)、[图书](../../tests/books/)、[读者](../../tests/readers/)、[借阅](../../tests/loans/)验证密码、状态、边界、授权、异常响应、事务协议与 CSV | 替身只供单元测试，须另验真实服务和数据 |
 | ODBC、CFG、HTTP | [基础联调](../../tests/smoke.ps1)切换数据库和端口，区分 200、503、离线与 404 | 只读探测不能证明业务表完整 |
 | DB | [结构、约束与双连接](../../tests/database.ps1)验证回滚、限制、状态、库存与实际锁等待 | 使用独立副本，不运行历史库写迁移 |
-| API、IT | [认证套件](../../tests/run_integration.ps1)启动真实进程。核对协议、身份、错误、并发、会话复核与连接释放。对照 [OpenAPI](../04_interfaces/openapi.yaml) 逐响应校验 | 过期、异常注入使用[专用测试进程](../../tests/auth_clock_server.cpp)。未开放的业务路由不能用 404 冒充业务成功 |
-| UI、E2E | [Qt Test](../../tests/gui_driver.cpp)操纵真实控件与网络，检查长中文、焦点、禁用、两类菜单、截图、离线恢复、超时和跨用户迟到响应。[正式版桌面](../../tests/release_desktop.ps1)另用 Windows UI Automation 操作 Dev | 进程缩放与可用区域模拟不能替代两种实体屏幕和人工闪烁检查 |
+| API、IT | [认证套件](../../tests/run_integration.ps1)、[业务套件](../../tests/run_business.ps1)和[全操作对照](../../tests/review_cases.py)验证 OpenAPI、权限、故障、真实锁等待及回滚 | 不把传输 200 当作数据库一致性证据 |
+| UI、E2E | [Windows Qt](../../tests/gui_driver.cpp)、[业务控件](../../tests/business_gui_driver.cpp)、[离屏](../../tests/readers/qt_driver.cpp)与[正式版](../../tests/release_desktop.ps1)分别执行。[独立 A 至 H](../../tests/e2e/cases.md)在真实服务和另一个 SQL 连接核对 | Qt 模拟工作区不等同于两种物理显示器的人工测试 |
 | DOC、GIT | 核对链接、图形、需求与用例双向关系，检查 Git 树、候选文件、历史对象和忽略规则，另看截图 | 不保证规则能识别所有未知格式的秘密 |
 
-PASS 只用于在所列范围有实际通过证据的用例。FAIL 为运行后不符合预期。BLOCKED 记录实际阻碍。NOT RUN 为本轮未执行。PLANNED 留给后续版本。AC 的部分满足项另标 PARTIAL，不用 PLANNED。不同运行组、请求数、断言数与用例数分别计数。
+按实际结果使用 PASS、FAIL、PARTIAL、BLOCKED 和 NOT RUN。一个编号需要多个条件时逐项验证，明确实际范围。修正后重跑原条件并保留初次失败。不同配置、观测层、脚本分组和网络请求不直接相加。
 
 ## 2. 数据和重复执行
 
-- LibrarySystem_Dev 用于人工调试、只读身份验证与正式窗口复测。Integration 首次激活并发管理员和两个样例读者，随后只验证不可覆盖。两个库的随机凭据按当前用户分别保护，严禁日志、参数或截图暴露密码、摘要和令牌。注销、改号还原和停启后可重复运行。自动测试会改变 Integration 的账户版本，不并行运行第二组写入。
-- `LibrarySystem_Test_R2B_Regression` 只接受 round2a 与 round2a-seed，全部禁用、无摘要。DB-08 检查借后 599000、600000、600001 毫秒。DB-09 用 2026-11-15T10:00:00.000Z 的固定投影。DB-11 分开验证正常千册主动回滚与仅第二行特定外键失败。DB-14 检查 smallint 两端及溢出。
-- 独立连接提交前观察锁等待，再检查输赢双方与最终状态。每轮保留两条归还、一条合法撤销历史，不清库，标识允许跳号。原 R2-A 历史库的只读后置检查仍限两条归还一组。中断时保留现场，先核对事务和副本，不以重跑覆盖历史。
+- Dev 只读验证和正式窗口复测。Integration 临时改号、停启再还原，账户版本会变化。首次并发激活要求尚未启用的预置身份，已激活后仅重跑禁止覆盖和空输入，不重置。四个业务专库分别保存当前用户受保护的凭据，开发、认证和业务库不混用。
+- 仅 Books、Readers、Loans、BusinessE2E 四个指定库执行业务写测试。每一库单独核对版本、样例标记与账号，真实进程使用动态回环端口。不同库可并发，同库串行，桌面串行。时间边界用独立测试进程模拟时钟，服务端协议不接受客户端传时刻。
+- BusinessE2E 的 SQL 竞争演练先观察双连接锁等待，再核对胜负结果，保留两笔归还及一笔撤销。独立 [HTTP 竞争](../../tests/loans/concurrency.py)检查不同连接确实等待，分别验证副本、额度和终结。其他集成测试按批新增记录，业务历史不清空。结束用 `check_design.py --database 库名 --fixture business` 核对原始主键范围、规则、账户与库存。中断时保留现场。
 - 旧阶段沿用[原标签](../../tests/baselines.json)检查文档、声明和数据。DB-06 的写入演练仅见[R2-A 原记录](round2a_verification.md)。本轮只读对照迁移结果，不能视作重新执行了写入演练。
 
 ## 3. 人工复核与停止
 
 在两种目标分辨率下分别设置 100%、125%、150% 缩放，检查中文、焦点、悬停、拖动与页面切换。先用管理员错误密码，再正确登录、逐页返回并退出。接着换读者登录，确认不显示管理入口。可停止脚本实例、检查远端未确认提示，再重启登录。不要在截图或反馈里保留密码或令牌。
 
-记录 AC-01 至 AC-27 的证据及限制，检查本地提交。停在 feature/auth，待独立审查后另行授权。
+执行 [check_swarm.py](../../tests/check_swarm.py) 可只读复核 R4 静态报告、操作记录、截图与全库行数。加 `--compare-local` 另读原机保留的业务、认证及构建日志，加 `--check-index` 核对交付文件清单与当前暂存树。
+
+记录 [50 项验收](swarm_verification.md)、[缺陷与回归](swarm_defects.md)及运行证据。停在 integration/business，由负责人独立审查。正式课程报告、备份恢复和提交包另行授权。

@@ -60,7 +60,11 @@ def check_docs(base):
                 assert '未实现' in entry[-1], entry
             forward.update((entry[0], case) for case in tests)
         for row in cases:
-            assert len(row) == 9 and all(row), row
+            assert len(row) == (12 if base.name == 'R4' else 9) and all(row), row
+            if base.name == 'R4':
+                assert re.fullmatch(r'(?:\[[^\]]+\]\([^)]+\)\s*)+', row[-2]), row
+                if row[-1] == 'PASS':
+                    assert '(evidence/swarm/' in row[-2], row
             assert row[-1] in {'PASS', 'FAIL', 'PLANNED', 'BLOCKED', 'NOT RUN', 'PARTIAL'}, row
             reverse.update((req, row[0]) for req in row[1].split('、'))
         assert forward == reverse, forward ^ reverse
@@ -72,6 +76,9 @@ def check_docs(base):
             prior = rows(Baseline('R2-A' if base.name == 'R2-B' else 'R2-B').read(TEST / 'test_cases.md'), CASE)
             old_links = {(req, row[0]) for row in prior for req in row[1].split('、')}
             assert old_links <= forward, old_links - forward
+            if base.name == 'R4':
+                assert {r[0] for r in prior} <= {r[0] for r in cases}
+                assert len(cases) >= 80 and len(forward) >= 261
             for key, *rest in entries:
                 if key in ('FR-001','FR-007','FR-008'):
                     assert rest[-1].startswith('已实现'), key

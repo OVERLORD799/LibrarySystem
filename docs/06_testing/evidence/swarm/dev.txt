@@ -1,0 +1,7 @@
+=== auth/Release/dev/643bfce2f7/results.txt ===
+Artifacts build/verification/swarm/auth/Release/dev/643bfce2f7
+PASS LibrarySystem_Dev ADMIN=1 READER=2 disabled=2 hashes=3 length=98
+PASS API-03/07 login, account, authenticated health, logout and old token for all 3 identities
+PASS unchanged loans, copies and inventory
+PASS sanitized server and test logs
+PASS groups=4 requests=13 checked=4 response schemas

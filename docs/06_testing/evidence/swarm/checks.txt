@@ -1,0 +1,48 @@
+R4 pre-commit verification. Candidate files staged on integration/business, base of documentation commit a37ad8f.
+Git history counts below are prior to committing the final report. Current results can be checked with the same scripts.
+
+=== python -B ../library_system_auth_audit/tests/check_git.py --r2b [signed_original_git.txt] ===
+Ignore probes 21 excluded, 5 retained. Index 179, untracked 0, candidate paths 179, PNG files for visual review 29. No credential matches.
+R2-B: main = v0.2.0 = 08ce2665e40bd8f190d5555103f01fad0bbae41f, both parents and reviewed tree verified. 112 initial paths retained, 27 unchanged. 147 historical R2-B blobs checked. No feature merges or remotes.
+GIT-01 PASS
+
+=== python tests/check_design.py --stage R2-B --database LibrarySystem_Test_Integration --fixture auth --compare-database LibrarySystem_Dev [signed_design_auth.txt] ===
+DDL / ER / dictionary: 38 columns, 6 NO ACTION relationships
+DB-12: LibrarySystem_Test_Integration metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Fixture auth {'Accounts': 5, 'BookCategories': 3, 'BookCopies': 10, 'Books': 4, 'Loans': 8, 'ReaderCategories': 4, 'Readers': 4} total 38
+DB-12: LibrarySystem_Dev metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Fixture auth {'Accounts': 5, 'BookCategories': 3, 'BookCopies': 10, 'Books': 4, 'Loans': 8, 'ReaderCategories': 4, 'Readers': 4} total 38
+DB-12: the two databases have matching definitions: {'columns': 38, 'constraints': 20, 'index parts': 33, 'foreign keys': 6, 'modules': 2}
+Decisions: 22 P1=10. Trace links: 261 cases: {'PASS': 52, 'NOT RUN': 2, 'PLANNED': 26}
+DOC-01: 26 Markdown files, 722 local links/images, 31 unique requirements, 3 draw.io pages (XML/references)
+
+=== python tests/verify_openapi.py --stage R2-A --compare-stage R1 [prior_api_r2a.txt (excerpts)] ===
+OpenAPI 3.1: 19 paths, 36 operations, 37 schemas, 371 parameter/body examples validated
+Six invalid request/response examples rejected by schema
+P1: 31 additional negative checks, ISBN variants, UTC terms, SQL/C++ fields and errors matched
+API-02: 1000 records, UTF-8=318030, escaped=558030, budget=655360 bytes
+
+=== python tests/verify_openapi.py --stage R2-B --compare-stage R2-A [prior_api_r2b.txt (excerpts)] ===
+OpenAPI 3.1: 19 paths, 36 operations, 37 schemas, 380 parameter/body examples validated
+Six invalid request/response examples rejected by schema
+P1: 31 additional negative checks, ISBN variants, UTC terms, SQL/C++ fields and errors matched
+API-02: 1000 records, UTF-8=318030, escaped=558030, budget=655360 bytes
+
+=== python -B tests/check_design.py [ready_docs_final.txt] ===
+DDL / ER / dictionary: 38 columns, 6 NO ACTION relationships
+Decisions: 22 P1=10. Trace links: 261 cases: {'PASS': 75, 'NOT RUN': 4, 'PARTIAL': 1}
+DOC-01: 29 Markdown files, 1528 local links/images, 31 unique requirements, 3 draw.io pages (XML/references)
+
+=== python -B tests/check_git.py --business [ready_git_final.txt] ===
+Ignore probes 21 excluded, 5 retained. Index 340, untracked 0, candidate paths 340, PNG files for visual review 69. No credential matches.
+Business: main/v0.2.0 and feature/auth verified, 179 paths retained, 47 protected, 382 historical blobs checked. No remotes.
+GIT-01 PASS
+
+=== python -B tests/check_swarm.py --compare-local --check-index [ready_report_final.txt] ===
+12 sections, 50 decisions, 80 cases (75 PASS, 1 PARTIAL, 4 NOT RUN), 12 verified fixes.
+36 API operations matched, 8 end-to-end cases, 1067 requests and 259 operation/status pairs.
+10 SQL count snapshots, 4 business database tables, loan states and inventory matched.
+28 Qt PNG files and links. All byte-identical to the originals.
+Original text records and ordered excerpts matched: 133
+File list matches the index: 246
+R4 evidence cross-check PASS

@@ -1,6 +1,6 @@
 # 服务端 C++ 模块接口契约
 
-[OpenAPI](openapi.yaml) 定义传输的 JSON，以下头文件定义进程内类型。C++17 编译只检查接口和依赖，不为待实现操作返回虚假成功。auth 和 health 已通过服务端实际调用，见[认证实现](authentication.md)。books、readers、loans 的 Handler 和 SqlStore 为前置声明，Service 与 Store 为签名。按 [P0-17](../02_architecture/p017_layers.md) 和 [P0-18](../02_architecture/p018_modules.md) 在同一服务端进程装配。
+[OpenAPI](openapi.yaml) 定义传输的 JSON，以下头文件定义进程内类型。[主程序](../../src/server/main.cpp)在同一服务进程装配 auth、health、books、readers、loans 的具体 Handler、Service 和 Store。按 [P0-17](../02_architecture/p017_layers.md) 和 [P0-18](../02_architecture/p018_modules.md) 分离业务、数据及传输依赖。36 个操作的运行结果见[业务验收](../06_testing/swarm_verification.md)。
 
 ## 1. 共用约定
 
@@ -8,17 +8,17 @@
 
 `Result<T>` 是 `std::variant<T, Failure>`，无数据的成功为 Done。单条目标不存在返回 notFound。服务层返回可识别的 ErrorCode，Handler 按[错误表](error_codes.md)映射。接口层不得把异常原文或 SQL 消息写入 JSON。服务端将内部嵌套的 BookInput、ReaderInput、PageRequest 展开为 OpenAPI 字段，把图书类别的 Category.categoryId 映射成 bookCategoryId，将 ReaderCategory.rules 展开为 categoryName 和两项规则。Session 展开 principal 并由接口层补 tokenType=Bearer。
 
-每个待实现操作的 operationId 对应一个同名 Service 方法。受保护操作先由接口层通过 AuthService.authenticate 解析令牌，得到 Principal，再由目标 Service 核查角色与数据范围。不得把请求体反序列化为 Principal。Service 不接触 Qt、HTTP、JSON、连接串或 ODBC 句柄。
+33 个业务 operationId 各对应同名 Service 方法。受保护操作先由接口层通过 AuthService.authenticate 解析令牌，得到 Principal，再由目标 Service 核查角色与数据范围。不得把请求体反序列化为 Principal。Service 不接触 Qt、HTTP、JSON、连接串或 ODBC 句柄。注销只检查令牌格式、内存映射和固定期限，见[认证实现](authentication.md)。
 
 ## 2. 装配与依赖
 
 | 路由组 | 接口层构造依赖 | 业务层构造依赖 | 数据层与边界 |
 | --- | --- | --- | --- |
-| auth（已实现） | AuthHandler(AuthService&) | AuthService(IAuthStore&, SessionRegistry&, const PasswordHasher&, Clock = utcNow) | SqlAuthStore 读取账户、版本及绑定，条件更新预置身份 |
+| auth | AuthHandler(AuthService&) | AuthService(IAuthStore&, SessionRegistry&, const PasswordHasher&, Clock = utcNow) | SqlAuthStore 读取账户、版本及绑定，条件更新预置身份 |
 | books | BookHandler(BookService&, AuthService&) | BookService(IBookStore&) | SqlBookStore 维护图书类别、书目和副本位置，读取动态库存 |
 | readers | ReaderHandler(ReaderService&, AuthService&) | ReaderService(IReaderStore&, AuthService&) | SqlReaderStore 维护读者类别与资料，单事务建档开户或清理无历史资料与其账户 |
 | loans | LoanHandler(LoanService&, AuthService&) | LoanService(ILoanStore&) | SqlLoanStore 创建独占的 ILoanTransaction，关联读者、书目和借阅数据 |
-| health（已实现） | HealthHandler(const HealthService&, AuthService&) | HealthService(const IHealthStore&) | OdbcHealthStore 使用只读查询核实数据库可达性 |
+| health | HealthHandler(const HealthService&, AuthService&) | HealthService(const IHealthStore&) | OdbcHealthStore 使用只读查询核实数据库可达性 |
 
 读者模块单向依赖 auth。身份只由 auth 验证，业务服务不接收 Token 代替 Principal。启动入口先创建配置和具体 Store，再创建 Service、Handler 并注册路由。持有引用的对象先销毁。业务 Store 可由测试替身替换，无需为每个值对象再建抽象。所有跨表借阅 SQL 收口到借阅数据层的同一事务，借阅业务层无需循环引用图书或读者服务。模块之间不互相调用 HTTP。infra 不依赖业务 Handler。
 
@@ -43,7 +43,7 @@
 ### 3.3 readers · [读者契约](../../src/server/readers/contracts.hpp)
 
 - ReaderQuery 组合分页、关键字、类别和可新增借阅资格。资料返回 readerId、readerNumber、displayName、readerCategoryId、currentReaderCategoryName、isActive、loginName。ReaderCategoryInput 维护 categoryName、maxBorrowCount 与 borrowPeriodDays，后两者在窄化为 int16 前先校验 1 至 32767。类别和资料增删改查均限定管理员。
-- `createReader` 接受 ReaderCreate，内含 ReaderInput 与只写 initialPassword。ReaderService 只调用 AuthService 的密码处理，不由 auth 单独插入账户。随后 `insertReaderWithAccount(actor,ReaderInput,PasswordHash)` 固定 READER 身份，按编号命名，同一事务返回含实际登录名的 Reader。唯一冲突全回滚。updateReader 只接受普通资料。改号时 IReaderStore 在同一连接、同一事务内同步更新 ReaderNumber 和 LoginName，返回 ReaderUpdate，含资料及可空的应撤销账户 ID。成功提交后 ReaderService 调用 invalidateAccount，保留密码和 ReaderID。登录名冲突报 duplicateLoginName 并整体回滚。IsActive 控制新增借阅，IsEnabled 控制账户登录。二者不可互相替代。
+- `createReader` 接受 ReaderCreate，内含 ReaderInput 与只写 initialPassword。ReaderService 只调用 AuthService 的密码处理，不由 auth 单独插入账户。随后 `insertReaderWithAccount(actor,ReaderInput,PasswordHash)` 固定 READER 身份，按编号命名，同一事务返回含实际登录名的 Reader。唯一冲突全回滚。updateReader 只接受普通资料。改号时 IReaderStore 在同一连接、同一事务内同步更新 ReaderNumber 和 LoginName，返回 ReaderUpdate，含资料及改号前的账户标识和行版本。成功提交后 ReaderService 调用 invalidateAccount，保留密码和 ReaderID。登录名冲突报 duplicateLoginName 并整体回滚。IsActive 控制新增借阅，IsEnabled 控制账户登录。二者不可互相替代。
 - `deleteReaderWithAccount(actor,readerId)` 仅处理无借阅历史的对象。核对引用、清理读者账户和移除资料属于一个原子操作，成功后仅向服务层返回内部 AccountID，立即使该账户所有会话失效。对外仅返回 Ack。外键冲突时全部回滚。
 
 ### 3.4 loans · [借阅契约](../../src/server/loans/contracts.hpp)
@@ -66,7 +66,7 @@
 
 ## 5. 本轮可验证范围
 
-[契约编译测试](../../tests/contracts_test.cpp)检查依赖边界和关键类型，[健康服务测试](../../tests/health_service_test.cpp)通过替身验证成功和失败。[数据库测试](../../tests/database.ps1)直接运行 SQL，验证约束和事务方案。[认证单元](../../tests/auth_test.cpp)与[联调](../../tests/run_integration.ps1)另验身份、注销、超时、真实 SQL 和 Qt。五个管理模块的业务授权仍未验收。
+[契约编译测试](../../tests/contracts_test.cpp)检查依赖边界和关键类型，[健康服务测试](../../tests/health_service_test.cpp)通过替身验证成功和失败。[数据库测试](../../tests/database.ps1)直接运行 SQL，验证约束和事务方案。[认证单元](../../tests/auth_test.cpp)与[联调](../../tests/run_integration.ps1)另验身份、注销、超时、真实 SQL 和 Qt。[业务联调](../../tests/run_business.ps1)逐模块检查真实事务和权限，[独立验收](../../tests/e2e/http_cases.py)用真实 HTTP 和另一个 SQL 连接核对 A 至 H，[Qt 测试](../../tests/business_gui_driver.cpp)另验页面操作。
 
 ## 6. R2-C 到 R4 的调用契约与兼容性
 
@@ -80,6 +80,6 @@
 - 路由层使用 [business_http.hpp](../../src/server/infra/business_http.hpp)。route 参数依次为服务端、认证服务、大写方法、含 :bookId 等占位的路径、Permission、是否需要 JSON、允许的查询字段、回调。回调入参为 Principal、Request、Json 的常引用以及 Response&。fields 检查白名单，positive 在缩窄前检查，失败抛出 Failure 由统一入口捕获。业务服务也要独立做权限与内容检查。共享 [validation.hpp](../../include/library/validation.hpp) 提供 isAdmin、isReader、validText、validPage、validList、inspectText、pageOffset。
 - 数据层见 [odbc.hpp](../../src/server/infra/odbc.hpp)。所有写事务在变更前使用 auth::verifyWriter(connection, actor)，借阅先锁读者。写语句处理完行数或返回行后调用 finish() 检查后续结果。odbc::mapFailure(error, uniqueCode, referenceCode) 显式指定语境，未预期错误统一 500，提交未知单独捕获为 503。跨表写入不得吞掉触发器错误。改号后按原版本调用 invalidateAccount(id, previousVersion)，删除后用 invalidateAccount(id)。
 - 模块目录为 books、readers、loans，对应类型词干 Book、Reader、Loan。服务端各自提供 book_handler.hpp、sql_book_store.hpp 等同类文件。SqlBookStore(config.database)，BookService(store)，BookHandler(service, auth)，registerRoutes(server) const。读者服务另注入 auth。模块 CMake 目标为 books_service、books_store、books_http 等。业务目标链接 library_domain，读者另用 auth_service。存储链接 server_infra 和 auth_store，接口链接 server_http 和模块业务目标。
-- 客户端各模块 pages.hpp 在 desktop::books 等命名空间提供 QWidget* createPage(BusinessApi&, int navId, QWidget* parent)。管理员图书类别 1、书目及副本 2、读者类别 3、读者资料 4、借阅只读 5，读者目录 1、当前 2、历史 3、归还撤销 4。每次进入重建页面。模块以 target_sources(LibraryClient PRIVATE ...) 接入。使用 [BusinessApi](../../src/client/business_api.hpp) 的 get/post/put/remove/loadAll，owner 必须是回调实际依赖的页面或对话框。验证码、凭据和令牌不得出现在日志。保留对话框关闭保护，避免嵌套事件循环。
+- 客户端各模块 pages.hpp 在 desktop::books 等命名空间提供 QWidget* createPage(BusinessApi&, int navId, QWidget* parent)。管理员图书类别 1、书目及副本 2、读者类别 3、读者资料 4、借阅只读 5，读者目录 1、当前 2、历史 3、归还撤销 4。每次进入重建页面。模块以 target_sources(LibraryClient PRIVATE ...) 接入。使用 [BusinessApi](../../src/client/business_api.hpp) 的 get/post/put/remove/loadAll，owner 必须是回调实际依赖的页面或对话框。凭据和令牌不得出现在日志。保留对话框关闭保护，避免嵌套事件循环。
 - [ListPage](../../src/client/list_page.hpp) 和 [Designer 源文件](../../src/client/list_page.ui) 提供筛选、操作条、记录表及分页。连接 reloadRequested(int) 后调用 refresh()，回调 display(result, render) 结束加载。按钮 kind 为 primary、secondary 或 danger，选择后才有效的 action 传 true。业务控件须有稳定 objectName，动态文本用纯文本。类别选择先 loadAll，失败时禁用依赖该数据的操作并允许重试。
-- 测试放在 tests/模块目录并使用独立 CMakeLists.txt，按 TARGET 判断单端构建。每个模块 http_cases.py 使用 [业务联调辅助](../../tests/business_support.py) 的 main("Books", exercise) 等，命令 pwsh -File tests/run_business.ps1 -Module Books -BuildDirectory build/swarm。脚本经私有管道读取自有测试环境凭据，自动在动态回环端口启动并停止当前构建的服务端。run.call(method,path,expected,body,key=...,code=...) 验证 OpenAPI。run.sql(statement) 仅操作自身标记库。测试不得依赖预先运行的测试顺序，不得清空样例、借阅历史或全库。
+- 测试放在 tests/模块目录并使用独立 CMakeLists.txt，按 TARGET 判断单端构建。每个模块的 http_cases.py 使用 [业务联调辅助](../../tests/business_support.py) 的 main("Books", exercise) 等，命令 pwsh -File tests/run_business.ps1 -Module Books -BuildDirectory build/swarm。脚本经私有管道读取自有测试环境凭据，自动在动态回环端口启动并停止当前构建的服务端。run.call(method,path,expected,body,key=...,code=...) 验证 OpenAPI。run.sql(statement) 仅操作自身标记库。测试不得依赖预先运行的测试顺序，不得清空样例、借阅历史或全库。

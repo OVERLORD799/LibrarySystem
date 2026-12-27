@@ -14,12 +14,12 @@
 | libsodium | 1.0.23 MSVC v145 x64 动态库，ISC，服务端与认证测试专用 |
 | SQL Server Express 2022 | 16.0.1000.6 x64，实例 `.\SQLEXPRESS`，SSMS 22.13.2 |
 | ODBC | ODBC Driver 18 for SQL Server 18.7.1.1 x64，Windows 集成身份 |
-| VS Code / Git / PowerShell | 1.151.1 / 2.56.1.windows.2 / 7.7.0，使用 CMake Tools 或命令行 |
-| 专用验证工具 | Python 3.14.6，sqlcmd 16.0.1000.6，Node 24.18.0，Playwright 1.62.1，Chrome 159.0.8154.113，Mermaid Preview 2.2.2 |
+| VS Code / Git / PowerShell | 1.151.1 / 2.56.1.windows.2 / 7.6.9，使用 CMake Tools 或命令行 |
+| 专用验证工具 | Python 3.14.6，sqlcmd 16.0.1000.6，Node 24.22.1，Playwright 1.62.1，Chrome 159.0.8154.113，Mermaid Preview 2.2.2 |
 
 ### 定位现有工具
 
-本机普通终端默认找不到 cmake。以下命令只为当前 PowerShell 会话添加 Build Tools 自带的 CMake。使用 VS 多配置生成器无需手动修改系统 PATH。
+本机普通终端默认找不到 pwsh 和 cmake。可先按[启动说明](../../README.md)进入已验证的 PowerShell 7。以下命令只为当前终端添加 Build Tools 的 CMake，不改变系统 PATH。
 
 ```powershell
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
@@ -51,6 +51,8 @@ Get-OdbcDriver -Name 'ODBC Driver 18 for SQL Server' -Platform '64-bit'
 - [libsodium 官方 MSVC 压缩包](https://download.libsodium.org/libsodium/releases/libsodium-1.0.23-msvc.zip)及其[独立签名](https://download.libsodium.org/libsodium/releases/libsodium-1.0.23-msvc.zip.minisig)，来源与公钥见[安装及完整性说明](https://doc.libsodium.org/doc/installation)。本轮对归档与签名注释做过一次签名核验。后续 CMake 通过 HTTPS 获取并检查固定 SHA-256 `99500269599821142ec2391ee5b455c3b2a376b22a8230a5ba7e0da5443e5669`，已有缓存也重验。CMake 本身不另跑签名工具。
 - [ISC 许可证](https://github.com/jedisct1/libsodium/blob/1.0.23-RELEASE/LICENSE)单独校验。离线时预放 `libsodium-1.0.23-msvc.zip` 和 `libsodium-1.0.23.LICENSE` 到 build/deps。只提取头文件及 v145 x64 动态库和导入库。两种构建使用同一优化版 C ABI 和真实成本，构建后将 DLL 与许可证部署至服务端和相应测试目录。
 
+[构建脚本](../../cmake/server_dependencies.cmake)在锁定的 cpp-httplib 头文件校验后，给构建目录生成的私有副本添加逐路由正文上限。缓存保持原样。升级依赖时核对读取点并重跑固定长度及分块传输的边界用例。
+
 ## 2. 构建与单元测试
 
 ```powershell
@@ -71,6 +73,7 @@ cmake --build --preset server-only --parallel 8
 ctest --test-dir build/server-only -C Release --output-on-failure
 cmake --preset client-only
 cmake --build --preset client-only --parallel 8
+ctest --test-dir build/client-only -C Release --output-on-failure
 ```
 
 VS Code 中保留原有“生成活动文件”任务。该任务仅用于单文件练习。完整工程在 CMake Tools 中选择 msvc-x64 预设和相应构建目标，或执行以上命令。缺少 Qt 时先构建 server-only。配置时可见可选 Vulkan 头文件未找到的提示，本机 Widgets 构建已验证可用。
@@ -82,6 +85,7 @@ $clean = "build/verify-$([guid]::NewGuid().ToString('N'))"
 cmake --preset msvc-x64 -B $clean
 cmake --build $clean --config Release --parallel 8
 ctest --test-dir $clean -C Release --output-on-failure
+./tests/run_integration.ps1 -Suite dev -BuildDirectory $clean
 ```
 
 ## 3. 数据库与初次凭据
@@ -93,11 +97,14 @@ ctest --test-dir $clean -C Release --output-on-failure
 ./tools/dev_accounts.ps1 -Initialize
 ./tools/new_test_database.ps1 -Database LibrarySystem_Test_Integration
 ./tests/run_integration.ps1 -Suite setup
-./tools/new_test_database.ps1 -Database LibrarySystem_Test_R2B_Regression
+foreach ($module in 'Books','Readers','Loans','BusinessE2E') {
+    ./tools/new_test_database.ps1 -Database "LibrarySystem_Test_$module"
+    ./tests/run_business.ps1 -Module $module -Suite setup
+}
 ```
 
-- [安装入口](../../tools/new_test_database.ps1)依序执行 01、01a 和 02。仅 Dev、Integration 追加 05。回归副本使用 round2a-seed、禁用账户和空摘要。原 LibrarySystem_Test_R1、LibrarySystem_Test_R2A、LibrarySystem_Test_R2A_Migration 只读，最终 LibrarySystem 不创建。
-- [开发助手](../../tools/dev_accounts.ps1)为本机三个身份随机生成不同密码并加密保存于忽略的 `secrets/dev.dpapi`，经管道分别调用 `LibraryServer.exe --initialize-admin` 和 `--initialize-reader`。Integration 使用另一个 `secrets/integration.dpapi`，用于后续同库回归。新环境 `setup` 前先按第 5 节准备验证工具。两个文件不能互换，不随源码交付。
+- [安装入口](../../tools/new_test_database.ps1)依序执行 01、01a、02。Dev、Integration、四个业务库追加 05，结构为 round2b，样例标记逐库区分。原 R1、R2A、R2A_Migration 和 R2B_Regression 四库只读。最终 LibrarySystem 不创建。每个新库须先确认不存在，已有库不得重放初始化或覆盖。安装脚本拒绝重名。
+- [开发助手](../../tools/dev_accounts.ps1)为本机三个身份随机生成不同密码并加密保存于忽略的 `secrets/dev.dpapi`，经管道分别调用 `LibraryServer.exe --initialize-admin` 和 `--initialize-reader`。Integration 使用另一个 `secrets/integration.dpapi`，用于后续同库回归。新环境 `setup` 前先按第 5 节准备验证工具。四个业务库同样各用独立文件，所有文件不能互换，不随源码交付。
 - 如完全手工准备全新 Dev，可以在首次激活前选择服务端非回显输入，分别运行 `./build/msvc-x64/bin/Release/LibraryServer.exe --initialize-admin`、同一程序 `--initialize-reader 0001`、`--initialize-reader 读者乙`，自行安全保存输入。该方式不创建 DPAPI 文件，无法使用依赖它的复制和自动化助手。同一库只选一种初始化方式。已经有凭据的账户不会被覆盖。私有文件丢失时先保留数据库并找回原文件，严禁清库或伪造新凭据。
 
 ## 4. 本机使用
@@ -140,18 +147,28 @@ $env:PYTHONPATH = (Resolve-Path build/verification/openapi_tool).Path
 ./tests/release_desktop.ps1
 ./tests/run_integration.ps1 -Suite dev
 ./tests/run_integration.ps1 -Suite http -Configuration Debug
-cmake --preset client-only -B build/verification/round2b/gui -DLIBRARY_UI_DRIVER=ON
-cmake --build build/verification/round2b/gui --config Release --parallel 6
+cmake --preset client-only -B build/verification/swarm/gui -DLIBRARY_UI_DRIVER=ON
+cmake --build build/verification/swarm/gui --config Release --target LibraryClient --parallel 6
 ./tests/run_integration.ps1 -Suite all
-./tests/database.ps1
-python tests/verify_openapi.py --compare-stage R2-A --responses build/verification/round2b/Debug build/verification/round2b/Release
+./tests/database.ps1 -Business
+foreach ($module in 'Books','Readers','Loans','BusinessE2E') {
+    ./tests/run_business.ps1 -Module $module
+    python tests/check_design.py --database "LibrarySystem_Test_$module" --fixture business --compare-database LibrarySystem_Dev
+}
+./tests/run_business.ps1 -Module BusinessE2E -Suite review
+./tests/run_business.ps1 -Module BusinessE2E -Suite gui
+cmake --preset msvc-x64 -B build/verification/swarm/offscreen -DLIBRARY_READER_OFFSCREEN_TEST=ON
+cmake --build build/verification/swarm/offscreen --config Release --target reader_ui_test LibraryServer --parallel 4
+./tests/readers/run_offscreen.ps1 -BuildDirectory build/verification/swarm/offscreen
+python tests/verify_openapi.py --compare-stage R2-B --responses build/verification/swarm/smoke/Debug build/verification/swarm/smoke/Release
 python tests/check_design.py --database LibrarySystem_Test_Integration --fixture auth --compare-database LibrarySystem_Dev
-python tests/check_git.py --r2b
+python tests/check_git.py --business
+python -B tests/check_swarm.py
 ```
 
 - [桌面测试](../../tests/release_desktop.ps1)用 Windows UI Automation 操作正式 Release。请保持桌面可交互，避免与自动输入争抢焦点。它只关闭自己创建的客户端和服务端。`dev` 只读认证回归可用 `-BuildDirectory` 指向新构建。其余 [集成套件](../../tests/run_integration.ps1) 仅使用 Integration，不能并行写同一库。`setup` 首次激活，已激活时仅核对。`http` 含 SQL 改号、停启并还原的用例，行版本会变化。`gui` 单测桌面，`all` 包含两部分。GUI 使用单独编译的 Qt Test Release 变体。
-- [数据库竞争](../../tests/database.ps1)只写回归副本，成功时固定保留两条归还和一条撤销历史，标识可跳号。观察锁等待需 VIEW SERVER PERFORMANCE STATE 或相应权限。测试中断保留现场，不清库。`--stage` 历史校验按本地标签读文件，校验程序不要带 Python -O。
-- [只读检查](../../database/scripts/03_verify.sql)针对 R2-A 结构和两个认证库。以下历史命令只在原库存在时使用，无旧库可省略 SQL 参数。
+- [数据库竞争](../../tests/database.ps1)指定 -Business，仅写 BusinessE2E，每轮保留两条归还和一条撤销历史，标识可跳号。观察锁等待需 VIEW SERVER PERFORMANCE STATE 或相应权限。业务联调以唯一名称追加数据，部分故障注入创建并移除当轮专用触发器，故同库用例必须串行。中断保留现场先核对，不清库。[独立业务验收](../../tests/e2e/cases.md)与 [Qt 中继](../../tests/integration/qt_relay.py)都使用真实服务。原始输出见 `build/verification/swarm/`，复查摘要见[业务验收](../06_testing/swarm_verification.md)。
+- [只读检查](../../database/scripts/03_verify.sql)针对 R2-A 结构、两个认证库及本轮四专库。以下历史命令仅在原库存在时使用。历史检查按本地引用读文件，校验程序不要带 Python -O。
 
 ```powershell
 sqlcmd -S '.\SQLEXPRESS' -E -C -b -f 65001 -d LibrarySystem_Dev -i database/scripts/03_verify.sql
@@ -159,6 +176,8 @@ python tests/check_design.py --stage R1 --database LibrarySystem_Test_R1 --fixtu
 python tests/check_design.py --stage R2-A --database LibrarySystem_Test_R2A --fixture after --compare-database LibrarySystem_Test_R2A_Migration
 python tests/check_design.py --stage R2-A --database LibrarySystem_Test_R2A_Migration --fixture migration
 python tests/verify_openapi.py --stage R2-A --compare-stage R1
+python tests/verify_openapi.py --stage R2-B --compare-stage R2-A
+python tests/check_design.py --stage R2-B --database LibrarySystem_Test_Integration --fixture auth --compare-database LibrarySystem_Dev
 ```
 
 ## 6. 图形复核
@@ -170,4 +189,4 @@ $env:NODE_PATH = "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\d
 node tests/render_diagrams.cjs
 ```
 
-默认仅在 `build/verification/round2b/diagrams` 生成 SVG 和 PNG，逐张验证解析与绘制事件，检查节点和文字边界。本轮加 --publish 时只写入 evidence/round2b 下的四张设计图。后续版本应另存证据，保留本轮记录。draw.io 采用 XML 结构检查，图面调整仍需人工打开复核。参见[R2-A 验证](../06_testing/round2a_verification.md)和[R1 原始验证](../06_testing/round1_verification.md)。
+默认在 `build/verification/swarm/diagrams` 生成 SVG 和 PNG。逐张验证解析与绘制事件、节点和文字边界。当前 --publish 写入 [12 张业务阶段图](../06_testing/evidence/swarm/diagrams/)，旧图保留。draw.io 采用 XML 结构检查，图面调整仍需人工打开复核。参见[R2-A 验证](../06_testing/round2a_verification.md)和[R1 原始验证](../06_testing/round1_verification.md)。

@@ -1,6 +1,6 @@
 # LibrarySystem 设计决策记录
 
-R2-B 延续 P0 和 P1，增加负责人批准的 P2-01 至 P2-06。ACCEPTED 表示方案已经批准，是否实现或通过测试分别看[需求追踪矩阵](../01_requirements/traceability_matrix.md)和[用例状态](../06_testing/test_cases.md)。PROPOSED 表示工程建议。课程分值只来自[原始考核说明](../../数据库应用技术大作业考核说明%281%29.pptx)。
+R4 沿用 P0、P1 和 R2-B 经负责人批准的 P2-01 至 P2-06。ACCEPTED 表示方案已经批准，是否实现或通过测试分别看[需求追踪矩阵](../01_requirements/traceability_matrix.md)和[用例状态](../06_testing/test_cases.md)。PROPOSED 表示工程建议。课程分值只来自[原始考核说明](../../数据库应用技术大作业考核说明%281%29.pptx)。
 
 ## 1. P0 与既有技术路线
 
@@ -36,11 +36,16 @@ R2-B 延续 P0 和 P1，增加负责人批准的 P2-01 至 P2-06。ACCEPTED 表�
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | P2-01 | 密码处理 | ACCEPTED | 需要安全可验证的凭据 | 固定官方 libsodium，Argon2id 编码自带随机盐和成本 | 复用成熟实现，四工作线程实测 | CMake、auth | FR-001、BR-004、BR-006 | Accounts.PasswordHash | initializePreset、login | UT-05、IT-03、IT-11 |
 | P2-02 | 编号同步 | ACCEPTED | 改号后身份不可漂移 | ReaderID 永久，编号与 LoginName 同事务同改，密码不变，成功后清全部旧会话 | 唯一冲突整体回滚，保留历史 | readers、auth | FR-005、BR-005、BR-006 | Readers、Accounts、Loans | updateReader、invalidateAccount | IT-04、API-10、UT-02、IT-10 |
-| P2-03 | HTTP 预算 | ACCEPTED | 预留千册批次但保护普通请求 | 普通 16384 字节，仅未来 POST /api/copies/batch 655360 字节且合计至多 1000 册，逐块计量 | 内存有界 | Handler、客户端 | FR-001、BR-011、NFR-002 | BookCopies | login、batchCopies | HTTP-02、API-02、API-20 |
+| P2-03 | HTTP 预算 | ACCEPTED | 千册批次与普通请求的正文大小不同 | 普通请求限 16384 字节，仅 POST /api/copies/batch 限 655360 字节且合计至多 1000 册，逐块计量 | 内存有界 | Handler、客户端 | FR-001、BR-011、NFR-002 | BookCopies | login、batchCopies | HTTP-02、API-02、API-20 |
 | P2-04 | 借阅规则类型 | ACCEPTED | 规则边界须一致 | 两个类别规则与借期快照均为正 smallint，1 至 32767 | CHECK、C++ 与 JSON 一致 | readers、loans | FR-004、FR-006、BR-010、BR-012 | ReaderCategories、Loans | updateReaderCategory、borrowBook | DB-02、DB-14、UNIT-02 |
 | P2-05 | 事务并发 | ACCEPTED | 超借和竞争终结 | READ COMMITTED，按读者等固定顺序取锁，必要时 UPDLOCK 与 HOLDLOCK，条件更新、唯一索引及外键兜底 | 单请求单事务单连接，失败回滚，提交不明先查证 | 各 Store | BR-003、BR-004、BR-007、BR-010 | Accounts、Readers、BookCopies、Loans | initializePreset、borrowBook、returnLoan、cancelLoan | DB-03、DB-04、DB-05、DB-13、IT-03 |
-| P2-06 | 数据库隔离 | ACCEPTED | 认证需要真凭据，结构回归要求空凭据 | Dev、Integration、回归副本分离，三个历史库只读，最终库留交付阶段 | 名称、版本、数据集共同保护 | 安装、验证、外部配置 | BR-004、NFR-004、CR-004 | 全库 | getHealth、login | DB-07、DB-12、IT-03、IT-09 |
+| P2-06 | 数据库隔离 | ACCEPTED | 认证需要真凭据，结构回归要求空凭据 | Dev、Integration 与结构回归副本分离。三个历史库及原有 R2B_Regression 只读。业务模块和端到端测试分库，最终库留交付阶段 | 名称、版本、数据集共同保护 | 安装、验证、外部配置 | BR-004、NFR-004、CR-004 | 全库 | getHealth、login | DB-07、DB-12、IT-03、IT-09 |
 
-P2-02 取代保留旧登录名的建议。历史编号与账户不一致时只读核对现有 LoginName 并报告差异。R2-B 认证依赖 AccountVersion，不对旧库提供登录。不得批量纠偏。读者改号、借阅和批次路由仍待各自阶段。
+## 4. R4 实现与验证边界
 
-层次与运行路径见[架构说明](system_architecture.md)。编码前同时核对[物理设计](../03_database/physical_design.md)、[模块接口](../04_interfaces/module_interfaces.md)和[流程图索引](../05_workflows/business_flows.md)。
+- **P1-03 与 P2-01**　[认证服务](../../src/server/auth/auth_service.cpp)使用 Argon2id，受保护的业务操作仍复核账户身份与版本。注销只在内存中检查并移除有效会话，数据库无法访问时也能执行。并发注销和正常关窗分别见 IT-12、UI-07。
+- **P2-02**　同步改号取代保留旧登录名的建议。[读者服务](../../src/server/readers/reader_service.cpp)在两表提交后按原版本撤销会话，保留新编号登录的会话。沿用 R2-B 的 AccountVersion，不对旧库提供登录。历史编号与账户不一致时只读核对并报告差异，不批量纠偏。
+- **P2-03 至 P2-05**　[正文限制](../../src/server/infra/body_limits.hpp)按方法和路径生效。批次提交重新核对书目。[借阅服务](../../src/server/loans/loan_service.cpp)按当前类别核对额度并保留借出条款，归还与撤销互斥。运行时边界见 API-15、API-16、API-20，真实 HTTP 竞争及回滚见 IT-05、IT-06、IT-08。
+- **P2-06**　R4 复用 `round2b` 结构。按[阶段清单](../../tests/baselines.json)核对 `LibrarySystem_Test_Books`、`LibrarySystem_Test_Readers`、`LibrarySystem_Test_Loans` 和 `LibrarySystem_Test_BusinessE2E` 的独立标记。使用已有业务样例复测，不以清库或重建代替验证。
+
+层次与运行路径见[架构说明](system_architecture.md)。变更时同步核对[物理设计](../03_database/physical_design.md)、[模块接口](../04_interfaces/module_interfaces.md)和[流程图索引](../05_workflows/business_flows.md)。

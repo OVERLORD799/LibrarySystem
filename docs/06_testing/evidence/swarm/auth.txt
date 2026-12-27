@@ -1,0 +1,375 @@
+=== auth/Release/all/abf9e37ca4/results.txt ===
+Artifacts build/verification/swarm/auth/Release/all/abf9e37ca4
+PASS IT-03 empty stdin leaves accounts intact
+Existing active fixture retained. First activation not repeated.
+PASS IT-03 repeated admin/readers blocked; disabled non-sample unchanged
+PASS LibrarySystem_Test_Integration ADMIN=1 READER=2 disabled=2 hashes=3 length=98
+PASS API-03/07 login, account, authenticated health, logout and old token for all 3 identities
+PASS 400 invalid JSON, empty/type/Unicode limits, duplicate/extra identity and 415 MIME checks
+PASS API-04 disabled/unknown/wrong password identical; exact spaces and Unicode
+PASS API-06 missing, invalid, duplicate and unknown bearer rejected
+PASS Content-Length 16383/16384 accepted, all three reject 16385
+PASS chunked 16383/16384 accepted, all three reject 16385
+PASS early 413, no registration, catalog and bulk require a session
+PASS P2-02 login uniqueness and both rows rollback
+PASS API-05 observed and unobserved disable/enable invalidates all prior tokens
+PASS P2-02 rename and restore preserve password and ReaderID, revoke both generations
+PASS IT-12 observed ODBC lock timeout, protected 503, concurrent logout 200/401/401, no revival
+PASS 10 distinct logins serial ms=[462.3, 456.1, 466.5, 500.7, 449.9, 451.3] median=459.2 parallel4 ms=[487.1, 479.7, 479.2, 478.7] wall=487.4
+PASS ODBC connections released
+PASS IT-01 restart invalidates previous session
+PASS missing SQL database fails closed
+PASS E2E-H READER absolute expiry, two sessions, health/logout at 7199999/7200000/7200001 ms
+PASS test clock +7199999/+7200000/+7200001 ms, controlled 500
+PASS LibrarySystem_Test_Integration ADMIN=1 READER=2 disabled=2 hashes=3 length=98
+PASS Qt Test shutdown_normal close ms=8 ticks=0
+PASS Qt Test shutdown_delayed close ms=1500 ticks=23
+PASS Qt Test shutdown_offline close ms=1500 ticks=24
+PASS Qt Test flow
+PASS Qt Test 1366_1.00
+PASS Qt Test 1366_1.25
+PASS Qt Test 1366_1.50
+PASS Qt Test 1920_1.00
+PASS Qt Test 1920_1.25
+PASS Qt Test 1920_1.50
+PASS Qt Test expiry
+PASS Qt Test late
+PASS Qt Test close
+PASS Qt Test timeout
+PASS unchanged loans, copies and inventory
+PASS sanitized server and test logs
+PASS groups=37 requests=167 checked=18 response schemas
+
+=== auth/Release/all/abf9e37ca4/1366_1.00/ui.txt ===
+Platform windows mode layout
+DPR 1
+Desktop physical 2560x1440
+simulated 1366x768 dpr=1 client=1348x688
+Chinese font Microsoft YaHei UI
+PNG login 1348x688
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+simulated 1366x768 dpr=1 client=1348x688
+PNG login_failed 1348x688
+simulated 1366x768 dpr=1 client=1348x688
+PNG admin 1348x688
+simulated 1366x768 dpr=1 client=1348x688
+PNG admin_categories 1348x688
+simulated 1366x768 dpr=1 client=1348x688
+simulated 1366x768 dpr=1 client=1348x688
+simulated 1366x768 dpr=1 client=1348x688
+simulated 1366x768 dpr=1 client=1348x688
+PASS 6 admin entries
+simulated 1366x768 dpr=1 client=1348x688
+PNG reader 1348x688
+simulated 1366x768 dpr=1 client=1348x688
+PNG reader_catalog 1348x688
+simulated 1366x768 dpr=1 client=1348x688
+simulated 1366x768 dpr=1 client=1348x688
+simulated 1366x768 dpr=1 client=1348x688
+PASS 5 reader entries
+simulated 1366x768 dpr=1 client=1348x688
+PASS ADMIN -> READER -> ADMIN
+PASS layout
+
+=== auth/Release/all/abf9e37ca4/1366_1.25/ui.txt ===
+Platform windows mode layout
+DPR 1.25
+Desktop physical 2560x1440
+simulated 1366x768 dpr=1.25 client=1074x534
+Chinese font Microsoft YaHei UI
+PNG login 1343x668
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+simulated 1366x768 dpr=1.25 client=1074x534
+PNG login_failed 1343x668
+simulated 1366x768 dpr=1.25 client=1074x534
+PNG admin 1343x668
+simulated 1366x768 dpr=1.25 client=1074x534
+PNG admin_categories 1343x668
+simulated 1366x768 dpr=1.25 client=1074x534
+simulated 1366x768 dpr=1.25 client=1074x534
+simulated 1366x768 dpr=1.25 client=1074x534
+simulated 1366x768 dpr=1.25 client=1074x534
+PASS 6 admin entries
+simulated 1366x768 dpr=1.25 client=1074x534
+PNG reader 1343x668
+simulated 1366x768 dpr=1.25 client=1074x534
+PNG reader_catalog 1343x668
+simulated 1366x768 dpr=1.25 client=1074x534
+simulated 1366x768 dpr=1.25 client=1074x534
+simulated 1366x768 dpr=1.25 client=1074x534
+PASS 5 reader entries
+simulated 1366x768 dpr=1.25 client=1074x534
+PASS ADMIN -> READER -> ADMIN
+PASS layout
+
+=== auth/Release/all/abf9e37ca4/1366_1.50/ui.txt ===
+Platform windows mode layout
+DPR 1.5
+Desktop physical 2561x1440
+simulated 1366x768 dpr=1.5 client=892x432
+Chinese font Microsoft YaHei UI
+PNG login 1338x648
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+simulated 1366x768 dpr=1.5 client=892x432
+PNG login_failed 1338x648
+simulated 1366x768 dpr=1.5 client=892x432
+PNG admin 1338x648
+simulated 1366x768 dpr=1.5 client=892x432
+PNG admin_categories 1338x648
+simulated 1366x768 dpr=1.5 client=892x432
+simulated 1366x768 dpr=1.5 client=892x432
+simulated 1366x768 dpr=1.5 client=892x432
+simulated 1366x768 dpr=1.5 client=892x432
+simulated 1366x768 dpr=1.5 client=760x432
+PNG compact_copies 1140x648
+simulated 1366x768 dpr=1.5 client=560x340
+simulated 1366x768 dpr=1.5 client=670x432
+PNG compact_csv 1005x648
+PASS full CSV path hint and clearing after long input
+simulated 1366x768 dpr=1.5 client=540x432
+PNG compact_book 810x648
+simulated 1366x768 dpr=1.5 client=458x294
+PNG compact_rule 687x441
+simulated 1366x768 dpr=1.5 client=458x354
+PNG compact_reader 687x531
+simulated 1366x768 dpr=1.5 client=518x432
+PNG compact_loan 777x648
+PASS compact dialogs for copies, quantity, CSV, books, readers, rules and loans
+PASS 6 admin entries
+simulated 1366x768 dpr=1.5 client=892x432
+PNG reader 1338x648
+simulated 1366x768 dpr=1.5 client=892x432
+PNG reader_catalog 1338x648
+simulated 1366x768 dpr=1.5 client=892x432
+simulated 1366x768 dpr=1.5 client=892x432
+simulated 1366x768 dpr=1.5 client=892x432
+PASS 5 reader entries
+simulated 1366x768 dpr=1.5 client=892x432
+PASS ADMIN -> READER -> ADMIN
+PASS layout
+
+=== auth/Release/all/abf9e37ca4/1920_1.00/ui.txt ===
+Platform windows mode layout
+DPR 1
+Desktop physical 2560x1440
+simulated 1920x1080 dpr=1 client=1902x1000
+Chinese font Microsoft YaHei UI
+PNG login 1902x1000
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+simulated 1920x1080 dpr=1 client=1902x1000
+PNG login_failed 1902x1000
+simulated 1920x1080 dpr=1 client=1902x1000
+PNG admin 1902x1000
+simulated 1920x1080 dpr=1 client=1902x1000
+PNG admin_categories 1902x1000
+simulated 1920x1080 dpr=1 client=1902x1000
+simulated 1920x1080 dpr=1 client=1902x1000
+simulated 1920x1080 dpr=1 client=1902x1000
+simulated 1920x1080 dpr=1 client=1902x1000
+PASS 6 admin entries
+simulated 1920x1080 dpr=1 client=1902x1000
+PNG reader 1902x1000
+simulated 1920x1080 dpr=1 client=1902x1000
+PNG reader_catalog 1902x1000
+simulated 1920x1080 dpr=1 client=1902x1000
+simulated 1920x1080 dpr=1 client=1902x1000
+simulated 1920x1080 dpr=1 client=1902x1000
+PASS 5 reader entries
+simulated 1920x1080 dpr=1 client=1902x1000
+PASS ADMIN -> READER -> ADMIN
+PASS layout
+
+=== auth/Release/all/abf9e37ca4/1920_1.25/ui.txt ===
+Platform windows mode layout
+DPR 1.25
+Desktop physical 2560x1440
+simulated 1920x1080 dpr=1.25 client=1518x784
+Chinese font Microsoft YaHei UI
+PNG login 1898x980
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+simulated 1920x1080 dpr=1.25 client=1518x784
+PNG login_failed 1898x980
+simulated 1920x1080 dpr=1.25 client=1518x784
+PNG admin 1898x980
+simulated 1920x1080 dpr=1.25 client=1518x784
+PNG admin_categories 1898x980
+simulated 1920x1080 dpr=1.25 client=1518x784
+simulated 1920x1080 dpr=1.25 client=1518x784
+simulated 1920x1080 dpr=1.25 client=1518x784
+simulated 1920x1080 dpr=1.25 client=1518x784
+PASS 6 admin entries
+simulated 1920x1080 dpr=1.25 client=1518x784
+PNG reader 1898x980
+simulated 1920x1080 dpr=1.25 client=1518x784
+PNG reader_catalog 1898x980
+simulated 1920x1080 dpr=1.25 client=1518x784
+simulated 1920x1080 dpr=1.25 client=1518x784
+simulated 1920x1080 dpr=1.25 client=1518x784
+PASS 5 reader entries
+simulated 1920x1080 dpr=1.25 client=1518x784
+PASS ADMIN -> READER -> ADMIN
+PASS layout
+
+=== auth/Release/all/abf9e37ca4/1920_1.50/ui.txt ===
+Platform windows mode layout
+DPR 1.5
+Desktop physical 2561x1440
+simulated 1920x1080 dpr=1.5 client=1262x640
+Chinese font Microsoft YaHei UI
+PNG login 1893x960
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+simulated 1920x1080 dpr=1.5 client=1262x640
+PNG login_failed 1893x960
+simulated 1920x1080 dpr=1.5 client=1262x640
+PNG admin 1893x960
+simulated 1920x1080 dpr=1.5 client=1262x640
+PNG admin_categories 1893x960
+simulated 1920x1080 dpr=1.5 client=1262x640
+simulated 1920x1080 dpr=1.5 client=1262x640
+simulated 1920x1080 dpr=1.5 client=1262x640
+simulated 1920x1080 dpr=1.5 client=1262x640
+PASS 6 admin entries
+simulated 1920x1080 dpr=1.5 client=1262x640
+PNG reader 1893x960
+simulated 1920x1080 dpr=1.5 client=1262x640
+PNG reader_catalog 1893x960
+simulated 1920x1080 dpr=1.5 client=1262x640
+simulated 1920x1080 dpr=1.5 client=1262x640
+simulated 1920x1080 dpr=1.5 client=1262x640
+PASS 5 reader entries
+simulated 1920x1080 dpr=1.5 client=1262x640
+PASS ADMIN -> READER -> ADMIN
+PASS layout
+
+=== auth/Release/all/abf9e37ca4/close/ui.txt ===
+Platform windows mode close
+DPR 1.25
+Desktop physical 2560x1440
+Chinese font Microsoft YaHei UI
+PNG login 1230x750
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+PASS close during login
+PASS close
+
+=== auth/Release/all/abf9e37ca4/expiry/ui.txt ===
+Platform windows mode expiry
+DPR 1.25
+Desktop physical 2560x1440
+Chinese font Microsoft YaHei UI
+PNG login 1230x750
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+PNG expired 1230x750
+PASS expiry
+
+=== auth/Release/all/abf9e37ca4/flow/ui.txt ===
+Platform windows mode flow
+DPR 1.25
+Desktop physical 2560x1440
+Chinese font Microsoft YaHei UI
+PNG login 1230x750
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+PNG login_failed 1230x750
+PNG admin 1550x925
+PNG admin_categories 1550x925
+PNG admin_page_2 1550x925
+PNG admin_page_3 1550x925
+PNG admin_page_4 1550x925
+PNG admin_page_5 1550x925
+PASS 6 admin entries
+PNG reader 1550x925
+PNG reader_catalog 1550x925
+PNG reader_page_2 1550x925
+PNG reader_page_3 1550x925
+PNG reader_page_4 1550x925
+PASS 5 reader entries
+PASS ADMIN -> READER -> ADMIN
+WAIT offline
+PNG local_logout 1230x750
+PNG offline 1230x750
+WAIT bad_database
+PNG database 1230x750
+WAIT restored
+WAIT restart
+PNG invalidated 1230x750
+PASS flow
+
+=== auth/Release/all/abf9e37ca4/late/ui.txt ===
+Platform windows mode late
+DPR 1.25
+Desktop physical 2560x1440
+Chinese font Microsoft YaHei UI
+PNG login 1230x750
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+PASS delayed logout did not overwrite new session
+PASS late
+
+=== auth/Release/all/abf9e37ca4/shutdown_delayed/ui.txt ===
+Platform windows mode shutdown_delayed
+DPR 1.25
+Desktop physical 2560x1440
+Chinese font Microsoft YaHei UI
+PNG login 1230x750
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+PASS shutdown_delayed
+QUIT 1500 23
+
+=== auth/Release/all/abf9e37ca4/shutdown_normal/ui.txt ===
+Platform windows mode shutdown_normal
+DPR 1.25
+Desktop physical 2560x1440
+Chinese font Microsoft YaHei UI
+PNG login 1230x750
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+PASS shutdown_normal
+QUIT 8 0
+
+=== auth/Release/all/abf9e37ca4/shutdown_offline/ui.txt ===
+Platform windows mode shutdown_offline
+DPR 1.25
+Desktop physical 2560x1440
+Chinese font Microsoft YaHei UI
+PNG login 1230x750
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+WAIT offline
+PASS shutdown_offline
+QUIT 1500 24
+
+=== auth/Release/all/abf9e37ca4/timeout/ui.txt ===
+Platform windows mode timeout
+DPR 1.25
+Desktop physical 2560x1440
+Chinese font Microsoft YaHei UI
+PNG login 1230x750
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+PNG loading 1230x750
+PNG timeout 1230x750
+PASS timeout ticks=72
+PASS timeout

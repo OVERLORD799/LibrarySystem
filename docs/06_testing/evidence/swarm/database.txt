@@ -1,0 +1,86 @@
+=== install_Books.txt ===
+Created LibrarySystem_Test_Books
+01_schema.sql OK
+01a_admin.sql OK (disabled, no credentials)
+02_seed.sql OK
+05_auth_environment.sql OK (activation pending)
+
+=== install_Readers.txt ===
+Created LibrarySystem_Test_Readers
+01_schema.sql OK
+01a_admin.sql OK (disabled, no credentials)
+02_seed.sql OK
+05_auth_environment.sql OK (activation pending)
+
+=== install_Loans.txt ===
+Created LibrarySystem_Test_Loans
+01_schema.sql OK
+01a_admin.sql OK (disabled, no credentials)
+02_seed.sql OK
+05_auth_environment.sql OK (activation pending)
+
+=== install_BusinessE2E.txt ===
+Created LibrarySystem_Test_BusinessE2E
+01_schema.sql OK
+01a_admin.sql OK (disabled, no credentials)
+02_seed.sql OK
+05_auth_environment.sql OK (activation pending)
+
+=== Books/Release/setup_2544d8e7be/results.txt ===
+Artifacts build/verification/swarm/Books/Release/setup_2544d8e7be
+LibrarySystem_Test_Books LibrarySystem_Test_Books:7
+PASS guarded account initialization and replay denial
+PASS ADMIN and two READER logins, authenticated health and logout
+PASS groups=2 requests=10 response schemas=3
+Successful operations 3 getHealth login logout
+
+=== BusinessE2E/Release/setup_a969834e62/results.txt ===
+Artifacts build/verification/swarm/BusinessE2E/Release/setup_a969834e62
+LibrarySystem_Test_BusinessE2E LibrarySystem_Test_BusinessE2E:7
+PASS guarded account initialization and replay denial
+PASS ADMIN and two READER logins, authenticated health and logout
+PASS groups=2 requests=10 response schemas=3
+Successful operations 3 getHealth login logout
+
+=== BusinessE2E/Release/setup_db5c76383a/results.txt ===
+Artifacts build/verification/swarm/BusinessE2E/Release/setup_db5c76383a
+LibrarySystem_Test_BusinessE2E LibrarySystem_Test_BusinessE2E:7
+PASS guarded account initialization and replay denial
+PASS ADMIN and two READER logins, authenticated health and logout
+PASS groups=2 requests=10 response schemas=3
+Successful operations 3 getHealth login logout
+
+=== Loans/Release/setup_315c233501/results.txt ===
+Artifacts build/verification/swarm/Loans/Release/setup_315c233501
+LibrarySystem_Test_Loans LibrarySystem_Test_Loans:7
+PASS guarded account initialization and replay denial
+PASS ADMIN and two READER logins, authenticated health and logout
+PASS groups=2 requests=10 response schemas=3
+Successful operations 3 getHealth login logout
+
+=== Readers/Release/setup_e16e339ae3/results.txt ===
+Artifacts build/verification/swarm/Readers/Release/setup_e16e339ae3
+LibrarySystem_Test_Readers LibrarySystem_Test_Readers:7
+PASS guarded account initialization and replay denial
+PASS ADMIN and two READER logins, authenticated health and logout
+PASS groups=2 requests=10 response schemas=3
+Successful operations 3 getHealth login logout
+
+=== r4_same_name.txt ===
+Database LibrarySystem_Test_BusinessE2E already exists. No changes made.
+PASS DB-07 same DB ID and seven counts before and after LibrarySystem_Test_BusinessE2E:14:17:11:22:6122:15:16:49
+
+=== r4_db.txt ===
+DB-07 PASS: BusinessE2E round2b, 3 active samples, 2 disabled, replays rejected 51001/51002/51200/51010
+DB-02 PASS: 30 invalid writes, inventory, categories, FK rollback
+DB-08/09 PASS: UTC 599000/600000/600001 ms, immutable terms, live joins, overdue and limit
+DB-10 PASS: duplicate login rollback and no-history account/reader cleanup
+DB-14 PASS: positive smallint 1 and 32767 accepted, 32768 rejected and rolled back
+DB-11A PASS: 600+400 copies, inventory counts and explicit rollback
+DB-11B PASS: first row confirmed, second row FK_BookCopies_Book 547, no partial batch
+DB-03 last copy PASS: SQL sessions 52 / 53, observed LCK wait, first=1 second=0
+DB-04 return vs cancel PASS: SQL sessions 52 / 53, observed LCK wait, first=1 second=0
+DB-13 cancel vs return PASS: SQL sessions 52 / 53, observed LCK wait, first=1 second=0
+DB-13 PASS: retained CANCELLED at +30 seconds, one release, inventory 1/1
+DB-05 same reader, different books PASS: SQL sessions 52 / 53, observed LCK wait, first=1 second=0
+Test UTC 2026-11-14T00:06:00, loans 49 -> 52, two returned, one cancelled, all preserved. No history removed.

@@ -1,0 +1,17 @@
+=== Books/Release/http_a7cda84336/results.txt ===
+Artifacts build/verification/swarm/Books/Release/http_a7cda84336
+LibrarySystem_Test_Books LibrarySystem_Test_Books:7
+PASS API-09 anonymous 16 denied, reader 4 catalog reads and 12 administrative denials
+PASS FR-002 category CRUD except final deletion, UTF-16, duplicates, invalid queries, missing records
+PASS FR-003, BR-008/009, API-11/12 Chinese book, null/unique ISBN, initial copies, category references
+PASS API-18 typed filters, title/author/ISBN literal search, paged empty data and dynamic inventory
+PASS BR-008 copy CRUD, borrowed/returned/cancelled protected, no move to another book or manual claim
+PASS API-17 invalid second records, source line recovery, duplicate JSON, 1001-row and quantity limits
+PASS API-16 fixed/chunked 640 KiB and 16 KiB boundaries, 1000 lines, revalidate after deletion
+IT-08 initial native 51634 0->1, second record native 547 4->5
+PASS IT-08 AFTER INSERT 51634 and 547, initial book and second-row writes roll back, test trigger removed
+PASS BR-011 atomic 500 + 400 + 100 copies, repeated BookID, quoted multiline UTF-8 preserved
+PASS FR-002 delete unused category, stock vs active loans, logout
+Retained test catalog category=22, books=35/37 (402/600 copies)
+PASS groups=10 requests=181 response schemas=79
+Successful operations 19 addCopies batchCopies createBook createBookCategory deleteBook deleteBookCategory deleteCopy getBook getBookCategory getCopy getHealth listBookCategories listBooks listCopies login logout updateBook updateBookCategory updateCopy
