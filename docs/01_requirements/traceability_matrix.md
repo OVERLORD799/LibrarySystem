@@ -4,7 +4,7 @@
 
 - FR、NFR-001 至 005 与 CR 来自课程。BR-001 至 003 为业务推导。BR-004 至 012 和 NFR-006 为项目 P1 要求。P2 细化认证、改号、报文、类型、事务和环境，不改变课程分值。
 - R4 的“已实现”指集成分支已包含对应代码。五个管理模块分别按需求第 4.1 节验收。FR-006 的增、改、删分别对应借书、归还、限时逻辑撤销。读者只能为本人操作，管理员只能查询借阅。
-- 测试编号关联[80 项正式用例](../06_testing/test_cases.md)。每项的执行范围、证据和状态另行判定。接口、SQL、Qt 窗口和端到端验证分别取证。课程报告、正式备份恢复和提交包留待后续交付。
+- 测试编号关联[80 项正式用例](../06_testing/test_cases.md)。每项的执行范围、证据和状态另行判定。接口、SQL、Qt 窗口和端到端验证分别取证。发布证据见[补证结果](../06_testing/release_cases.md)和[独立审查](../06_testing/release_review.md)。
 - 保留 [R1 验证](../06_testing/round1_verification.md)、[R2-A 报告](../06_testing/round2a_verification.md)与 [R2-B 报告](../06_testing/round2b_verification.md)的原始结论。当前分工及集成进度见[协作看板](../05_workflows/swarm_board.md)。
 
 | 需求编号 | 课程要求 | 功能模块 | 实现文件 | 测试编号 | 实现状态 |
@@ -34,9 +34,9 @@
 | BR-010 | 项目 P1-07，当前类别限额、借期和动态逾期 | 类别与借阅 | [结构](../../database/scripts/01_schema.sql)、[规则校验](../../src/server/readers/reader_service.cpp)、[额度与期限](../../src/server/loans/loan_service.cpp)、[借阅事务与查询](../../src/server/loans/sql_loan_store.cpp) | UNIT-02、DB-02、DB-03、DB-05、DB-06、DB-09、DB-12、API-01、DB-14、API-13、API-14、IT-05、IT-07、E2E-01 | 已实现，锁定读者核对在借数、资格与当前规则，仅在借可逾期 |
 | BR-011 | 项目 P1-08，GUI 与 CSV 统一批次，合计最多 1000 册 | 图书副本 | [图书契约](../../src/server/books/contracts.hpp)、[CSV 解析](../../src/client/books/csv.cpp)、[批量预览与提交](../../src/client/books/batch_dialog.cpp)、[正文限制](../../src/server/infra/body_limits.hpp)、[图书存储](../../src/server/books/sql_book_store.cpp) | UNIT-02、DB-11、API-01、API-02、API-20、UI-03、UI-04、API-16、API-17、UT-03、UT-04、IT-08 | 已实现，数量和 CSV 共用预览与提交，按原始行定位错误，1 至 1000 册同事务写入 |
 | BR-012 | 项目 P1-09，当次类别、借期快照和应还时间不变 | 借阅历史 | [查询核查](../../database/scripts/03_verify.sql)、[借阅事务与查询](../../src/server/loans/sql_loan_store.cpp)、[详情](../../src/client/loans/loan_dialog.cpp) | UNIT-02、DB-06、DB-09、DB-12、API-01、DB-14、IT-07、E2E-01 | 已实现，借出时固定读者类别名、借期及 DueAt，姓名、书名与图书类别动态关联 |
-| NFR-006 | 项目 P1-10，本地功能分支与审查 | 版本管理 | [工作流](../05_workflows/git_workflow.md)、[阶段检查](../../tests/check_git.py)、[并行看板](../05_workflows/swarm_board.md) | GIT-01 | 已实现，本地分支与工作树隔离，执行集成检查，合入 main 仍由负责人决定 |
-| CR-001 | 第 1、2、9 页，每组 1 至 3 人，说明分工并提交贡献排名 | 分组及任务说明 | [交付约束](requirements.md#6-课程考核约束) | E2E-03 | 后续由组员确认实际分工和贡献排名 |
-| CR-002 | 第 3、9 页，六项内容齐全、描述清晰、设计合理，遵守原创要求 | 设计文档与程序核对 | [数据库四部分设计](../03_database/database_requirements.md)、[架构](../02_architecture/system_architecture.md) | DB-12、DOC-01、DOC-02、E2E-03 | 已有工程设计材料，待课程报告汇编与评审 |
-| CR-003 | 第 3、10 至 12 页，标题、正文、图表和连续编号符合要求 | 设计文档版式 | [交付约束](requirements.md#6-课程考核约束) | E2E-03 | 后续排版并检查图表和章节编号 |
-| CR-004 | 第 3 页，完整可恢复、与设计一致、每表至少 3 条且各表一致，5 分 | 数据库备份与恢复 | [数据](../../database/scripts/02_seed.sql)、[检查](../../database/scripts/03_verify.sql) | DB-01、DB-07、E2E-04 | 样例数据和结构可检查，正式备份与恢复待后续执行 |
-| CR-005 | 第 7、8 页，三项交付物按规定命名打包并按时提交 | 课程提交包 | [交付约束](requirements.md#6-课程考核约束) | E2E-04 | 后续核对命名、打包和提交安排，本轮不提交 |
+| NFR-006 | 项目 P1-10，本地功能分支与审查 | 版本管理 | [工作流](../05_workflows/git_workflow.md)、[阶段检查](../../tests/check_git.py)、[并行看板](../05_workflows/swarm_board.md) | GIT-01 | R4 经授权合入 main，v1.0.0 树已核对。R5 只合入 integration/release，分支和工作树留存 |
+| CR-001 | 第 1、2、9 页，每组 1 至 3 人，说明分工并提交贡献排名 | 分组及任务说明 | [交付约束](requirements.md#6-课程考核约束) | E2E-03 | 单人组。实名封面、任务、排名已在报告第 1、3 页独立核对 |
+| CR-002 | 第 3、9 页，六项内容齐全、描述清晰、设计合理，遵守原创要求 | 设计文档与程序核对 | [数据库四部分设计](../03_database/database_requirements.md)、[架构](../02_architecture/system_architecture.md) | DB-12、DOC-01、DOC-02、E2E-03 | 六章 30 页，数据库逐字段复核，见[报告核验](../06_testing/evidence/r5/report/inspection.md) |
+| CR-003 | 第 3、10 至 12 页，标题、正文、图表和连续编号符合要求 | 设计文档版式 | [交付约束](requirements.md#6-课程考核约束) | E2E-03 | 实测版式、自动目录、56 个标题、20 图、21 表，已核对两种格式 |
+| CR-004 | 第 3 页，完整可恢复、与设计一致、每表至少 3 条且各表一致，5 分 | 数据库备份与恢复 | [正式数据](../../database/scripts/06_course.sql)、[恢复说明](../07_delivery/database_restore_guide.md) | DB-01、DB-07、E2E-04 | 完整备份，独立恢复及 CHECKDB 通过，七张表最少 3 行 |
+| CR-005 | 第 7、8 页，三项交付物按规定命名打包并按时提交 | 课程提交包 | [交付约束](requirements.md#6-课程考核约束) | E2E-04 | [三类材料](../07_delivery/release_manifest.md)已按单人组命名并复验 ZIP。RAR、提交日期和人工提交待办 |

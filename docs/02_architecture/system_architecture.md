@@ -2,9 +2,11 @@
 
 [设计决策](design_decisions.md) · [三层图源码](layers.mmd) · [模块图](p018_modules.mmd) · [登录时序图](../05_workflows/auth_sequence.mmd) · [接口契约](../04_interfaces/module_interfaces.md)
 
-## 1. R4 运行范围
+## 1. 程序与部署范围
 
 同一台 Windows 电脑上运行两个独立进程。`LibraryClient.exe` 使用 Qt Widgets 和 Qt Network，通过回环 HTTP/1.1 发送请求。`LibraryServer.exe` 是单体 C++ 服务，通过外部配置、Windows 集成身份和 ODBC Driver 18 访问 SQL Server Express 2022。
+
+课程包另有短时运行的 Windows 启动器。它先校验配置和进程归属，要求服务以 `--require-schema` 只读预检本机数据库的结构版本、七张表及业务权限、关键列和库存视图，然后通过回环健康检查再启动客户端。停止操作只针对其拥有的服务。该机制不新增业务层或 HTTP 路由，普通 `--probe` 和匿名健康接口保持连接探测语义。见[部署说明](../07_delivery/deployment_guide.md)、[服务入口](../../src/server/main.cpp)与[空库复验](../06_testing/evidence/r5/qa/named/deployment.txt)。
 
 R4 在 [R2-B 的健康检查、登录和退出](../06_testing/round2b_verification.md)基础上接入 33 项业务操作。[OpenAPI](../04_interfaces/openapi.yaml) 共列 19 条路径、36 项操作。以下数量按 HTTP 方法与路径的组合计算。
 

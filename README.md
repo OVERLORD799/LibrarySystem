@@ -2,9 +2,23 @@
 
 山东大学《数据库应用技术》课程大作业。教材第 10 章仅作参考，项目范围以[课程考核说明](数据库应用技术大作业考核说明%281%29.pptx)为准。
 
-**R4 · 本机业务集成版，停在 `integration/business` 等负责人审查。** [交付报告、真实窗口与源码导读](docs/06_testing/swarm_verification.md) · [协作看板](docs/05_workflows/swarm_board.md) · [缺陷与复验](docs/06_testing/swarm_defects.md) · [开发环境](docs/05_workflows/development_environment.md)
+**R5 · 课程候选版**　[交付报告与四十项验收](docs/06_testing/round5_verification.md) · [交付清单](docs/07_delivery/release_manifest.md) · [协作看板](docs/05_workflows/release_swarm_board.md) · [审查和复验](docs/06_testing/release_defects.md) · [八分钟演示](docs/07_delivery/demonstration_guide.md)
 
-## 在本机登录
+## 运行课程版
+
+本机已核验的交付目录是 `delivery/named/LibrarySystem_R5_Candidate/`。同级单人组命名的 ZIP 与英文名 ZIP 内容相同。`delivery/` 上一层试制版仅用于存档。报告、备份、程序与个人资料均独立于 Git。请从 ZIP 完整解压到**另一个目录**再操作，保留交付原件和原始演示库。
+
+1. 准备 Windows x64、SQL Server 2022 Express、ODBC Driver 18 x64。自动恢复限定本机 `.\SQLEXPRESS` 的默认服务身份。日常运行使用有业务库权限的 Windows 账户，不要求开发工具。
+2. 制作机已有 `LibrarySystem`，演示写入请先恢复到未使用的新库。在解压后的 `02_数据库备份` 目录打开 Windows PowerShell，执行下面的命令。首次部署到没有同名库的新电脑，可省略 `-Database` 参数，默认恢复为 `LibrarySystem`。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\restore_course.ps1 -Database LibrarySystem_R5_QA_Demo01
+```
+
+3. 在解压副本的 `03_程序/可运行程序/config/server.json` 将 `database.name` 设为刚恢复的数据库名。双击同一程序目录下的 `启动程序.bat`。服务默认只监听 `127.0.0.1:18080`。管理员 `librarian`、可借读者 `20260001`、满额读者 `20260002` 使用独立交接的离线演示卡。切勿把卡与程序一起分发。
+4. 退出登录、关闭客户端，再双击 `停止服务.bat`。见[部署指南](docs/07_delivery/deployment_guide.md)、[数据库恢复与故障处理](docs/07_delivery/database_restore_guide.md)、[答辩问题](docs/07_delivery/defense_questions.md)、[源码阅读](docs/07_delivery/source_learning_guide.md)。
+
+## 本机开发版
 
 本机已准备 Release、SQL Server 开发库和三个可用账户。请在项目根目录用当前 Windows 用户的 PowerShell 7 运行。本机普通终端若找不到 pwsh，可先在 Windows PowerShell 运行下面一行进入现有 PowerShell 7。无需修改系统 PATH。
 
@@ -41,7 +55,7 @@
 | 服务端 | cpp-httplib 0.72.0、nlohmann/json 3.12.0 | 本机 HTTP/1.1 和 JSON，REST 资源与 RPC 动作混合 |
 | 认证 | libsodium 1.0.23、Argon2id | 随机盐，服务端内存令牌，固定两小时 |
 | 数据库 | SQL Server Express 2022、SSMS、ODBC Driver 18 | 默认采用 Windows 集成身份，从外部 JSON 读取连接配置 |
-| 文档与绘图 | Markdown、UTF-8、Mermaid Preview、Draw.io | 项目工作格式，最终报告另按课程版式排版 |
+| 文档与绘图 | Markdown、UTF-8、Mermaid Preview、Draw.io | 工程图和说明。课程报告以 DOCX 与 PDF 交付 |
 | 版本管理 | Git | 使用当前目录下的本地仓库 |
 
 课程要求前后端分离、三层程序结构与外部连接配置。Qt 独立进程仅访问回环 HTTP。服务端按 Handler → Service → Store 抽象 → SqlStore 组织，构造函数注入依赖。所有业务都通过 SQL Server 读写，三条代码导读见[业务报告](docs/06_testing/swarm_verification.md)。
@@ -58,12 +72,13 @@
 | [docs/04_interfaces/](docs/04_interfaces/) | OpenAPI、请求与响应约定、内部接口、错误码 |
 | [docs/05_workflows/](docs/05_workflows/) | 环境复现、开发进度与后续工作流程 |
 | [docs/06_testing/](docs/06_testing/) | 验证报告、窗口截图和脱敏执行记录 |
+| [docs/07_delivery/](docs/07_delivery/) | 部署、恢复、演示、答辩、源码与完整性清单 |
 | [src/client/](src/client/) | LibraryClient 的窗口、网络请求与启动入口 |
 | [src/server/](src/server/) | 服务端入口、auth、health、books、readers、loans 和共享 infra |
 | [include/library/](include/library/) | 无框架依赖的公共领域类型 |
 | [cmake/](cmake/)、[tools/](tools/) | 固定版本依赖、Qt 准备与独立测试库初始化 |
 | [database/scripts/](database/scripts/) | SQL Server 2022 建表、预置管理员、测试数据、只读检查与升级演练 |
-| [database/backups/](database/backups/) | 本地保存课程备份，实际备份单独打包，不纳入 Git |
+| [database/backups/](database/backups/) | 预留目录。本轮正式备份位于上述课程包的第二目录，不纳入 Git |
 | [config/](config/) | [服务端脱敏示例](config/server.example.json)，本机实际配置不入库 |
 | [tests/](tests/) | CTest、双进程联调、SQL 约束与并发、OpenAPI 和文档核查 |
 | [AGENTS.md](AGENTS.md)、[.gitignore](.gitignore) | AI 协作规则和 Git 忽略规则 |
@@ -78,7 +93,7 @@
 | 2. 架构与系统功能设计 | 分层职责、模块边界和方案选择 | 已确定三层职责和四个业务模块 |
 | 3. 数据库、接口与流程设计 | 数据库四部分设计、接口约定和关键事务 | 认证库 38 列，36 项 HTTP 操作和 12 张 Mermaid 图 |
 | 4. 实现与联调 | 业务程序、数据库、连接配置与联调记录 | 36 项 HTTP 操作及两种角色的实际页面，独立验收覆盖 A 至 H |
-| 5. 测试与课程交付 | 验收记录、最终文档、备份恢复验证与提交包 | R4 验收范围见报告。正式排版、数据库备份恢复与课程交付另行授权 |
+| 5. 测试与课程交付 | 验收记录、最终文档、备份恢复验证与提交包 | 30 页正式报告、实备实恢、部署程序与 ZIP 已复验。实际 RAR 和课程提交仍待办理 |
 
 ## 设计文档索引
 
@@ -89,7 +104,7 @@
 5. [数据库需求分析](docs/03_database/database_requirements.md)、[概念设计](docs/03_database/conceptual_design.md)、[逻辑设计](docs/03_database/logical_design.md)、[物理设计](docs/03_database/physical_design.md)、[数据字典](docs/03_database/data_dictionary.md)及[ER 图源码](docs/03_database/er_diagram.mmd)。
 6. [OpenAPI 3.1](docs/04_interfaces/openapi.yaml)、[C++ 模块接口](docs/04_interfaces/module_interfaces.md)及[错误码](docs/04_interfaces/error_codes.md)。
 
-最终设计文档的六项必备内容及排版要求见需求规格第 6 节。当前 Markdown 资料供开发和评审使用，最终交付文档尚未编制。
+最终设计文档的六项必备内容及排版要求见需求规格第 6 节。见[课程报告生成与复核方法](tools/course_report/README.md)和[逐页检查记录](docs/06_testing/evidence/r5/report/inspection.md)。
 
 ## 设计与验收入口
 
@@ -106,11 +121,11 @@ ctest --preset release
 ./tests/run_integration.ps1 -Suite http
 ./tests/run_business.ps1 -Module BusinessE2E
 ./tests/run_business.ps1 -Module BusinessE2E -Suite gui
-python tests/check_git.py --business
+python -B tests/check_git.py --release
+python -B tests/check_release.py
 ```
 
-## 后续待办
+## 提交前复核
 
-1. 负责人审查[当前进度](docs/05_workflows/progress.md)、[接口清单](docs/04_interfaces/api_conventions.md)、[实测结果](docs/06_testing/swarm_verification.md)和[本地分支](docs/05_workflows/git_workflow.md)。
-2. 保留 main、原始证据与全部工作树。是否合并或清理须由负责人单独决定。
-3. 核对分工、贡献排名方式和本学期截止时间。考核说明第 8 页写明 12 月 31 日晚上 12 点前，未标年份。正式排版、完整备份恢复及提交包待完成。
+1. 负责人在 `integration/release` 审查[技术验收](docs/06_testing/round5_verification.md)、[独立评分风险](docs/06_testing/course_scoring_review.md)、报告第 1、3 页和[原 80 项用例补证表](docs/06_testing/release_cases.md)。`main` 保留本地 `v1.0.0`，不推送。
+2. 本机没有可用 RAR 创建工具。取得工具后，按单人组规则制作真正的 RAR，重新解压对照清单，单独交接演示卡。请核实本学期提交时间和渠道，PPT 第 8 页的截止时间未注明年份。未代发邮件或提交。

@@ -1,6 +1,14 @@
 # 项目进度与阶段记录
 
-**R4 · 集成分支待负责人审查。** [验收报告](../06_testing/swarm_verification.md) · [缺陷清单](../06_testing/swarm_defects.md) · [协作看板](swarm_board.md) · [复现说明](development_environment.md) · [分支流程](git_workflow.md)
+**R5 · 本机发布候选待最后审查。** [交付报告](../06_testing/round5_verification.md) · [发布看板](release_swarm_board.md) · [清单和指纹](../07_delivery/release_manifest.md)
+
+## R5 · 2026-12-27
+
+- 复验 78fb1f1，按授权在 main 以 `--no-ff` 合并，核对双亲和相同文件树后标记 v1.0.0。根工作树转到 integration/release，五名子智能体使用各自工作树。开发、桌面和恢复测试分开调度。
+- 正式库七表 38 列，完整备份后八次实恢。独立 QA 在实名包恢复副本上核对 36 个操作、故障回滚、并发竞争和实际桌面全流程。原 80 项补证后为 78 PASS、1 PARTIAL、1 NOT RUN。
+- 单人组报告两种格式各 30 页，ZIP 包含报告、备份和程序。源码在解压后完成双配置重建。七项候选包相关缺陷及一项内部报告图题问题已闭环。RAR 制作、异机部署与六组实屏检查待办。R5 未合入 main，未推送或提交课程作业。
+
+**以下保留各阶段当时的交付情况。** [验收报告](../06_testing/swarm_verification.md) · [缺陷清单](../06_testing/swarm_defects.md) · [协作看板](swarm_board.md) · [复现说明](development_environment.md) · [分支流程](git_workflow.md)
 
 ## R2-C 至 R4 · 2026-12-27
 
@@ -14,7 +22,7 @@
 
 本机 Windows 通过 50 项范围内验收及 8 个独立跨模块场景。原 80 项用例中 75 项 PASS，1 项 PARTIAL，4 项 NOT RUN。详细范围见[逐项用例](../06_testing/test_cases.md)。应用源码至 a1426e3，补充编辑框验证至 a37ad8f。
 
-保留 main 和 v0.2.0 的 08ce266、feature/auth 的 da78bd0 及各工作树。当前为 integration/business。未推送、未合入主分支、未制作课程备份及提交包。以下各阶段内容反映对应交付时点。
+保留 main 和 v0.2.0 的 08ce266、feature/auth 的 da78bd0 及各工作树。当时为 integration/business。未推送、未合入主分支、未制作课程备份及提交包。以下各阶段内容反映对应交付时点。
 
 ## R2-B · 2026-12-27
 

@@ -2,6 +2,23 @@
 
 所有命令在项目根目录使用 PowerShell 7 执行。示例采用 Visual Studio Build Tools 2026 的 MSVC x64。构建目录、工具缓存和本机配置均由 Git 忽略。预设见 [CMakePresets.json](../../CMakePresets.json)。
 
+## 课程版本复核
+
+普通运行按[部署指南](../07_delivery/deployment_guide.md)操作。R5 保留了双配置完整构建、分端构建及真实压缩包源码的离线重建。下方历史构建入口也可用于源码目录。下列命令在本机项目根目录检查 **已生成** 的构建和资料，不会执行数据库安装或恢复。CMake 和 Python 依赖的准备见后文。
+
+```powershell
+ctest --test-dir build/r5/final -C Debug --output-on-failure
+ctest --test-dir build/r5/final -C Release --output-on-failure
+python -B tests/check_swarm.py --compare-local --check-baseline
+python -B tests/check_design.py --stage R4
+python -B tests/check_design.py --database LibrarySystem --fixture delivery --compare-database LibrarySystem_R5_Screenshots
+python -B tests/verify_openapi.py --compare-stage R4 --responses build/verification/r5/smoke/Debug build/verification/r5/smoke/Release
+python -B tests/check_git.py --release
+python -B tests/check_release.py --archive delivery/named/LibrarySystem_R5_Candidate.zip
+```
+
+`--stage R4` 从 v1.0.0 读取历史文件，`check_design.py` 统计原 80 行，`check_release.py` 核对发布补证。原 `--business`、`--r2b` 只适用于各自合并前的原 Git 状态。实际包与本地原件复核、凭据检查和最终恢复记录见[发布清单](../07_delivery/release_manifest.md)。演练写入库及恢复库保留现场，禁止在本机重复首装。另见[测试计划](../06_testing/test_plan.md)。
+
 ## 1. 本机工具链与回归环境
 
 | 组件 | 版本与用途 |
@@ -162,7 +179,7 @@ cmake --build build/verification/swarm/offscreen --config Release --target reade
 ./tests/readers/run_offscreen.ps1 -BuildDirectory build/verification/swarm/offscreen
 python tests/verify_openapi.py --compare-stage R2-B --responses build/verification/swarm/smoke/Debug build/verification/swarm/smoke/Release
 python tests/check_design.py --database LibrarySystem_Test_Integration --fixture auth --compare-database LibrarySystem_Dev
-python tests/check_git.py --business
+python -B tests/check_git.py --release
 python -B tests/check_swarm.py
 ```
 

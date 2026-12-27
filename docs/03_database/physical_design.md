@@ -13,7 +13,11 @@ R2-C 至 R4 沿用 `round2b` 业务结构，无新增业务 DDL。下表四个�
 | Loans | `LibrarySystem_Test_Loans` | `round2b` | `business-loans` |
 | BusinessE2E | `LibrarySystem_Test_BusinessE2E` | `round2b` | `business-businesse2e` |
 
-保护原有六库，禁止覆盖、清空或改作业务测试库。`LibrarySystem_Test_R1`、`LibrarySystem_Test_R2A`、`LibrarySystem_Test_R2A_Migration` 和原 `LibrarySystem_Test_R2B_Regression` 只读留存。`LibrarySystem_Dev`（`round2b-dev`）用于日常开发，`LibrarySystem_Test_Integration`（`round2b-integration`）保留认证回归用途。正式课程交付库与备份恢复另行处理。
+保护原有六库，禁止覆盖、清空或改作业务测试库。`LibrarySystem_Test_R1`、`LibrarySystem_Test_R2A`、`LibrarySystem_Test_R2A_Migration` 和原 `LibrarySystem_Test_R2B_Regression` 只读留存。`LibrarySystem_Dev`（`round2b-dev`）用于日常开发，`LibrarySystem_Test_Integration`（`round2b-integration`）保留认证回归用途。R5 对以上六库和四个业务专库均保留原用途。
+
+**课程交付**。仅首次安装允许 [install.ps1](../../tools/release_database/install.ps1) 在不存在同名库时创建 `LibrarySystem`。用新库 GUID 绑定当前连接的会话上下文，经 [01](../../database/scripts/01_schema.sql) 和 [06](../../database/scripts/06_course.sql) 在同一外层事务中装入结构、正式管理员、十个读者及关联数据。最终扩展属性为 `LibrarySystemSchema=round2b`、`LibrarySystemRelease=course-r5`，无业务 DDL 变化。开发样例的 01a、02 和 05 路径不能用于正式库。备份为单一完整副本，启用校验和，独立恢复时按逻辑文件重定位，拒绝已存在目标。见[可复查结果](../06_testing/evidence/r5/recovery.txt)及[恢复说明](../07_delivery/database_restore_guide.md)。
+
+**测试隔离**。`LibrarySystem_Test_R5_Activation` 专用 `activation-r5` 标识测试预置激活。在 `LibrarySystem_Test_R2A_Migration_R5` 从 v0.1.0 和模拟台账单独演练迁移。R5 业务回放只向指定的新隔离库写入，独立恢复副本先比对再操作。[测试记录](../06_testing/release_cases.md)单列结果。
 
 ### 1.1 全新安装
 

@@ -4,15 +4,15 @@
 
 适用于本机 Windows 10 或 11、SQL Server Express 2022 默认命名实例 `.\SQLEXPRESS`、64 位 Windows PowerShell 5.1 或 PowerShell 7。自动脚本只支持该命名实例及默认服务身份。其他实例请由数据库管理员独立安全恢复，再按实际情况修改应用配置。程序另需 64 位 ODBC Driver 18 for SQL Server。先将压缩包完整解压到本地磁盘，关闭准备连接新库的程序。恢复由有权限创建和检查数据库的 Windows 用户执行。启动应用的 Windows 身份也需要访问目标数据库。
 
-1. 进入课程包的 `02_数据库备份` 目录，确认 `LibrarySystem.bak`、`restore.ps1`、`common.ps1`、`media.ps1`、`schema.sql`、`verify.sql` 位于同一目录。原始备份为 5,230,592 字节。
+1. 进入课程包的 `02_数据库备份` 目录，确认 `LibrarySystem.bak`、`restore_course.ps1`、`restore.ps1`、`common.ps1`、`media.ps1`、`schema.sql`、`verify.sql` 位于同一目录。原始备份为 5,230,592 字节。
 2. 请在该目录打开 PowerShell，执行下方命令。脚本仅接受尚未使用的库名。若本机已有 `LibrarySystem`，先停下核对来源，保留现有库。可选用第 3 节的独立副本。
 3. 等待 `RESTORE DATABASE`、`DBCC CHECKDB`、`Course consistency` 和 `Metadata` 四项均显示 `PASS`。若中途失败，请保留现状和脱敏错误编号。
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\restore.ps1 -BackupFile .\LibrarySystem.bak -ExpectedSha256 7660E13B8B0702880E5BCF143A420DB10FA55BD9EC2368F055EA0DF170491591 -Database LibrarySystem
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\restore_course.ps1 -Database LibrarySystem
 ```
 
-脚本使用 Windows 集成身份，执行策略仅对本次进程生效。它先核对 SHA-256，再将备份复制到当前用户新建的临时目录。SQL Server 服务账户只能读取这份副本。脚本检查备份头、逻辑文件、校验和及目标名称，使用 `WITH MOVE` 将数据文件和日志文件写入当前实例的默认目录，生成全新物理文件名。恢复结束后移除本次临时副本，保留课程包原件。脚本没有覆盖恢复选项。
+入口已固定本次备份的 SHA-256，详见[清单](release_manifest.md)。脚本使用 Windows 集成身份，执行策略仅对本次进程生效。它先核对 SHA-256，再将备份复制到当前用户新建的临时目录。SQL Server 服务账户只能读取这份副本。脚本检查备份头、逻辑文件、校验和及目标名称，使用 `WITH MOVE` 将数据文件和日志文件写入当前实例的默认目录，生成全新物理文件名。恢复结束后移除本次临时副本，保留课程包原件。脚本没有覆盖恢复选项。
 
 ## 2　检查数据和登录
 
@@ -40,7 +40,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\restore.ps1 -BackupFil
 
 ## 3　独立复验与故障处理
 
-需要保留原始展示状态时，可将第 1 节命令的 `-Database LibrarySystem` 改为 `-Database LibrarySystem_R5_QA`，然后把测试服务的数据库名称改为该新库。若该名称也已使用，添加下划线和 1 至 24 位字母数字后缀。首次恢复至其他机器时不要使用 `-CompareToSource`。此开关只供本机同时持有原始正式库且尚未修改时逐项比较。
+需要保留原始展示状态时，可将第 1 节命令的 `-Database LibrarySystem` 改为 `-Database LibrarySystem_R5_QA_Demo01`，然后把测试服务的数据库名称改为该新库。若该名称也已使用，请把 Demo01 换成其他 1 至 24 位字母数字，保留 `LibrarySystem_R5_QA_` 前缀。首次恢复至其他机器时不要使用 `-CompareToSource`。此开关只供本机同时持有原始正式库且尚未修改时逐项比较。
 
 | 提示或现象 | 处理方法 |
 | --- | --- |

@@ -4,10 +4,12 @@ R2-B 建立、R4 沿用的认证机制对应 FR-001、FR-007、FR-008、BR-001�
 
 ## 1. 第一次启用
 
-- 基础脚本先创建禁用、无摘要的预置管理员。限本机 Dev、Integration、Books、Readers、Loans、BusinessE2E 六个明确命名的环境，必须与 [05 增量](../../database/scripts/05_auth_environment.sql)中的版本和各自样例标记同时匹配。预置管理员固定 AccountID 1、ADMIN、ReaderID 为空。样例读者仅限固定的登录名、绑定和资料编号。实际业务开户由管理员在[读者服务](../../src/server/readers/reader_service.cpp)发起，密码摘要和绑定与资料一起提交。
+- 基础脚本先创建禁用、无摘要的预置管理员。开发及业务测试使用本机 Dev、Integration、Books、Readers、Loans、BusinessE2E 六个环境，另有一次性并发激活演练库 `LibrarySystem_Test_R5_Activation`（`activation-r5`），必须与 [05 增量](../../database/scripts/05_auth_environment.sql)中的版本和各自样例标记同时匹配。预置管理员固定 AccountID 1、ADMIN、ReaderID 为空。样例读者仅限固定的登录名、绑定和资料编号。实际业务开户由管理员在[读者服务](../../src/server/readers/reader_service.cpp)发起，密码摘要和绑定与资料一起提交。
 - [服务端入口](../../src/server/main.cpp)的 `--initialize-admin` 与 `--initialize-reader` 均不开放网络。控制台暂时关闭回显，也可通过父进程的私有标准输入管道传入原样 UTF-8，管道关闭为结束，不加换行。空输入拒绝。[开发助手](../../tools/dev_accounts.ps1)和[集成入口](../../tests/run_integration.ps1)使用独立的当前用户 DPAPI 文件。新建时先检查未激活状态，再排他创建。凭据不写命令行、配置、SQL、截图或日志。
 - [AuthService.initializePreset / initializeSample](../../src/server/auth/auth_service.cpp) 校验资格、启用状态及摘要空值，事务外计算密码哈希。[SqlAuthStore](../../src/server/auth/sql_auth_store.cpp) 在 READ COMMITTED 单连接事务内绑定摘要和 ID，再次限定环境、身份、未启用和无摘要。采用 UPDLOCK、HOLDLOCK，以受影响行数为依据。只允许一行成功，未提交时由 RAII 尝试回滚。
 - 本机退出码 0 表示确认已提交，2 表示未能读取有效输入、参数或启动错误，5 表示未写入，常见于重复或并发激活，6 表示拒绝或数据库失败。7 表示提交结果未知，保留原私有凭据，先查账户状态并用原凭据验证，禁止直接重置。每个账户各一笔事务。
+
+正式库不开放样例激活。受控[首次安装](../../tools/release_database/install.ps1)在落库前用相同成本的 libsodium Argon2id 处理独立的随机演示密码，凭据与 Dev、测试环境隔离，Windows 集成身份负责连接数据库。程序通过备份中的编码验证演示账户，教师无需任何开发者私有文件。三份演示口令用单独的离线卡交接，不进入 ZIP 或版本库。[新库并发与重放记录](../06_testing/evidence/r5/fresh.txt)和[恢复后登录](../06_testing/evidence/r5/database/service.txt)分别取证。
 
 ## 2. 验证密码
 

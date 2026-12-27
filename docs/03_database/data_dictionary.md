@@ -2,6 +2,8 @@
 
 本表沿用 R2-B 核对的 `round2b` 结构，覆盖 `dbo` 下七张表的 38 列。R2-C 至 R4 沿用同一业务结构，四个业务专库的样例标记见[物理设计](physical_design.md)。R2-A 对照库和原 R2-B 结构回归副本没有 AccountVersion，共 37 列。PK 为主键，FK 为外键，UQ 为唯一约束。IDENTITY 从 1 开始每次递增 1，允许跳号。nvarchar 的长度单位为 UTF-16 码元，varchar 仅存书号、枚举和编码后的摘要。smallint 业务取值为 1 至 32767，正数为业务要求，存储上限已由 P2-04 确认。服务端校验空白字符、长度和格式。
 
+R5 未改列定义。正式库和干净恢复副本用 `LibrarySystemSchema=round2b`、`LibrarySystemRelease=course-r5` 两个库级扩展属性标识。没有测试样例标记。以下列定义和[恢复后的系统目录](../06_testing/evidence/r5/recovery.txt)逐项核对，SQL Server 物理类型 rowversion 在系统目录中以 timestamp 表示。各表初始行数见[清单](../07_delivery/release_manifest.md)。
+
 ## 1. BookCategories · 图书类别
 
 | 字段 | SQL 类型 | 允许 NULL | 默认或生成方式 | 含义与约束 |
