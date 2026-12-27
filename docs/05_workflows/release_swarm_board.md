@@ -4,12 +4,12 @@
 
 | 智能体 | 任务和文件 | 工作树与分支 | 状态 | 依赖及阻塞 | 实测、提交和复审 | 缺陷处理 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Agent-0 Lead | 公共脚本、基线、集成、截图、指南、交付包 | library_system · integration/release | RUNNING | R4 核验通过 | 合并 5f2cb1c，双配置 14/14 | 持续跟踪 |
-| Agent-1 Database | 正式库、备份、恢复脚本和证据 | library_system_r5_database · release/database | DONE | 首装已核实，正式库只读保留 | d8ce8c5、d724f4b，已集成，七表核对、恢复和服务回归通过 | 备份头限制已披露，待综合审查 |
+| Agent-0 Lead | 公共脚本、基线、集成、截图、指南、交付包 | library_system · integration/release | RUNNING | R4 核验通过 | 合并 5f2cb1c，双配置 14/14，实名载荷 e8edf55 | 持续跟踪 |
+| Agent-1 Database | 正式库、备份、恢复脚本、tests/release_replay | library_system_r5_database · release/database | DONE | 首装已核实，正式库只读保留 | d8ce8c5、d724f4b、64f4bd5、8d2f2c3，七表恢复、72 组 HTTP 与 23 组业务 GUI 通过 | 备份头限制已披露，已复核 |
 | Agent-2 Release | 构建、运行环境、打包、启停 | library_system_r5_distribution · release/distribution | DONE | 集成发布目录隔离 | 16b4f8d、8dd3469、ee88da8，双配置各 14，分拆 2 和 12，启停 11 项通过 | DIST-01 修正及集成复验通过 |
-| Agent-3 Documentation | 设计报告、可复现源、图表 | library_system_r5_report · docs/course-report | DONE | 成员信息未提供，先用占位 | 512089a，已集成。两格式各 30 页，20 图、21 表，逐页复核 | 38 列、13 张截图独立比对通过 |
-| Agent-4 QA | 黑盒、恢复库业务与异常测试 | library_system_r5_qa · test/release | RUNNING | 已分配干净 QA 恢复库 | 已测 36 项接口，140 次请求、4 种回滚及 4 组竞争 | QA-A04 已独立复验 |
-| Agent-5 Reviewer | 代码、实物、评分和缺陷审查 | library_system_r5_review · review/release | RUNNING | 已可查验程序、备份和报告初稿 | 预审，待正式候选包 | 分级复验 |
+| Agent-3 Documentation | 设计报告、可复现源、图表 | library_system_r5_report · docs/course-report | DONE | 已收到单人组资料 | 512089a、7bd757f，已集成。两格式各 30 页，20 图、21 表，逐页复核 | 38 列、13 张截图独立比对通过 |
+| Agent-4 QA | 黑盒、恢复库业务与异常测试 | library_system_r5_qa · test/release | RUNNING | 已分配干净实名包恢复库 | ddfc0f0、d5cdb70、28cd6fb，已测 36 项接口，4 种回滚及 4 组竞争 | QA-A04 已独立复验 |
+| Agent-5 Reviewer | 代码、实物、评分和缺陷审查 | library_system_r5_review · review/release | RUNNING | 实名报告已复核 | 09be09d、a7ad512、dacad83，复查实名 ZIP | 关键缺陷已关闭 |
 
 ## 协调记录
 
@@ -24,3 +24,8 @@
 - 12:28–12:29 Agent-1 和 Agent-2 提交后释放名额。负责人合并发布脚本、备份工具与指南。Agent-4 与 Agent-5 分别启动，独立于前三名实现人员。报告撰写和独立测试并行，桌面测试由负责人串行调度。
 - 12:30–12:34 GUI-01 等待异步点击结束后，正式程序完成 17 步工作流。报告两种格式逐页检查。另用 Qt 测试进程通过 6 组缩放模拟，用户显示设置未更改。
 - 12:34–12:36 QA-A04 发现在可连接空库上仍能启动。增加单独的发布预检，普通健康接口语义不变。独立 QA 和审查员均重测，空库和 master 启动被拒，真实恢复库可启动。REV-01 已明确自动恢复的本机实例与身份边界，待复核随包说明。
+- 12:37–12:40 集成确认空库保护和 GUI、数据库及 12 幅 Mermaid 图复验。Agent-1 接手 6 个独立回放库，隔离原测试数据库。负责人编写两份操作手册并逐页渲染检查。
+- 12:41–12:46 冻结初版 c9be8d7，分发前完成校验、独立恢复、两次桌面闭环和源码重建。QA 与审查员复验初版。GUI-02 的 Windows 确认框表现为 Pane，按所属进程、确认文字、退出码与端口释放复测，保留原失败记录。
+- 12:47–12:50 合入初版 QA 和审查资料，跨套件回放 1,227 条请求事件。检查演示卡、DPAPI 私有文件权限和包中实际凭据匹配情况。全部恢复库已按写入状态复核。
+- 12:50–12:55 收到负责人确认的单人资料，Agent-3 与 QA、审查员分别复核修订的封面和分组页。已隔离 GUI-03 中空输入测试被外来输入打断的现场。a75768e 加入截图前断言和负例，21 组 Qt 回归和六种模拟组合通过。仅归档不含个人信息的正文预览。
+- 12:56–12:57 初次实名打包对比发现额外的回放工程 CMake 文件。隔离保留该中间物，修正选择条件后按 e8edf55 冻结 198 项。QA 和负责人使用不同的全新恢复库，本地分发以实名 ZIP 和同内容的英文名 ZIP 相互校验。复查本机未发现 RAR 制作工具，课程容器格式保留待办。

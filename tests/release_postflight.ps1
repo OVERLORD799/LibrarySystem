@@ -44,7 +44,8 @@ try {
     'PASS DB-07 activation version, seven table counts and all five account versions unchanged'
     $db.ChangeDatabase('master')
     $targets=@('LibrarySystem','LibrarySystem_R5_Screenshots','LibrarySystem_RestoreValidation_R5',
-               'LibrarySystem_R5_QA','LibrarySystem_R5_Package','LibrarySystem_R5_QA_Final')
+               'LibrarySystem_R5_QA','LibrarySystem_R5_Package','LibrarySystem_R5_QA_Final',
+               'LibrarySystem_R5_Package_Named','LibrarySystem_R5_QA_Named')
     foreach ($name in $targets) {
         if ($name -cne 'LibrarySystem') {
             $history=Invoke-LibrarySql $db @'
