@@ -1,0 +1,96 @@
+--- extracted_restore_Package_Named ---
+Input and staged SHA256 agree: 7660E13B8B0702880E5BCF143A420DB10FA55BD9EC2368F055EA0DF170491591
+HEADERONLY PASS Database=LibrarySystem BackupType=1 FULL Position=1 COPY_ONLY CHECKSUM
+SQL Server 16.0.1000 databaseVersion=957 compatibility=160 backupBytes=5201920
+FILELISTONLY LibrarySystem type=D size=8388608 bytes
+FILELISTONLY LibrarySystem_log type=L size=8388608 bytes
+RESTORE VERIFYONLY WITH CHECKSUM PASS
+RESTORE DATABASE [LibrarySystem_R5_Package_Named] WITH MOVE, CHECKSUM, RECOVERY PASS
+DBCC CHECKDB PASS [LibrarySystem_R5_Package_Named]
+Course consistency PASS [LibrarySystem_R5_Package_Named] BookCategories=8 Books=24 BookCopies=56 ReaderCategories=3 Readers=10 Accounts=11 Loans=13 Borrowed=6 Returned=5 Cancelled=2 Overdue=1 Available=50
+Metadata PASS tables=7 columns=38 PK=7 UQ=4 FK=6 CHECK=15 defaults=5 indexes=20 views=1 triggers=1
+Schema definitions match: columns, defaults, identity, keys, constraints, indexes, views and triggers.
+Source/restored comparison PASS Accounts
+Source/restored comparison PASS BookCategories
+Source/restored comparison PASS BookCopies
+Source/restored comparison PASS Books
+Source/restored comparison PASS Loans
+Source/restored comparison PASS ReaderCategories
+Source/restored comparison PASS Readers
+
+--- extracted_compare_Package_Named ---
+DDL / ER / dictionary: 38 columns, 6 NO ACTION relationships
+DB-12: LibrarySystem metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Course data: {'Accounts': 11, 'BookCategories': 8, 'BookCopies': 56, 'Books': 24, 'Loans': 13, 'ReaderCategories': 3, 'Readers': 10} matched all reader accounts and physical copy states
+DB-12: LibrarySystem_R5_Package_Named metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Course data: {'Accounts': 11, 'BookCategories': 8, 'BookCopies': 56, 'Books': 24, 'Loans': 13, 'ReaderCategories': 3, 'Readers': 10} matched all reader accounts and physical copy states
+DB-12: the two databases have matching definitions: {'columns': 38, 'constraints': 20, 'index parts': 33, 'foreign keys': 6, 'modules': 2}
+Decisions: 22 P1=10. Trace links: 261 cases: {'PASS': 75, 'NOT RUN': 4, 'PARTIAL': 1}
+DOC-01: 40 Markdown files, 1630 local links/images, 31 unique requirements, 3 draw.io pages (XML/references)
+
+--- extracted_restore_QA_Named ---
+Input and staged SHA256 agree: 7660E13B8B0702880E5BCF143A420DB10FA55BD9EC2368F055EA0DF170491591
+HEADERONLY PASS Database=LibrarySystem BackupType=1 FULL Position=1 COPY_ONLY CHECKSUM
+SQL Server 16.0.1000 databaseVersion=957 compatibility=160 backupBytes=5201920
+FILELISTONLY LibrarySystem type=D size=8388608 bytes
+FILELISTONLY LibrarySystem_log type=L size=8388608 bytes
+RESTORE VERIFYONLY WITH CHECKSUM PASS
+RESTORE DATABASE [LibrarySystem_R5_QA_Named] WITH MOVE, CHECKSUM, RECOVERY PASS
+DBCC CHECKDB PASS [LibrarySystem_R5_QA_Named]
+Course consistency PASS [LibrarySystem_R5_QA_Named] BookCategories=8 Books=24 BookCopies=56 ReaderCategories=3 Readers=10 Accounts=11 Loans=13 Borrowed=6 Returned=5 Cancelled=2 Overdue=1 Available=50
+Metadata PASS tables=7 columns=38 PK=7 UQ=4 FK=6 CHECK=15 defaults=5 indexes=20 views=1 triggers=1
+Schema definitions match: columns, defaults, identity, keys, constraints, indexes, views and triggers.
+Source/restored comparison PASS Accounts
+Source/restored comparison PASS BookCategories
+Source/restored comparison PASS BookCopies
+Source/restored comparison PASS Books
+Source/restored comparison PASS Loans
+Source/restored comparison PASS ReaderCategories
+Source/restored comparison PASS Readers
+
+--- extracted_compare_QA_Named ---
+DDL / ER / dictionary: 38 columns, 6 NO ACTION relationships
+DB-12: LibrarySystem metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Course data: {'Accounts': 11, 'BookCategories': 8, 'BookCopies': 56, 'Books': 24, 'Loans': 13, 'ReaderCategories': 3, 'Readers': 10} matched all reader accounts and physical copy states
+DB-12: LibrarySystem_R5_QA_Named metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Course data: {'Accounts': 11, 'BookCategories': 8, 'BookCopies': 56, 'Books': 24, 'Loans': 13, 'ReaderCategories': 3, 'Readers': 10} matched all reader accounts and physical copy states
+DB-12: the two databases have matching definitions: {'columns': 38, 'constraints': 20, 'index parts': 33, 'foreign keys': 6, 'modules': 2}
+Decisions: 22 P1=10. Trace links: 261 cases: {'PASS': 75, 'NOT RUN': 4, 'PARTIAL': 1}
+DOC-01: 40 Markdown files, 1630 local links/images, 31 unique requirements, 3 draw.io pages (XML/references)
+
+--- final_postflight ---
+PASS DB-07 replay 01_schema.sql rejected 51001
+PASS DB-07 replay 02_seed.sql rejected 51002
+PASS DB-07 replay 05_auth_environment.sql rejected 51200
+PASS DB-07 replay 01a_admin.sql rejected 51010
+PASS DB-07 activation version, seven table counts and all five account versions unchanged
+DBCC CHECKDB PASS [LibrarySystem]
+Course consistency PASS [LibrarySystem] BookCategories=8 Books=24 BookCopies=56 ReaderCategories=3 Readers=10 Accounts=11 Loans=13 Borrowed=6 Returned=5 Cancelled=2 Overdue=1 Available=50
+Metadata PASS tables=7 columns=38 PK=7 UQ=4 FK=6 CHECK=15 defaults=5 indexes=20 views=1 triggers=1
+PASS LibrarySystem_R5_Screenshots independent restore from a full COPY_ONLY backup, checksummed, no REPLACE
+DBCC CHECKDB PASS [LibrarySystem_R5_Screenshots]
+Course consistency PASS [LibrarySystem_R5_Screenshots] BookCategories=8 Books=24 BookCopies=56 ReaderCategories=3 Readers=10 Accounts=11 Loans=13 Borrowed=6 Returned=5 Cancelled=2 Overdue=1 Available=50
+Metadata PASS tables=7 columns=38 PK=7 UQ=4 FK=6 CHECK=15 defaults=5 indexes=20 views=1 triggers=1
+Schema definitions match: columns, defaults, identity, keys, constraints, indexes, views and triggers.
+Source/restored comparison PASS Accounts
+Source/restored comparison PASS BookCategories
+Source/restored comparison PASS BookCopies
+Source/restored comparison PASS Books
+Source/restored comparison PASS Loans
+Source/restored comparison PASS ReaderCategories
+Source/restored comparison PASS Readers
+PASS LibrarySystem_RestoreValidation_R5 independent restore from a full COPY_ONLY backup, checksummed, no REPLACE
+PASS DBCC, bindings, terms, inventory, references and history guard LibrarySystem_RestoreValidation_R5 titles=24 copies=56 available=50 loans=15 borrowed=6 returned=6 cancelled=3
+PASS LibrarySystem_R5_Package_UiPilot independent restore from a full COPY_ONLY backup, checksummed, no REPLACE
+PASS DBCC, bindings, terms, inventory, references and history guard LibrarySystem_R5_Package_UiPilot titles=26 copies=58 available=52 loans=15 borrowed=6 returned=6 cancelled=3
+PASS LibrarySystem_R5_QA independent restore from a full COPY_ONLY backup, checksummed, no REPLACE
+PASS DBCC, bindings, terms, inventory, references and history guard LibrarySystem_R5_QA titles=26 copies=59 available=53 loans=18 borrowed=6 returned=8 cancelled=4
+PASS LibrarySystem_R5_Package independent restore from a full COPY_ONLY backup, checksummed, no REPLACE
+PASS DBCC, bindings, terms, inventory, references and history guard LibrarySystem_R5_Package titles=25 copies=58 available=52 loans=15 borrowed=6 returned=6 cancelled=3
+PASS LibrarySystem_R5_QA_Final independent restore from a full COPY_ONLY backup, checksummed, no REPLACE
+PASS DBCC, bindings, terms, inventory, references and history guard LibrarySystem_R5_QA_Final titles=27 copies=61 available=55 loans=20 borrowed=6 returned=9 cancelled=5
+PASS LibrarySystem_R5_Package_Named independent restore from a full COPY_ONLY backup, checksummed, no REPLACE
+PASS DBCC, bindings, terms, inventory, references and history guard LibrarySystem_R5_Package_Named titles=25 copies=58 available=52 loans=15 borrowed=6 returned=6 cancelled=3
+PASS LibrarySystem_R5_QA_Named independent restore from a full COPY_ONLY backup, checksummed, no REPLACE
+PASS DBCC, bindings, terms, inventory, references and history guard LibrarySystem_R5_QA_Named titles=27 copies=61 available=55 loans=20 borrowed=6 returned=9 cancelled=5
+PASS same backup set in all recorded course restores

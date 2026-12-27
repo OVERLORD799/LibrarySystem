@@ -37,7 +37,7 @@ def inspect(archive):
                     if not text or len(text.strip()) < 15:
                         raise ValueError
                     check(text.encode("utf-8"))
-                    if Path.home().name in text and str(Path.home()).lower() in text.lower():
+                    if Path.home().as_posix().casefold() in text.replace(chr(92), "/").casefold():
                         raise ValueError
                     pages += 1
     if pages != 35 or files != 198 or xml < 5:

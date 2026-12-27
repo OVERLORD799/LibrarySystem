@@ -1,0 +1,241 @@
+--- final_Release_ctest ---
+Test project <local>/build/r5/final
+      Start  1: health_service
+ 1/14 Test  #1: health_service ...................   Passed    0.52 sec
+      Start  2: module_contracts
+ 2/14 Test  #2: module_contracts .................   Passed    0.52 sec
+      Start  3: business_infra
+ 3/14 Test  #3: business_infra ...................   Passed    0.53 sec
+      Start  4: auth_password
+ 4/14 Test  #4: auth_password ....................   Passed    4.21 sec
+      Start  5: auth_sessions
+ 5/14 Test  #5: auth_sessions ....................   Passed    0.01 sec
+      Start  6: auth_service
+ 6/14 Test  #6: auth_service .....................   Passed    3.68 sec
+      Start  7: books_service
+ 7/14 Test  #7: books_service ....................   Passed    0.76 sec
+      Start  8: books_csv
+ 8/14 Test  #8: books_csv ........................   Passed    0.61 sec
+      Start  9: books_replies
+ 9/14 Test  #9: books_replies ....................   Passed    0.58 sec
+      Start 10: readers_service
+10/14 Test #10: readers_service ..................   Passed    1.31 sec
+      Start 11: loans_permissions
+11/14 Test #11: loans_permissions ................   Passed    1.34 sec
+      Start 12: loans_borrow
+12/14 Test #12: loans_borrow .....................   Passed    0.01 sec
+      Start 13: loans_closing
+13/14 Test #13: loans_closing ....................   Passed    0.01 sec
+      Start 14: loans_recovery
+14/14 Test #14: loans_recovery ...................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Total Test time (real) =  14.11 sec
+
+--- final_Debug_ctest ---
+Test project <local>/build/r5/final
+      Start  1: health_service
+ 1/14 Test  #1: health_service ...................   Passed    0.58 sec
+      Start  2: module_contracts
+ 2/14 Test  #2: module_contracts .................   Passed    0.53 sec
+      Start  3: business_infra
+ 3/14 Test  #3: business_infra ...................   Passed    0.63 sec
+      Start  4: auth_password
+ 4/14 Test  #4: auth_password ....................   Passed    4.73 sec
+      Start  5: auth_sessions
+ 5/14 Test  #5: auth_sessions ....................   Passed    0.02 sec
+      Start  6: auth_service
+ 6/14 Test  #6: auth_service .....................   Passed    4.16 sec
+      Start  7: books_service
+ 7/14 Test  #7: books_service ....................   Passed    0.94 sec
+      Start  8: books_csv
+ 8/14 Test  #8: books_csv ........................   Passed    0.97 sec
+      Start  9: books_replies
+ 9/14 Test  #9: books_replies ....................   Passed    0.95 sec
+      Start 10: readers_service
+10/14 Test #10: readers_service ..................   Passed    1.63 sec
+      Start 11: loans_permissions
+11/14 Test #11: loans_permissions ................   Passed    0.53 sec
+      Start 12: loans_borrow
+12/14 Test #12: loans_borrow .....................   Passed    0.01 sec
+      Start 13: loans_closing
+13/14 Test #13: loans_closing ....................   Passed    0.01 sec
+      Start 14: loans_recovery
+14/14 Test #14: loans_recovery ...................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Total Test time (real) =  15.71 sec
+
+--- final_client-only_ctest ---
+Test project <local>/build/r5/final-client-only
+    Start 1: books_csv
+1/2 Test #1: books_csv ........................   Passed    0.59 sec
+    Start 2: books_replies
+2/2 Test #2: books_replies ....................   Passed    0.57 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   1.16 sec
+
+--- final_server-only_ctest ---
+Test project <local>/build/r5/final-server-only
+      Start  1: health_service
+ 1/12 Test  #1: health_service ...................   Passed    0.50 sec
+      Start  2: module_contracts
+ 2/12 Test  #2: module_contracts .................   Passed    0.52 sec
+      Start  3: business_infra
+ 3/12 Test  #3: business_infra ...................   Passed    0.51 sec
+      Start  4: auth_password
+ 4/12 Test  #4: auth_password ....................   Passed    4.50 sec
+      Start  5: auth_sessions
+ 5/12 Test  #5: auth_sessions ....................   Passed    0.01 sec
+      Start  6: auth_service
+ 6/12 Test  #6: auth_service .....................   Passed    3.83 sec
+      Start  7: books_service
+ 7/12 Test  #7: books_service ....................   Passed    0.49 sec
+      Start  8: readers_service
+ 8/12 Test  #8: readers_service ..................   Passed    1.42 sec
+      Start  9: loans_permissions
+ 9/12 Test  #9: loans_permissions ................   Passed    0.51 sec
+      Start 10: loans_borrow
+10/12 Test #10: loans_borrow .....................   Passed    0.01 sec
+      Start 11: loans_closing
+11/12 Test #11: loans_closing ....................   Passed    0.01 sec
+      Start 12: loans_recovery
+12/12 Test #12: loans_recovery ...................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 12
+
+Total Test time (real) =  12.33 sec
+
+--- final_dev ---
+Artifacts build/verification/swarm/auth/Release/dev/a60005ce57
+PASS LibrarySystem_Dev ADMIN=1 READER=2 disabled=2 hashes=3 length=98
+PASS API-03/07 login, account, authenticated health, logout and old token for all 3 identities
+PASS unchanged loans, copies and inventory
+PASS sanitized server and test logs
+PASS groups=4 requests=13 checked=4 response schemas
+
+--- final_desktop ---
+PASS Release visible login, production process 56808
+Qt6Svg.dll
+Qt6Network.dll
+Qt6Core.dll
+Qt6Widgets.dll
+Qt6Gui.dll
+qwindows.dll
+PASS demo.admin 管理员工作台 status + logout, cleared identity
+PASS 0001 读者中心 status + logout, cleared identity
+PASS 读者乙 读者中心 status + logout, cleared identity
+
+--- guard_gui_final ---
+Artifacts build/verification/r5/auth/Release/gui/b19a8fff2f
+PASS IT-03 empty stdin leaves accounts intact
+Existing active fixture retained. First activation not repeated.
+PASS IT-03 repeated admin/readers blocked; disabled non-sample unchanged
+PASS LibrarySystem_Test_Integration ADMIN=1 READER=2 disabled=2 hashes=3 length=98
+PASS API-03/07 login, account, authenticated health, logout and old token for all 3 identities
+PASS Qt Test shutdown_normal close ms=5 ticks=0
+PASS Qt Test shutdown_delayed close ms=1504 ticks=24
+PASS Qt Test shutdown_offline close ms=1509 ticks=24
+PASS Qt Test capture_guard
+PASS Qt Test flow
+PASS Qt Test 1366_1.00
+PASS Qt Test 1366_1.25
+PASS Qt Test 1366_1.50
+PASS Qt Test 1920_1.00
+PASS Qt Test 1920_1.25
+PASS Qt Test 1920_1.50
+PASS Qt Test expiry
+PASS Qt Test late
+PASS Qt Test close
+PASS Qt Test timeout
+PASS unchanged loans, copies and inventory
+PASS sanitized server and test logs
+PASS groups=21 requests=20 checked=5 response schemas
+
+--- named_build_ctest ---
+Test project <local>/build/r5/实名 重建/项目源代码/build/msvc-x64
+      Start  1: health_service
+ 1/14 Test  #1: health_service ...................   Passed    0.50 sec
+      Start  2: module_contracts
+ 2/14 Test  #2: module_contracts .................   Passed    0.54 sec
+      Start  3: business_infra
+ 3/14 Test  #3: business_infra ...................   Passed    0.57 sec
+      Start  4: auth_password
+ 4/14 Test  #4: auth_password ....................   Passed    4.95 sec
+      Start  5: auth_sessions
+ 5/14 Test  #5: auth_sessions ....................   Passed    0.01 sec
+      Start  6: auth_service
+ 6/14 Test  #6: auth_service .....................   Passed    4.97 sec
+      Start  7: books_service
+ 7/14 Test  #7: books_service ....................   Passed    0.53 sec
+      Start  8: books_csv
+ 8/14 Test  #8: books_csv ........................   Passed    0.57 sec
+      Start  9: books_replies
+ 9/14 Test  #9: books_replies ....................   Passed    0.55 sec
+      Start 10: readers_service
+10/14 Test #10: readers_service ..................   Passed    1.53 sec
+      Start 11: loans_permissions
+11/14 Test #11: loans_permissions ................   Passed    0.89 sec
+      Start 12: loans_borrow
+12/14 Test #12: loans_borrow .....................   Passed    0.01 sec
+      Start 13: loans_closing
+13/14 Test #13: loans_closing ....................   Passed    0.01 sec
+      Start 14: loans_recovery
+14/14 Test #14: loans_recovery ...................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Total Test time (real) =  15.68 sec
+
+--- named_build_test_debug ---
+Test project <local>/build/r5/实名 重建/项目源代码/build/msvc-x64
+      Start  1: health_service
+ 1/14 Test  #1: health_service ...................   Passed    0.80 sec
+      Start  2: module_contracts
+ 2/14 Test  #2: module_contracts .................   Passed    0.61 sec
+      Start  3: business_infra
+ 3/14 Test  #3: business_infra ...................   Passed    0.58 sec
+      Start  4: auth_password
+ 4/14 Test  #4: auth_password ....................   Passed    4.63 sec
+      Start  5: auth_sessions
+ 5/14 Test  #5: auth_sessions ....................   Passed    0.03 sec
+      Start  6: auth_service
+ 6/14 Test  #6: auth_service .....................   Passed    3.82 sec
+      Start  7: books_service
+ 7/14 Test  #7: books_service ....................   Passed    0.56 sec
+      Start  8: books_csv
+ 8/14 Test  #8: books_csv ........................   Passed    0.57 sec
+      Start  9: books_replies
+ 9/14 Test  #9: books_replies ....................   Passed    0.59 sec
+      Start 10: readers_service
+10/14 Test #10: readers_service ..................   Passed    1.36 sec
+      Start 11: loans_permissions
+11/14 Test #11: loans_permissions ................   Passed    0.56 sec
+      Start 12: loans_borrow
+12/14 Test #12: loans_borrow .....................   Passed    0.01 sec
+      Start 13: loans_closing
+13/14 Test #13: loans_closing ....................   Passed    0.01 sec
+      Start 14: loans_recovery
+14/14 Test #14: loans_recovery ...................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Total Test time (real) =  14.16 sec
+
+--- current_baseline ---
+12 sections, 50 decisions, 80 cases (75 PASS, 1 PARTIAL, 4 NOT RUN), 12 verified fixes.
+36 API operations matched, 8 end-to-end cases, 1067 requests and 259 operation/status pairs.
+10 SQL count snapshots, 4 business database tables, loan states and inventory matched.
+28 Qt PNG files and links. All byte-identical to the originals.
+Original text records and ordered excerpts matched: 133
+File list matches the approved v1.0.0: 246
+R4 evidence cross-check PASS
+
+--- v1_current_design ---
+DDL / ER / dictionary: 38 columns, 6 NO ACTION relationships
+Decisions: 22 P1=10. Trace links: 261 cases: {'PASS': 75, 'NOT RUN': 4, 'PARTIAL': 1}
+DOC-01: 30 Markdown files, 1538 local links/images, 31 unique requirements, 3 draw.io pages (XML/references)

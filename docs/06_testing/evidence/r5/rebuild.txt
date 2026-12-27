@@ -1,0 +1,79 @@
+--- named_build_qt ---
+Extracting verified qtbase
+Extracting verified qtsvg
+Extracting verified qttools
+Qt SDK ready at <local>\build\r5\实名 重建\项目源代码\tools\..\build\deps\qt-6.12.1
+
+--- named_build_configure ---
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- The CXX compiler identification is MSVC 19.52.37032.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found ODBC: odbc32.lib
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+-- Looking for pthread_create in pthreads
+-- Looking for pthread_create in pthreads - not found
+-- Looking for pthread_create in pthread
+-- Looking for pthread_create in pthread - not found
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR)
+-- Configuring done (8.7s)
+-- Generating done (1.1s)
+-- Build files have been written to: <local>/build/r5/实名 重建/项目源代码/build/msvc-x64
+
+--- named_build_program ---
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- The CXX compiler identification is MSVC 19.52.37032.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (2.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: <local>/build/r5/实名 重建/项目源代码/build/msvc-x64/distribution
+适用于 .NET Framework MSBuild 版本 18.13.2-1.26607.2+b9476667e
+
+  1>Checking Build System
+  Building Custom Rule <local>/build/r5/实名 重建/项目源代码/tools/distribution/CMakeLists.txt
+  launcher.cpp
+  config.cpp
+  正在生成代码...
+  LibraryLauncher.vcxproj -> <local>\build\r5\实名 重建\项目源代码\build\msvc-x64\distribution\Release\LibraryLauncher.exe
+  Building Custom Rule <local>/build/r5/实名 重建/项目源代码/tools/distribution/CMakeLists.txt
+<local>\build\r5\qwindows.dll (31 import entries) OK
+vcruntime140_1.dll (5 import entries) OK
+vcruntime140.dll (6 import entries) OK
+msvcp140.dll (14 import entries) OK
+qsvg.dll (8 import entries) OK
+qsvgicon.dll (8 import entries) OK
+Qt6Widgets.dll (15 import entries) OK
+msvcp140_1.dll (5 import entries) OK
+Qt6Svg.dll (9 import entries) OK
+Qt6Network.dll (17 import entries) OK
+Qt6Gui.dll (24 import entries) OK
+msvcp140_2.dll (10 import entries) OK
+Qt6Core.dll (31 import entries) OK
+LibraryClient.exe (16 import entries) OK
+libsodium.dll (7 import entries) OK
+vcruntime140.dll (6 import entries) OK
+LibraryServer.exe (16 import entries) OK
+vcruntime140_1.dll (5 import entries) OK
+msvcp140.dll (14 import entries) OK
+LibraryLauncher.exe (8 import entries) OK
+MSVC x64 release CRT 14.52.37025
+Program assembled: 33 files, 88929712 bytes.
+
+--- extract_guard/ui ---
+Platform windows mode capture_guard
+DPR 1.25
+Desktop physical 2560x1440
+Chinese font Microsoft YaHei UI
+PASS capture_guard

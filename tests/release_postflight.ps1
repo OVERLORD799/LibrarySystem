@@ -43,17 +43,21 @@ try {
     }
     'PASS DB-07 activation version, seven table counts and all five account versions unchanged'
     $db.ChangeDatabase('master')
+    $backupSet=$null
     $targets=@('LibrarySystem','LibrarySystem_R5_Screenshots','LibrarySystem_RestoreValidation_R5',
+               'LibrarySystem_R5_Package_UiPilot',
                'LibrarySystem_R5_QA','LibrarySystem_R5_Package','LibrarySystem_R5_QA_Final',
                'LibrarySystem_R5_Package_Named','LibrarySystem_R5_QA_Named')
     foreach ($name in $targets) {
         if ($name -cne 'LibrarySystem') {
             $history=Invoke-LibrarySql $db @'
-SELECT COUNT(*) FROM msdb.dbo.restorehistory r JOIN msdb.dbo.backupset b ON b.backup_set_id=r.backup_set_id
+SELECT b.backup_set_uuid FROM msdb.dbo.restorehistory r JOIN msdb.dbo.backupset b ON b.backup_set_id=r.backup_set_id
 WHERE r.destination_database_name=@dbName AND r.restore_type='D' AND r.[replace]=0 AND b.database_name=N'LibrarySystem'
  AND b.type='D' AND b.is_copy_only=1 AND b.has_backup_checksums=1 AND b.is_damaged=0;
-'@ @{dbName=$name}
-            if ($history -ne 1) {throw "Unexpected backup/restore history for $name"}
+'@ @{dbName=$name} -Table
+            if ($history.Rows.Count -ne 1 -or $history.Rows[0].IsNull(0)) {throw "Unexpected backup/restore history for $name"}
+            if (!$backupSet) { $backupSet=$history.Rows[0][0] }
+            if ($backupSet -ne $history.Rows[0][0]) {throw "Unexpected backup set for $name"}
             Write-Output "PASS $name independent restore from a full COPY_ONLY backup, checksummed, no REPLACE"
         }
         $db.ChangeDatabase($name)
@@ -86,6 +90,7 @@ SELECT CONCAT('titles=',(SELECT COUNT(*) FROM dbo.Books),' copies=',(SELECT COUN
 '@
         Write-Output "PASS DBCC, bindings, terms, inventory, references and history guard $name $state"
     }
+    'PASS same backup set in all recorded course restores'
 } finally {
     $db.Dispose()
 }
