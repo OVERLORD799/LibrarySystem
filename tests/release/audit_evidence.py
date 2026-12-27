@@ -101,6 +101,21 @@ def layouts(root):
             print(f'QA-F01 simulation {x}x{y} DPR {dpr:g} logical {width}x{height} PNG {len(shots)}')
 
 
+def guard_summary(root, report):
+    lines=read(report).splitlines()
+    require(lines[0].endswith('/'+root.name) and lines[-1]=='PASS groups=21 requests=20 checked=5 response schemas'
+            and sum(line.startswith('PASS ') for line in lines[:-1])==21, 'Incomplete GUI suite')
+    modes=[line.split()[3] for line in lines if line.startswith('PASS Qt Test ')]
+    require(len(modes)==len(set(modes))==15 and 'capture_guard' in modes, 'Missing Qt mode')
+    for mode in modes:
+        path=root / mode
+        expected='layout' if mode[0].isdigit() else mode
+        log=read(path/'ui.txt')
+        require('PASS '+expected in log and 'FAIL' not in log,'Missing UI completion')
+    require(not list((root/'capture_guard').rglob('*.png')), 'Unexpected login image')
+    print('PASS guard run: 21 groups, 15 Qt modes including capture_guard, zero PNG for interrupted account input')
+
+
 def workflow(log, folder):
     text = read(log)
     captures = re.findall(r'^CAPTURE (\w+) (\d+)x(\d+) dpi=',text,re.M)
@@ -198,6 +213,7 @@ if __name__ == '__main__':
     evidence = args.project / 'docs/06_testing/evidence/r5'
     history(args.project,evidence)
     if args.member_file:
+        guard_summary(args.layouts,args.project/'build/verification/r5/guard_gui_final.txt')
         require('target=LibrarySystem_R5_QA_Named ' in read(args.api) and
                 'DB=LibrarySystem_R5_QA_Named,' in read(args.workflow_log),
                 'Expected fresh GUI and API logs from named restore')

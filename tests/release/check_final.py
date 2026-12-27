@@ -11,7 +11,7 @@ from zipfile import ZipFile
 import pymupdf
 
 from audit_evidence import read, require
-from member_checks import BASELINE, check_delta, load_member
+from member_checks import BASELINE, NAMED_BASELINE, check_delta, load_member
 from extract import NAME, PROGRAM, ROOT
 
 
@@ -144,7 +144,7 @@ if __name__=='__main__':
     original_settings['http']['port']=settings['http']['port']
     require(settings==original_settings, 'Configuration changed outside database or port')
     print('PASS all original payloads unchanged, only database/port configuration copy differs')
-    inspect_artifacts(original,args.project,'HEAD' if args.member_file else BASELINE)
+    inspect_artifacts(original,args.project,NAMED_BASELINE if args.member_file else BASELINE)
     if args.member_file:
         check_delta(args.project,args.project/'delivery/named'/(NAME+'.zip'),original/'01_设计文档',
                     original/'02_数据库备份/LibrarySystem.bak',load_member(args.member_file),

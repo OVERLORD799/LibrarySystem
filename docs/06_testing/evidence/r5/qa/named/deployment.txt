@@ -1,0 +1,10 @@
+QA-A04 precondition reachable empty control DB, user tables=0
+scripts/LibraryLauncher.exe SHA256 13E3A4B38FE56D6FF4F2EF2F6B0E03F2D82A429230FC4C27FBF097B61A221E14
+server/LibraryServer.exe SHA256 68C40BEAE1EA8D5E78F81A333F519574F62382635A8C18E8059B6EC8692A885E
+Deployment id fcd6e3d5161e files 33 db LibrarySystem_R5_QA_Named
+PASS QA-A04 existing empty database rejected before GUI
+PASS QA-A01 missing config, wrong driver name, null DB and nonintegrated auth rejected
+PASS QA-A02 nonexistent database and absent local instance left no listener
+PASS QA-A03 occupied port refused without contacting foreign process
+PASS QA-A05 stripped PATH, Chinese+space, repeat start/stop, config change and restart
+Deployment evidence original unchanged; service offline
