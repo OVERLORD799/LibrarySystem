@@ -1,6 +1,6 @@
 # LibrarySystem 设计决策记录
 
-R2-A 以项目负责人批准的 P0 技术路线和 P1-01 至 P1-10 为基线。ACCEPTED 表示方案已经批准，是否实现或通过测试分别看[需求追踪矩阵](../01_requirements/traceability_matrix.md)和[用例状态](../06_testing/test_cases.md)。PROPOSED 表示工程建议。课程分值只来自[原始考核说明](../../数据库应用技术大作业考核说明%281%29.pptx)。
+R2-B 延续 P0 和 P1，增加负责人批准的 P2-01 至 P2-06。ACCEPTED 表示方案已经批准，是否实现或通过测试分别看[需求追踪矩阵](../01_requirements/traceability_matrix.md)和[用例状态](../06_testing/test_cases.md)。PROPOSED 表示工程建议。课程分值只来自[原始考核说明](../../数据库应用技术大作业考核说明%281%29.pptx)。
 
 ## 1. P0 与既有技术路线
 
@@ -30,13 +30,17 @@ R2-A 以项目负责人批准的 P0 技术路线和 P1-01 至 P1-10 为基线。
 | P1-09 | 部分历史快照 | ACCEPTED | 仅联查现值会改变历史规则含义 | 修订 B，仅固化当次读者类别名、借期及应还时间，其余名称实时关联 | 保留历史依据，控制冗余 | loans、读模型、升级 | BR-012 | Loans、类别和资料联查 | Loan、listMyLoans、listAllLoans | DB-06、DB-09、IT-07 |
 | P1-10 | 本地功能分支 | ACCEPTED | R1 此前没有可复查的提交基线 | main、按需分支、测试与独立审查、按需打标 | 保留历史，隔离未批准实现 | Git 与交付记录 | NFR-006 | SQL 版本随分支 | 契约与阶段清单同改 | GIT-01 |
 
-## 3. 设计建议与未实现边界
+## 3. P2 认证与工程边界
 
-| 状态 | 实现细节 | 取舍与复核点 |
-| --- | --- | --- |
-| PROPOSED | 改读者编号保留既有 LoginName | 登录身份稳定，管理界面必须单列实际登录名。同步改名会引入登录冲突与通知处理 |
-| PROPOSED | 首选成熟库的 Argon2id，备选 Windows CNG PBKDF2 | 依赖、封装与运行开销见[凭据方案](../05_workflows/business_flows.md)。本轮未安装或实现 |
-| PROPOSED | 单个类别数值采用正 smallint，批次正文限 640 KiB | 存储和传输的工程边界。不同于用户已确认的 1000 册业务上限，见[接口约定](../04_interfaces/api_conventions.md) |
-| PROPOSED | 数据库锁提示、历史触发器、跨书目路径与预览字段 | 已落实为待审查设计并做数据库或契约验证。正式路由仍待实现 |
+| 决策编号 | 名称 | 状态 | 背景与问题 | 已选方案 | 理由 | 影响范围 | 关联需求 | 数据库对象 | 接口 | 关联测试 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| P2-01 | 密码处理 | ACCEPTED | 需要安全可验证的凭据 | 固定官方 libsodium，Argon2id 编码自带随机盐和成本 | 复用成熟实现，四工作线程实测 | CMake、auth | Accounts.PasswordHash | initializePreset、login | UT-01、IT-03 |
+| P2-02 | 编号同步 | ACCEPTED | 改号后身份不可漂移 | ReaderID 永久，编号与 LoginName 同事务同改，密码不变，成功后清全部旧会话 | 唯一冲突整体回滚，保留历史 | readers、auth | Readers、Accounts、Loans | updateReader、invalidateAccount | IT-04、API-10、UT-02 |
+| P2-03 | HTTP 预算 | ACCEPTED | 预留千册批次但保护普通请求 | 普通 16384 字节，仅未来 POST /api/copies/batch 655360 字节且合计至多 1000 册，逐块计量 | 内存有界 | Handler、客户端 | BookCopies | login、batchCopies | HTTP-02、API-02 |
+| P2-04 | 借阅规则类型 | ACCEPTED | 规则边界须一致 | 两个类别规则与借期快照均为正 smallint，1 至 32767 | CHECK、C++ 与 JSON 一致 | readers、loans | ReaderCategories、Loans | updateReaderCategory、borrowBook | DB-02、UNIT-02 |
+| P2-05 | 事务并发 | ACCEPTED | 超借和竞争终结 | READ COMMITTED，按读者等固定顺序取锁，必要时 UPDLOCK 与 HOLDLOCK，条件更新、唯一索引及外键兜底 | 单请求单事务单连接，失败回滚，提交不明先查证 | 各 Store | Accounts、Readers、BookCopies、Loans | initializePreset、borrowBook、returnLoan、cancelLoan | DB-03、DB-04、DB-05、DB-13、IT-03 |
+| P2-06 | 数据库隔离 | ACCEPTED | 认证需要真凭据，结构回归要求空凭据 | Dev、Integration、回归副本分离，三个历史库只读，最终库留交付阶段 | 名称、版本、数据集共同保护 | 安装、验证、外部配置 | 全库 | getHealth、login | DB-07、DB-12、IT-03 |
+
+P2-02 取代保留旧登录名的建议。历史编号与账户不一致时按实际 LoginName 查找，只读核对并报告差异。不得批量纠偏。读者改号、借阅和批次路由仍待各自阶段。
 
 层次与运行路径见[架构说明](system_architecture.md)。编码前同时核对[物理设计](../03_database/physical_design.md)、[模块接口](../04_interfaces/module_interfaces.md)和[流程图索引](../05_workflows/business_flows.md)。

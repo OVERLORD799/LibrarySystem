@@ -3,7 +3,7 @@ SET NOCOUNT ON;
 SET XACT_ABORT ON;
 SET ARITHABORT ON;
 SET QUOTED_IDENTIFIER ON;
-IF DB_NAME() NOT LIKE N'LibrarySystem[_]Test[_]%' OR NOT EXISTS (
+IF DB_NAME() NOT LIKE N'LibrarySystem[_]Test[_]R2B[_]Regression%' OR NOT EXISTS (
     SELECT 1 FROM sys.extended_properties WHERE class=0 AND name=N'LibrarySystemSchema'
     AND CONVERT(nvarchar(32), value)=N'round2a')
     OR NOT EXISTS (SELECT 1 FROM sys.extended_properties WHERE class=0 AND name='LibrarySystemFixture'
@@ -207,25 +207,49 @@ BEGIN CATCH
     THROW;
 END CATCH;
 
--- 跨书目 1000 册试写。第二个批次在第二行触发 FK 冲突。
+-- DB-11A 正常批次。此处出现任何异常，包括 547，都必须报告失败。
 DECLARE @before int=(SELECT COUNT(*) FROM dbo.BookCopies);
+DECLARE @one int, @four int, @freeOne int, @freeFour int;
+SELECT @one=TotalCopies,@freeOne=AvailableCopies FROM dbo.BookInventory WHERE BookID=1;
+SELECT @four=TotalCopies,@freeFour=AvailableCopies FROM dbo.BookInventory WHERE BookID=4;
 BEGIN TRY
     BEGIN TRANSACTION;
     INSERT dbo.BookCopies(BookID,ShelfLocation)
         SELECT CASE WHEN value<=600 THEN 1 ELSE 4 END,N'A区,"一架"'
         FROM GENERATE_SERIES(1,1000);
+    IF @@ROWCOUNT<>1000 THROW 51133, 'Wrong insertion count', 1;
     IF (SELECT COUNT(*) FROM dbo.BookCopies)<>@before+1000
-        OR (SELECT TotalCopies FROM dbo.BookInventory WHERE BookID=4)<>400
+        OR (SELECT COUNT(*) FROM dbo.BookCopies WHERE BookID=1)<>@one+600
+        OR (SELECT COUNT(*) FROM dbo.BookCopies WHERE BookID=4)<>@four+400
+        OR NOT EXISTS (SELECT 1 FROM dbo.BookInventory WHERE BookID=1
+            AND TotalCopies=@one+600 AND AvailableCopies=@freeOne+600)
+        OR NOT EXISTS (SELECT 1 FROM dbo.BookInventory WHERE BookID=4
+            AND TotalCopies=@four+400 AND AvailableCopies=@freeFour+400)
         THROW 51126, '1000-copy batch mismatch', 1;
     ROLLBACK TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE()<>0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+IF (SELECT COUNT(*) FROM dbo.BookCopies)<>@before THROW 51134, 'Normal batch persisted', 1;
+
+-- DB-11B 验证第一行已经存在后才允许预期第二行的指定外键错误。
+DECLARE @second bit=0;
+BEGIN TRY
     BEGIN TRANSACTION;
     INSERT dbo.BookCopies(BookID,ShelfLocation) VALUES (1,N'一架');
+    IF @@ROWCOUNT<>1 THROW 51135, 'First row not written', 1;
+    IF (SELECT COUNT(*) FROM dbo.BookCopies)<>@before+1
+        OR NOT EXISTS (SELECT 1 FROM dbo.BookCopies WHERE CopyID=SCOPE_IDENTITY() AND BookID=1)
+        THROW 51136, 'First row missing', 1;
+    SET @second=1;
     INSERT dbo.BookCopies(BookID,ShelfLocation) VALUES (-1,N'二架');
     THROW 51127, 'Bad batch row accepted', 1;
 END TRY
 BEGIN CATCH
     IF XACT_STATE()<>0 ROLLBACK TRANSACTION;
-    IF ERROR_NUMBER()<>547 THROW;
+    IF @second<>1 OR ERROR_NUMBER()<>547 OR CHARINDEX('FK_BookCopies_Book',ERROR_MESSAGE())=0 THROW;
 END CATCH;
 IF (SELECT COUNT(*) FROM dbo.BookCopies)<>@before THROW 51128, 'Partial batch persisted', 1;
 SELECT CONCAT('PASS:',COUNT(*)) AS InvalidWritesRejected FROM @cases;

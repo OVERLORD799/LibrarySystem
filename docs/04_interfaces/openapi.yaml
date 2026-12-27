@@ -1250,7 +1250,7 @@ paths:
         - readers
       operationId: updateReader
       summary: 修改读者资料
-      description: 管理员。完整替换普通资料，不能设置密码或角色。isActive 只控制新增借阅。PROPOSED 改编号保留原登录名，响应返回实际登录名。
+      description: 管理员。完整替换普通资料，不能设置密码或角色。isActive 只控制新增借阅。改编号必须同事务同步改登录名，保持密码和 ReaderID，提交后清旧会话。
       x-requirements:
         - FR-005
         - BR-005
@@ -1295,7 +1295,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Duplicate'
+          $ref: '#/components/responses/ReaderConflict'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
@@ -2297,7 +2297,7 @@ components:
                   code: CANCELLATION_WINDOW_EXPIRED
                   message: 已超过借出后 10 分钟，请正常归还。
     ReaderConflict:
-      description: 名称或编号已存在。 该登录名已被占用，未创建资料或账户。
+      description: 名称或编号已存在。 该登录名已被占用，两表均未更改。
       content:
         application/json:
           schema:
@@ -2318,11 +2318,11 @@ components:
                   code: DUPLICATE
                   message: 名称或编号已存在。
             DUPLICATE_LOGIN_NAME:
-              summary: 该登录名已被占用，未创建资料或账户。
+              summary: 该登录名已被占用，两表均未更改。
               value:
                 error:
                   code: DUPLICATE_LOGIN_NAME
-                  message: 该登录名已被占用，未创建资料或账户。
+                  message: 该登录名已被占用，两表均未更改。
     BorrowConflict:
       description: 读者当前不可新增借阅。 当前没有可借副本。 在借数量已达到或超过当前读者类别的上限。
       content:
@@ -2866,7 +2866,7 @@ components:
           $ref: '#/components/schemas/Id'
         isActive:
           type: boolean
-      description: 修改不含密码、角色、登录名。PROPOSED 修改读者编号保留原登录名。
+      description: 修改不含密码、角色、登录名。P2-02 修改编号时服务端同步修改登录名。
     Reader:
       type: object
       additionalProperties: false

@@ -43,7 +43,7 @@
 ### 3.3 readers · [读者契约](../../src/server/readers/contracts.hpp)
 
 - ReaderQuery 组合分页、关键字、类别和可新增借阅资格。资料返回 readerId、readerNumber、displayName、readerCategoryId、currentReaderCategoryName、isActive、loginName。ReaderCategoryInput 维护 categoryName、maxBorrowCount 与 borrowPeriodDays，后两者在窄化为 int16 前先校验 1 至 32767。类别和资料增删改查均限定管理员。
-- `createReader` 接受 ReaderCreate，内含 ReaderInput 与只写 initialPassword。ReaderService 只调用 AuthService 的密码处理，不由 auth 单独插入账户。随后 `insertReaderWithAccount(ReaderInput,PasswordHash)` 固定 READER 身份，按编号命名，同一事务返回含实际登录名的 Reader。唯一冲突全回滚。updateReader 只接受普通资料，PROPOSED 保持原登录名。IsActive 控制新增借阅，IsEnabled 控制账户登录。二者不可互相替代。
+- `createReader` 接受 ReaderCreate，内含 ReaderInput 与只写 initialPassword。ReaderService 只调用 AuthService 的密码处理，不由 auth 单独插入账户。随后 `insertReaderWithAccount(ReaderInput,PasswordHash)` 固定 READER 身份，按编号命名，同一事务返回含实际登录名的 Reader。唯一冲突全回滚。updateReader 只接受普通资料。改号时 IReaderStore 在同一连接、同一事务内同步更新 ReaderNumber 和 LoginName，返回 ReaderUpdate，含资料及可空的应撤销账户 ID。成功提交后 ReaderService 调用 invalidateAccount，保留密码和 ReaderID。登录名冲突报 duplicateLoginName 并整体回滚。IsActive 控制新增借阅，IsEnabled 控制账户登录。二者不可互相替代。
 - `deleteReaderWithAccount(readerId)` 仅处理无借阅历史的对象。核对引用、清理读者账户和移除资料属于一个原子操作，成功后仅向服务层返回内部 AccountID，立即使该账户所有会话失效。对外仅返回 Ack。外键冲突时全部回滚。
 
 ### 3.4 loans · [借阅契约](../../src/server/loans/contracts.hpp)

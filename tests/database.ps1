@@ -2,8 +2,8 @@
 # Run only on the isolated current tagged seed database with no other writers.
 [CmdletBinding()]
 param(
-    [ValidatePattern('^LibrarySystem_Test_[a-zA-Z0-9_]{1,64}$')]
-    [string]$Database = 'LibrarySystem_Test_R2A',
+    [ValidatePattern('^LibrarySystem_Test_R2B_Regression[a-zA-Z0-9_]{0,32}$')]
+    [string]$Database = 'LibrarySystem_Test_R2B_Regression',
     [ValidatePattern('^\.\\[A-Za-z0-9_]+$')]
     [string]$Server = '.\SQLEXPRESS'
 )
@@ -71,7 +71,9 @@ function Test-LockRace([string]$Winner, [string]$Contender, [string]$CaseName) {
             try {
                 $command.CommandTimeout=15
                 $command.CommandText=$Sql
-                [int]$command.ExecuteScalar()
+                $result = $command.ExecuteScalar()
+                if ($null -eq $result -or $result -is [DBNull]) { throw 'Missing conflict result' }
+                [int]$result
             } finally { $command.Dispose() }
         }
         $limit = [DateTime]::UtcNow.AddSeconds(8)
@@ -100,7 +102,7 @@ try {
     $sessionA = Invoke-ScalarTest $a 'SET NOCOUNT ON; SET XACT_ABORT ON; SET ARITHABORT ON; SELECT @@SPID'
     $sessionB = Invoke-ScalarTest $b 'SET NOCOUNT ON; SET XACT_ABORT ON; SET ARITHABORT ON; SELECT @@SPID'
     $manifest = Get-Content (Join-Path $PSScriptRoot 'baselines.json') -Raw | ConvertFrom-Json -AsHashtable
-    $stage=$manifest.stages[$manifest.current]
+    $stage=$manifest.stages['R2-A']
     $guard = @"
 SELECT CASE WHEN EXISTS (SELECT 1 FROM sys.extended_properties
     WHERE class=0 AND name=N'LibrarySystemSchema' AND CONVERT(nvarchar(32),value)=N'$($stage.schema)')
@@ -109,7 +111,9 @@ SELECT CASE WHEN EXISTS (SELECT 1 FROM sys.extended_properties
     AND EXISTS (SELECT 1 FROM dbo.BookCopies WHERE CopyID=6 AND BookID=3 AND IsBorrowed=0)
     AND NOT EXISTS (SELECT 1 FROM dbo.Accounts WHERE IsEnabled=1 OR PasswordHash IS NOT NULL)
     AND NOT EXISTS (SELECT 1 FROM dbo.Loans WHERE LoanID>$($stage.seed.Loans) AND
-        (LoanStatus<>'RETURNED' OR NOT ((ReaderID=2 AND CopyID=6) OR (ReaderID=4 AND CopyID=1))))
+        NOT ((LoanStatus='RETURNED' AND ((ReaderID=2 AND CopyID=6) OR (ReaderID=4 AND CopyID=1)))
+              OR (LoanStatus='CANCELLED' AND ReaderID=3 AND CopyID=6 AND
+                  DATEDIFF_BIG(millisecond,BorrowedAt,CancelledAt)=30000)))
     AND HAS_PERMS_BY_NAME(NULL,NULL,'VIEW SERVER PERFORMANCE STATE')=1
     THEN 1 ELSE 0 END
 "@
@@ -134,7 +138,9 @@ SELECT CASE WHEN EXISTS (SELECT 1 FROM sys.extended_properties
     if ((Invoke-ScalarTest $a $constraintSql) -ne "PASS:$($stage.invalidWrites)") { throw 'SQL assertions failed' }
     Write-Output "DB-02 PASS: $($stage.invalidWrites) invalid writes, inventory, categories, FK rollback"
     Write-Output 'DB-08/09 PASS: UTC 599000/600000/600001 ms, immutable terms, live joins, overdue and limit'
-    Write-Output 'DB-10/11 PASS: duplicate login rolls back reader, 1000 copies, failed second row rolls back batch'
+    Write-Output 'DB-10 PASS: duplicate login rollback and no-history account/reader cleanup'
+    Write-Output 'DB-11A PASS: 600+400 copies, inventory counts and explicit rollback'
+    Write-Output 'DB-11B PASS: first row confirmed, second row FK_BookCopies_Book 547, no partial batch'
 
     # 重跑时保留已归还测试历史，固定时钟逐次向后推进，不依赖机器日期。
     $testTime=Invoke-ScalarTest $a "SELECT CONVERT(varchar(23),DATEADD(minute,2,
@@ -165,6 +171,41 @@ SELECT CASE WHEN EXISTS (SELECT 1 FROM sys.extended_properties
         throw 'Unexpected final loan state'
     }
 
+    # 反向竞争使用全新借阅。败方只有成功从在借转为归还时才能尝试释放。
+    $testTime = [DateTime]::Parse($testTime).AddMinutes(1).ToString('yyyy-MM-ddTHH:mm:ss')
+    $reverseTxn=$a.BeginTransaction([Data.IsolationLevel]::ReadCommitted)
+    try {
+        $reverseId=Invoke-ScalarTest $a (New-BorrowTest 3 3) $reverseTxn
+        $reverseTxn.Commit()
+    } finally {
+        if ($reverseTxn.Connection) { $reverseTxn.Rollback() }
+        $reverseTxn.Dispose()
+    }
+    if ($reverseId -le $stage.seed.Loans) { throw 'Reverse race fixture missing' }
+    $reverseLock="DECLARE @reader int,@copy int,@at datetime2(3)=DATEADD(second,30,CAST('$testTime' AS datetime2(3)));
+        SELECT @reader=ReaderID FROM dbo.Readers WITH (UPDLOCK,HOLDLOCK,INDEX(PK_Readers)) WHERE ReaderID=3;
+        SELECT @copy=CopyID FROM dbo.Loans WITH (UPDLOCK,HOLDLOCK) WHERE LoanID=$reverseId AND ReaderID=@reader;"
+    $condition="WHERE LoanID=$reverseId AND ReaderID=@reader AND LoanStatus='BORROWED'"
+    $cancelFirst="$reverseLock
+        UPDATE dbo.Loans SET LoanStatus='CANCELLED',CancelledAt=@at $condition
+            AND @at BETWEEN BorrowedAt AND DATEADD(minute,10,BorrowedAt);
+        IF @@ROWCOUNT<>1 THROW 51137,'Cancellation failed',1;
+        UPDATE dbo.BookCopies SET IsBorrowed=0 WHERE CopyID=@copy AND IsBorrowed=1;
+        IF @@ROWCOUNT<>1 THROW 51138,'Wrong release count',1;
+        SELECT 1;"
+    $returnSecond="BEGIN TRANSACTION; $reverseLock
+        UPDATE dbo.Loans SET LoanStatus='RETURNED',ReturnedAt=@at $condition;
+        DECLARE @result int=@@ROWCOUNT;
+        IF @result>0 UPDATE dbo.BookCopies SET IsBorrowed=0 WHERE CopyID=@copy AND IsBorrowed=1;
+        ROLLBACK TRANSACTION; SELECT @result;"
+    [void](Test-LockRace $cancelFirst $returnSecond 'DB-13 cancel vs return')
+    if ((Invoke-ScalarTest $a "SELECT COUNT(*) FROM dbo.Loans l JOIN dbo.BookCopies c ON l.CopyID=c.CopyID
+        JOIN dbo.BookInventory i ON c.BookID=i.BookID WHERE l.LoanID=$reverseId AND l.CopyID=6
+        AND l.ReaderID=3 AND l.LoanStatus='CANCELLED' AND l.ReturnedAt IS NULL
+        AND DATEDIFF_BIG(millisecond,l.BorrowedAt,l.CancelledAt)=30000 AND c.IsBorrowed=0
+        AND i.TotalCopies=1 AND i.AvailableCopies=1") -ne 1) {throw 'Reverse state mismatch'}
+    Write-Output 'DB-13 PASS: retained CANCELLED at +30 seconds, one release, inventory 1/1'
+
     $quotaLoan=Test-LockRace (New-BorrowTest 4 1) (New-BorrowTest 4 2 'LIMIT') 'DB-05 same reader, different books'
     if ((Invoke-ScalarTest $a "SELECT COUNT(*) FROM dbo.Loans WHERE ReaderID=4 AND LoanStatus='BORROWED'") -ne 1 -or
         (Invoke-ScalarTest $a 'SELECT AvailableCopies FROM dbo.BookInventory WHERE BookID=2') -ne 2) {
@@ -178,8 +219,8 @@ SELECT CASE WHEN EXISTS (SELECT 1 FROM sys.extended_properties
         IF @@ROWCOUNT<>1 THROW 51124,'Wrong visitor copy',1;
         COMMIT TRANSACTION; SELECT COUNT(*) FROM dbo.Loans;"
     $after=Invoke-ScalarTest $a $closeQuota
-    if ($after -ne $before+2 -or (Invoke-ScalarTest $a $guard) -ne 1) { throw 'Final state mismatch' }
-    Write-Output "Test UTC $testTime, loans $before -> $after, both new fixtures returned and preserved. No history removed."
+    if ($after -ne $before+3 -or (Invoke-ScalarTest $a $guard) -ne 1) { throw 'Final state mismatch' }
+    Write-Output "Test UTC $testTime, loans $before -> $after, two returned, one cancelled, all preserved. No history removed."
 } finally {
     $a.Dispose()
     $b.Dispose()

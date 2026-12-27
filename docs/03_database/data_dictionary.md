@@ -1,6 +1,6 @@
 # 数据字典
 
-本表以本轮 SQL Server 测试库元数据核对，覆盖 `dbo` 下七张表的 37 列。PK 为主键，FK 为外键，UQ 为唯一约束。IDENTITY 从 1 开始每次递增 1，允许跳号。nvarchar 的长度单位为 UTF-16 码元，varchar 仅存书号、枚举和编码后的摘要。smallint 取值 1 至 32767，正数为业务要求，存储上限为 PROPOSED 工程选择。服务端还需校验空白字符、长度和格式。
+本表以本轮 SQL Server 测试库元数据核对，覆盖 `dbo` 下七张表的 37 列。PK 为主键，FK 为外键，UQ 为唯一约束。IDENTITY 从 1 开始每次递增 1，允许跳号。nvarchar 的长度单位为 UTF-16 码元，varchar 仅存书号、枚举和编码后的摘要。smallint 取值 1 至 32767，正数为业务要求，存储上限已由 P2-04 确认。服务端还需校验空白字符、长度和格式。
 
 ## 1. BookCategories · 图书类别
 

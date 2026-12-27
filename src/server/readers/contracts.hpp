@@ -18,6 +18,11 @@ struct Reader {
     ReaderInput reader;
     std::string currentReaderCategoryName, loginName;
 };
+// R4 改号与改登录名同事务。只有确认提交后，才按返回的账户撤销旧会话。
+struct ReaderUpdate {
+    Reader reader;
+    std::optional<Id> invalidateAccountId;
+};
 struct ReaderQuery {
     ListQuery list;
     std::optional<Id> readerCategoryId;
@@ -36,7 +41,7 @@ public:
     virtual Result<Reader> reader(Id readerId) = 0;
     // 由服务端取 readerNumber 作为登录名，固定 READER。写入两表只开一个事务。
     virtual Result<Reader> insertReaderWithAccount(const ReaderInput&, const auth::PasswordHash&) = 0;
-    virtual Result<Reader> updateReader(Id readerId, const ReaderInput&) = 0;
+    virtual Result<ReaderUpdate> updateReader(Id readerId, const ReaderInput&) = 0;
     // 无历史才允许删除。提交后返回已删除的 AccountID，供认证模块撤销会话。
     virtual Result<Id> deleteReaderWithAccount(Id readerId) = 0;
 };

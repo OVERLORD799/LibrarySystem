@@ -1,8 +1,8 @@
 #requires -Version 7.0
 [CmdletBinding()]
 param(
-    [ValidatePattern('^LibrarySystem_Test_[a-zA-Z0-9_]{1,64}$')]
-    [string]$Database = 'LibrarySystem_Test_R2A',
+    [ValidatePattern('^LibrarySystem_Test_R2B_Regression[a-zA-Z0-9_]{0,32}$')]
+    [string]$Database = 'LibrarySystem_Test_R2B_Regression',
     [ValidatePattern('^\.\\[A-Za-z0-9_]+$')]
     [string]$Server = '.\SQLEXPRESS'
 )

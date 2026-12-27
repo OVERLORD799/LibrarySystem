@@ -1,21 +1,21 @@
 # LibrarySystem 协作规范
 
-交付目标是山东大学《数据库应用技术》课程的设计文档、可恢复的完整数据库备份和可运行程序。当前为 **R2-A 设计同步，等待独立审查**。唯一已实现的 HTTP 操作为 `GET /api/health`。
+交付目标是山东大学《数据库应用技术》课程的设计文档、可恢复的完整数据库备份和可运行程序。当前为 **R2-B 身份认证、会话和基础界面**，只开放健康检查、登录与退出。
 
 ## 开始任务
 
 1. 在项目根目录查看 `git status -sb`、分支、历史和实际差异。保护未提交修改、原始 PPT、VS Code 任务、练习 main.cpp 和各阶段原始证据。先读 [README](README.md)、[进度](docs/05_workflows/progress.md)、[决策](docs/02_architecture/design_decisions.md)、[需求](docs/01_requirements/requirements.md)、[矩阵](docs/01_requirements/traceability_matrix.md)及对应的设计、代码和测试。
-2. 课程原文以[考核说明](数据库应用技术大作业考核说明%281%29.pptx)为准，教材第十章只供参考。按编号区分课程要求、业务推导、项目扩展和建议。P1-01 到 P1-10 已批准，不能重新列为待定。新增建议标 PROPOSED。
-3. 本轮仅授权设计、独立 SQL 演练、接口声明、必要兼容调整与验证、R1 本地基线及 R2-A 功能分支提交。按[本地工作流](docs/05_workflows/git_workflow.md)执行。禁止擅自合并、推送、配置远程、删除文件或覆盖已有库。每轮报告后停止，待负责人审查并明确授权下一轮。勿自动进入 R2-B。
+2. 课程原文以[考核说明](数据库应用技术大作业考核说明%281%29.pptx)为准，教材第十章只供参考。按编号区分课程要求、业务推导、项目扩展和建议。P1-01 到 P1-10 与 P2-01 到 P2-06 已批准，不能重新列为待定。新增建议标 PROPOSED。
+3. R2-A 合并基线为 main 上的 v0.2.0。R2-B 仅在 feature/auth 开发并本地提交，遵守[本地工作流](docs/05_workflows/git_workflow.md)。禁止推送、配置远程、合并本分支、强制重置、清理工作区、覆盖历史库或创建交付库。报告后停止，等独立审查和新授权，勿进入 R2-C。
 
 ## 开发与变更
 
 - 沿用 Windows、C++17、MSVC x64、VS Code、CMake 和 Git。Qt Widgets、Designer .ui 及 Network 客户端只通过本机 HTTP/1.1 与 JSON 访问 cpp-httplib 和 nlohmann/json 服务端。默认监听 127.0.0.1。外部配置、Windows 集成身份和 ODBC Driver 18 连接 SQL Server Express 2022。
 - 遵守[三层约定](docs/02_architecture/p017_layers.md)与[模块边界](docs/02_architecture/p018_modules.md)。Handler 调 Service，Service 构造注入 Store 抽象，SqlStore 实现。业务层不依赖 Qt、HTTP、JSON、SQL、连接串或 ODBC 句柄。禁止循环依赖、擅自扩大范围和新增依赖。
-- auth 处理预置身份、凭据和固定两小时会话。readers 管理类别规则、资料与原子开户，books 维护书目、可空唯一 ISBN 和统一副本批次，loans 负责本人借还撤销及管理员只读查询。health 仅探测连接，infra 提供配置与数据访问设施。
+- auth 用 libsodium Argon2id 处理本地预置凭据和固定两小时随机会话。读者改号时同步改登录名，保留密码，提交后清会话。readers 管理类别规则、资料与原子开户，books 维护书目、可空唯一 ISBN 和统一副本批次，loans 负责本人借还撤销及管理员只读查询。health 仅探测连接，infra 提供配置与数据访问设施。
 - 借书按读者加锁，保存实际 CopyID、类别与期限快照、DueAt。本人在借记录可在借出后 10 分钟内含边界逻辑撤销。历史不物删。开户、删除读者与账户、借还撤销、最多 1000 册的副本批次分别采用同连接原子事务。见[物理设计](docs/03_database/physical_design.md)。
 - 公共接口变更先写明调用方、兼容性、需求与测试影响，再同步 [OpenAPI](docs/04_interfaces/openapi.yaml)、[错误码](docs/04_interfaces/error_codes.md)、[C++ 契约](docs/04_interfaces/module_interfaces.md)、示例和实现状态。新增阶段先评审[基线清单](tests/baselines.json)，保留历史断言。
-- 数据变更同时更新[脚本](database/scripts/)、[字典](docs/03_database/data_dictionary.md)、ER、版本标识、迁移、样例和回滚验证。新装与升级分开，写测试仅用已核实的独立库。没有历史依据时停止迁移，不补造快照。
+- 数据变更同时更新[脚本](database/scripts/)、[字典](docs/03_database/data_dictionary.md)、ER、版本标识、迁移、样例和回滚验证。新装与升级分开，日常用 LibrarySystem_Dev，自动认证用 LibrarySystem_Test_Integration，写入式结构回归只用全新 R2B_Regression 副本。三个历史库只读。没有历史依据时停止迁移，不补造快照。
 - 目录和普通文件用英文小写下划线，保留标准文件名。C++ 变量用英文小驼峰，名称反映类型和用途，布尔量优先 is、has、can。中文文档用 UTF-8 Markdown，按 docs/01 至 06 现有分类归档。Mermaid 用英文 ID、中文标签，.mmd 不加围栏。
 - 真实配置、密码、摘要、令牌、含凭据连接串、备份与依赖缓存不进 Git 或普通日志。配置示例和验证材料须脱敏。
 

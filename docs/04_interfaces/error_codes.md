@@ -17,7 +17,7 @@
 | 409 | LOAN_NOT_ACTIVE | 归还或撤销时原记录已经终结 | 刷新原记录，不再释放副本 |
 | 409 | CANCELLATION_WINDOW_EXPIRED | 本人在借记录已超过 600000 毫秒 | 保留记录，改为正常归还 |
 | 409 | BORROW_LIMIT_REACHED | 当前在借量达到或高于当前类别上限 | 不新增借阅，显示当前额度 |
-| 409 | DUPLICATE_LOGIN_NAME | 建档所用登录名已存在 | 不保留半份资料，核对编号与已有账户 |
+| 409 | DUPLICATE_LOGIN_NAME | 建档或改号使用的登录名已存在 | 两表整体回滚，保留原凭据与会话，核对编号与已有账户 |
 | 413 | PAYLOAD_TOO_LARGE | 正文超过该路径预算 | 检查紧凑编码与批次大小 |
 | 415 | UNSUPPORTED_MEDIA_TYPE | 有正文的操作未按 JSON 提交 | 修正 Content-Type 和序列化 |
 | 500 | INTERNAL_ERROR | 未预期的异常或一致性错误 | 显示通用失败，不声称操作成功 |

@@ -103,7 +103,7 @@ Accept: application/json
 
 ## 5. 身份、类别与历史
 
-- 管理员新增读者使用 ReaderCreate，包含 readerNumber、displayName、readerCategoryId、isActive 和只写 initialPassword。登录名默认取编号。PUT 仅用 ReaderInput，禁止传密码、绑定、角色和登录名。**PROPOSED** 改编号保留实际 loginName，响应明确回传。账户登录资格与新借资格分离。
+- 管理员新增读者使用 ReaderCreate，包含 readerNumber、displayName、readerCategoryId、isActive 和只写 initialPassword。登录名默认取编号。PUT 仅用 ReaderInput，禁止传密码、绑定、角色和登录名。按 P2-02，改编号同步改 loginName 并返回，密码不变，提交后清会话。登录名冲突返回 409 DUPLICATE_LOGIN_NAME。账户登录资格与新借资格分离。
 - 读者类别输入 ReaderCategoryInput 包含 categoryName、maxBorrowCount、borrowPeriodDays，两项规则为 1 至 32767 的整数。历史借阅不因管理员修改而重算。关联删除统一返回 409 IN_USE，读者删除同时清理账户与原会话。图书 ISBN 空串与纯空白转 null，非空重复 409，同版增加副本。
 - 申请借书只有 bookId。当前在借数大于或等于上限时返回 409 BORROW_LIMIT_REACHED。读者甲乙即使各有权限，对同一副本也只能一人成功。成功写入 readerCategorySnapshot、borrowPeriodDaysSnapshot、dueAt。currentReaderCategoryName 单指当前类别。title、bookCategoryName、displayName 取最新值。isOverdue 仅在 BORROWED 且当前 UTC 晚于 dueAt 时为 true。
 - 仅在借本人能发起终结。撤销窗口为 0 至 600000 毫秒，含两端。超过返回 409 CANCELLATION_WINDOW_EXPIRED，仍可归还。重复终结 409 LOAN_NOT_ACTIVE。两者逻辑互斥，不物理删除。
@@ -127,7 +127,7 @@ Accept: application/json
 1. 必须显式指定 previewOnly。true 只校验并返回 200 与 `{"recordCount":4,"totalCopies":200}`。false 重验全批，在同一事务内逐册生成标识，201 返回 CreatedCopies，按输入顺序展开。GUI 可提交单项预览。服务器不接收原始 CSV。
 2. 每行数量为正整数，故合计不超过 1000 册时自然最多 1000 行。以宽整数逐项累加并提前拒绝超额，不能只校验单行。bookId 必须存在，位置非空白且原值至多 80 个 UTF-16 码元，补充字符占两码元。JSON Schema 的 maxLength 按字符数检查，服务端仍须核对存储长度。重复书目可对应不同位置。
 3. 错误中 recordNumber 是从 1 起的逻辑序号，不包括表头，sourceLine 为原始起始物理行，GUI 用 1，来源本身非法时返回 null。保留原顺序，禁止把行号用作权限或书目标识。格式错误由客户端直接报告。服务端返回字段、位置、原因，不回显整行。预览后书目被移除仍须整批失败。
-4. **PROPOSED** 当前 [服务端](../../src/server/main.cpp)全局上限 16384 字节，未开放批次。计划仅批次路由准许 655360 字节（640 KiB），普通 JSON 保持 16384 字节。启用时在读取前检查 Content-Length，分块读取累计实际字节，超限终止并返回 413，拒绝未支持的压缩编码。总上限有限，按路径另设更严格限制，禁止无限制缓冲。
+4. **P2-03** 当前 [服务端](../../src/server/main.cpp)全局上限 16384 字节，未开放批次。计划仅批次路由准许 655360 字节（640 KiB），普通 JSON 保持 16384 字节。启用时在读取前检查 Content-Length，分块读取累计实际字节，超限终止并返回 413，拒绝未支持的压缩编码。总上限有限，按路径另设更严格限制，禁止无限制缓冲。
 5. [容量测算](../../tests/verify_openapi.py)以千条单册、两个 10 位整数字段、每位置 80 个“架”、previewOnly=true 模拟紧凑报文。原生 UTF-8 为 318030 字节，全部位置转义为 558030 字节。保守按每码元最多 6 字节、每记录额外 96 字节、外层 64 字节计，1000 × (480 + 96) + 64 = 576064 字节，低于提议值。客户端用紧凑 JSON，不承诺接收任意缩进膨胀。此测算不含 HTTP 头，未验证真实上传。
 
 ## 7. 兼容影响
