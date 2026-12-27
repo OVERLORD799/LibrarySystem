@@ -174,7 +174,16 @@ def check_boundaries(run, data):
         else:
             close(run, key, loan_id, True, 409, "CANCELLATION_WINDOW_EXPIRED")
             stored(run, loan)
-            stored(run, close(run, key, loan_id))
+            require(inventory(run, book) == 0, "expired cancellation released the copy")
+            returned = close(run, key, loan_id)
+            require(returned["status"] == "RETURNED" and returned["returnedAt"] == iso(start + elapsed)
+                    and inventory(run, book) == 1, "first return after expiry failed to release exactly one copy")
+            stored(run, returned)
+            for cancel in (False, True):
+                close(run, key, loan_id, cancel, 409, "LOAN_NOT_ACTIVE")
+                require(inventory(run, book) == 1, "repeated terminal action changed availability")
+                stored(run, returned)
+            run.passed(f"E2E-02 loan {loan_id} at +600001 ms: return 200, repeat 409, cancel 409, inventory 0 to 1")
         start += 1000000
     run.passed("API-15 controlled HTTP/SQL at 0, 599000, 600000 and 600001 ms")
     check_clock_wait(run, key, book, start)

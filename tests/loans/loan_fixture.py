@@ -67,8 +67,7 @@ def close(run, key, loan_id, cancel=False, expected=200, code=None):
     return run.call("DELETE" if cancel else "POST", path, expected, key=key, code=code)
 
 
-@contextlib.contextmanager
-def fixture(run):
+def verify_sample_state(run):
     require(run.db == "LibrarySystem_Test_Loans", "loan fixture isolation")
     check = run.sql("""SELECT CONCAT(r.ReaderID,':',r.ReaderCategoryID,':',r.IsActive,':',
             (SELECT COUNT(*) FROM dbo.Loans l WHERE l.ReaderID=r.ReaderID AND LoanStatus='BORROWED'))
@@ -78,6 +77,11 @@ def fixture(run):
             SELECT HAS_PERMS_BY_NAME(NULL,NULL,'VIEW SERVER PERFORMANCE STATE')""")
     require(check.splitlines() == ["1:1:1:5", "2:2:1:0", "1"], "unexpected reader state or SQL permissions")
     consistency(run)
+
+
+@contextlib.contextmanager
+def fixture(run):
+    verify_sample_state(run)
     prefix = "借阅测试" + uuid.uuid4().hex[:10]
     first = prefix + "甲"
     second = prefix + "乙"
@@ -110,10 +114,14 @@ def fixture(run):
         require(run.sql(f"""SELECT COUNT(*) FROM dbo.Loans l JOIN dbo.BookCopies c ON c.CopyID=l.CopyID
             WHERE c.BookID IN ({book},{other}) AND l.LoanStatus='BORROWED'""") == "0", "open loans remained")
     finally:
-        run.sql(f"""UPDATE dbo.Readers SET ReaderCategoryID=ReaderID, IsActive=1,
+        restored = run.sql(f"""UPDATE dbo.Readers SET ReaderCategoryID=ReaderID, IsActive=1,
             DisplayName=CASE ReaderID WHEN 1 THEN N'测试读者甲' ELSE N'测试读者乙' END
-            WHERE ReaderID IN (1,2) AND ReaderCategoryID IN ({a},{b});""")
-    run.passed("SQL check: restored reader profiles, retained history and consistent inventory")
+            WHERE ReaderID IN (1,2) AND ReaderCategoryID IN ({a},{b});
+            SELECT @@ROWCOUNT;""")
+        # 与前置条件逐项对照，不能仅凭 UPDATE 无异常就认定恢复完成。
+        verify_sample_state(run)
+        require(restored == "2", "fixture restoration did not update both sample readers")
+    run.passed("REV-06 restored two names, categories, eligibility and 5/0 active loans, verified inventory")
 
 
 @contextlib.contextmanager

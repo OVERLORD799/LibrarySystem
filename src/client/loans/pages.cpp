@@ -4,6 +4,7 @@
 #include "list_page.hpp"
 #include <QCheckBox>
 #include <QCompleter>
+#include <QHash>
 #include <QIntValidator>
 #include <QSignalBlocker>
 #include <QSet>
@@ -39,10 +40,15 @@ QComboBox* choice(const QString& name, const QString& label, bool searchable, QW
 // 搜索框中未确认的字符不能沿用上次选择的 ID。唯一匹配可直接使用，重名时要求明确选择。
 bool resolveChoice(QComboBox* box) {
     if (!box || !box->isEditable()) { return true; }
+    // 用户明确选中时保留该项的主键，不按显示文字重新选择第一条。
+    const int current = box->currentIndex();
+    if (current >= 0 && box->currentText() == box->itemText(current)) { return true; }
     const auto text = box->currentText().trimmed();
-    if (text.isEmpty()) { box->setCurrentIndex(0); box->setEditText(box->itemText(0)); return true; }
-    const auto exact = box->findText(text);
-    if (exact >= 0) { box->setCurrentIndex(exact); return true; }
+    if (text.isEmpty() || text == box->itemText(0)) {
+        box->setCurrentIndex(0);
+        box->setEditText(box->itemText(0));
+        return true;
+    }
     int match = -1;
     for (int i = 1; i < box->count(); ++i) {
         if (!box->itemText(i).contains(text, Qt::CaseInsensitive)) { continue; }
@@ -59,10 +65,11 @@ enum class Options { categories, books, readers };
 bool fillChoices(QComboBox* box, const QJsonArray& rows, Options kind) {
     const auto initialLabel = box->itemText(0);
     const int previous = box->currentData().toInt();
-    const QSignalBlocker blocker(box);
-    box->clear();
-    box->addItem(initialLabel, 0);
-    QSet<QString> titles;
+    struct Option { int id; QString label; };
+    QList<Option> options;
+    QSet<int> ids;
+    QHash<QString, int> occurrences;
+    // 姓名、编号、书名或作者都可能包含分隔符。先统计整批文字，再给每一个重名项标注主键。
     for (const auto& item : rows) {
         const auto row = item.toObject();
         QString label;
@@ -76,22 +83,41 @@ bool fillChoices(QComboBox* box, const QJsonArray& rows, Options kind) {
             id = row.value("bookId").toInt();
             label = row.value("title").toString() + " · " + row.value("author").toString();
             if (const auto isbn = row.value("isbn").toString(); !isbn.isEmpty()) { label += " · " + isbn; }
-            if (titles.contains(label)) { label += QString(" · 书目 %1").arg(id); }
-            titles.insert(label);
             break;
         case Options::readers:
             id = row.value("readerId").toInt();
             label = row.value("displayName").toString() + " · " + row.value("readerNumber").toString();
             break;
         }
-        if (id <= 0 || label.trimmed().isEmpty()) { return false; }
-        box->addItem(label, id);
+        if (id <= 0 || ids.contains(id) || label.trimmed().isEmpty()) { return false; }
+        ids.insert(id);
+        ++occurrences[label.trimmed().toCaseFolded()];
+        options.append(Option{id, label});
+    }
+
+    const QSignalBlocker blocker(box);
+    box->clear();
+    box->addItem(initialLabel, 0);
+    int popupWidth = 0;
+    for (const auto& option : options) {
+        auto label = option.label;
+        if (occurrences.value(label.trimmed().toCaseFolded()) > 1) {
+            const auto type = kind == Options::readers ? "读者" : kind == Options::books ? "书目" : "类别";
+            const auto suffix = QString(" · %1 %2").arg(type).arg(option.id);
+            // 原始业务文本恰好也以此后缀结尾时，不能产生新的同名项。
+            do { label += suffix; } while (occurrences.contains(label.trimmed().toCaseFolded()));
+            popupWidth = qMax(popupWidth, box->fontMetrics().horizontalAdvance(label) + 44);
+        }
+        box->addItem(label, option.id);
         box->setItemData(box->count() - 1, label.toHtmlEscaped(), Qt::ToolTipRole);
     }
+    // 展开时尽量直接看清消歧标识。长标签保留完整悬浮提示，不挤占筛选栏。
+    box->view()->setMinimumWidth(qMin(popupWidth, 480));
     const auto index = box->findData(previous);
     box->setCurrentIndex(qMax(0, index));
     box->setEnabled(true);
-    return true;
+    // 原选择被删除时中止本次查询，避免将单项筛选悄然扩大为全部。
+    return index >= 0;
 }
 
 class LoansPage final : public ListPage {
@@ -137,8 +163,8 @@ private:
 
     void setUpCatalog() {
         setObjectName("loanCatalog");
-        columns({"书名", "作者", "图书类别", "出版社", "ISBN", "可借 / 馆藏"},
-                {0, 118, 113, 143, 140, 108});
+        columns({"书名", "可借 / 馆藏", "作者", "图书类别", "出版社", "ISBN"},
+                {0, 108, 118, 113, 143, 140});
         keyword_ = search("搜索书名、作者或 ISBN");
         bookOrCategory_ = choice("loanCategory", "全部类别", false, this);
         bookOrCategory_->setMinimumWidth(158);
@@ -202,13 +228,13 @@ private:
     void render(int row, const QJsonObject& record) {
         cell(row, 0, record.value("title").toString());
         if (view_ == View::catalog) {
-            cell(row, 1, record.value("author").toString());
-            cell(row, 2, record.value("categoryName").toString());
-            cell(row, 3, record.value("publisher").toString("—"));
-            cell(row, 4, record.value("isbn").toString("—"));
             const int available = record.value("availableCopies").toInt();
-            cell(row, 5, QString("%1 / %2").arg(available).arg(record.value("totalCopies").toInt()),
+            cell(row, 1, QString("%1 / %2").arg(available).arg(record.value("totalCopies").toInt()),
                  available > 0 ? green : muted);
+            cell(row, 2, record.value("author").toString());
+            cell(row, 3, record.value("categoryName").toString());
+            cell(row, 4, record.value("publisher").toString("—"));
+            cell(row, 5, record.value("isbn").toString("—"));
             return;
         }
         const auto category = record.value("bookCategoryName").toString();
@@ -265,7 +291,7 @@ private:
     bool installOptions(QComboBox* box, const BusinessResult& result, Options kind) {
         if (result.ok() && fillChoices(box, result.data.value("items").toArray(), kind)) { return true; }
         box->setEnabled(false);
-        present({0, {}, "CHOICES", result.ok() ? "筛选项格式异常，请刷新。" : result.message});
+        present({0, {}, "CHOICES", result.ok() ? "筛选项已变化或格式异常，请刷新后重新选择。" : result.message});
         return false;
     }
 
