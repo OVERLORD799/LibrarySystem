@@ -11,7 +11,8 @@ const QString booksPath = "/api/books";
 
 class BookList : public ListPage {
 public:
-    BookList(BusinessApi& api, QWidget* parent) : ListPage(parent), api_(api) {}
+    BookList(BusinessApi& api, QWidget* parent, Resource resource)
+        : ListPage(parent), api_(api), resource_(resource) {}
 protected:
     void addSearchButton() {
         auto* button = new QPushButton("查询", this);
@@ -31,29 +32,38 @@ protected:
         if (!busy()) { feedback_.clear(); }
     }
     // 打开编辑器时重新查询完整单条数据，避免用旧列表中的类别和位置覆盖近期修改。
-    void editRecord(const QString& path, const Saved& openForm) {
-        if (busy() || selected().isEmpty()) { return; }
+    void editRecord(const Saved& openForm) {
+        const auto row = selected();
+        if (busy() || row.isEmpty()) { return; }
+        if (!validRecord(resource_, row)) { return notice("选中记录格式异常，请刷新列表。", true); }
+        const auto target = Target::fromSelection(resource_, row);
         setBusy(true);
-        api_.get(this, path, {}, [this, openForm](const BusinessResult& result) {
+        api_.get(this, target.path(), {}, [this, target, openForm](const BusinessResult& result) {
             setBusy(false);
             if (!result.ok()) { return notice(result.message, true); }
+            if (!target.acceptsDetail(result.status, result.data)) {
+                return notice("详情与所选记录不符或字段不完整，请刷新后核对。", true);
+            }
             openForm(result.data);
         });
     }
-    void removeRecord(const QString& path, const QString& description) {
-        if (busy() || selected().isEmpty()) { return; }
-        showDeleteForm(api_, this, path, description, [this](const QJsonObject&) {
+    void removeRecord(const QString& description) {
+        const auto row = selected();
+        if (busy() || row.isEmpty()) { return; }
+        if (!validRecord(resource_, row)) { return notice("选中记录格式异常，请刷新列表。", true); }
+        showDeleteForm(api_, this, Target::fromSelection(resource_, row), description, [this](const QJsonObject&) {
             reload("已删除。", page());
         });
     }
     BusinessApi& api_;
 private:
+    const Resource resource_;
     QString feedback_;
 };
 
 class CategoryPage final : public BookList {
 public:
-    CategoryPage(BusinessApi& api, QWidget* parent) : BookList(api, parent) {
+    CategoryPage(BusinessApi& api, QWidget* parent) : BookList(api, parent, Resource::category) {
         setObjectName("bookCategoriesPage");
         keyword_ = search("搜索类别名称");
         addSearchButton();
@@ -64,18 +74,15 @@ public:
                 &CategoryPage::editSelected);
         connect(table(), &QTableWidget::cellDoubleClicked, this, &CategoryPage::editSelected);
         connect(action("删除", "deleteBookCategory", "danger", true), &QPushButton::clicked, this, [this] {
-            removeRecord(selectedPath(), "确定删除类别“" + selected()["categoryName"].toString() +
+            removeRecord("确定删除类别“" + selected()["categoryName"].toString() +
                          "”吗？已有书目使用的类别无法删除。");
         });
         connect(this, &ListPage::reloadRequested, this, &CategoryPage::load);
         refresh();
     }
 private:
-    QString selectedPath() const {
-        return categoriesPath + "/" + QString::number(selected()["bookCategoryId"].toInt());
-    }
     void editSelected() {
-        editRecord(selectedPath(), [this](const QJsonObject& row) { edit(row); });
+        editRecord([this](const QJsonObject& row) { edit(row); });
     }
     void edit(const QJsonObject& row) {
         showCategoryForm(api_, this, row, [this](const QJsonObject& saved) {
@@ -99,14 +106,14 @@ private:
 class CopiesPage final : public BookList {
 public:
     CopiesPage(BusinessApi& api, QWidget* parent, const QJsonObject& book)
-        : BookList(api, parent), book_(book) {
+        : BookList(api, parent, Resource::copy), book_(book) {
         setObjectName("copiesPage");
         auto* title = new QLabel(this);
         title->setTextFormat(Qt::PlainText);
         title->setProperty("kind", "heading");
         const auto label = QString("书目 %1　《%2》").arg(book["bookId"].toInt()).arg(book["title"].toString());
         title->setToolTip(label.toHtmlEscaped());
-        title->setText(title->fontMetrics().elidedText(label, Qt::ElideRight, 338));
+        title->setText(title->fontMetrics().elidedText(label.simplified(), Qt::ElideRight, 338));
         filters()->addWidget(title, 1);
         state_ = new QComboBox(this);
         state_->setObjectName("copyStatusFilter");
@@ -126,16 +133,15 @@ public:
                 &CopiesPage::editSelected);
         connect(table(), &QTableWidget::cellDoubleClicked, this, &CopiesPage::editSelected);
         connect(action("删除", "deleteCopy", "danger", true), &QPushButton::clicked, this, [this] {
-            removeRecord(selectedPath(), QString("确定删除副本 %1 吗？已有借阅历史的副本无法删除。")
+            removeRecord(QString("确定删除副本 %1 吗？已有借阅历史的副本无法删除。")
                          .arg(selected()["copyId"].toInt()));
         });
         connect(this, &ListPage::reloadRequested, this, &CopiesPage::load);
         refresh();
     }
 private:
-    QString selectedPath() const { return QString("/api/copies/%1").arg(selected()["copyId"].toInt()); }
     void editSelected() {
-        editRecord(selectedPath(), [this](const QJsonObject& row) {
+        editRecord([this](const QJsonObject& row) {
             showLocationForm(api_, this, row, [this](const QJsonObject&) { reload("存放位置已更新。", page()); });
         });
     }
@@ -159,7 +165,7 @@ private:
 
 class CatalogPage final : public BookList {
 public:
-    CatalogPage(BusinessApi& api, QWidget* parent) : BookList(api, parent) {
+    CatalogPage(BusinessApi& api, QWidget* parent) : BookList(api, parent, Resource::book) {
         setObjectName("booksPage");
         keyword_ = search("搜索书名、作者或 ISBN");
         category_ = new QComboBox(this);
@@ -184,7 +190,7 @@ public:
                 &CatalogPage::editSelected);
         connect(table(), &QTableWidget::cellDoubleClicked, this, &CatalogPage::editSelected);
         connect(action("删除", "deleteBook", "danger", true), &QPushButton::clicked, this, [this] {
-            removeRecord(selectedPath(), "确定删除《" + selected()["title"].toString() +
+            removeRecord("确定删除《" + selected()["title"].toString() +
                          "》吗？已有馆藏副本的书目无法删除。");
         });
         connect(action("馆藏副本", "manageCopies", "secondary", true), &QPushButton::clicked, this,
@@ -196,9 +202,8 @@ public:
         refresh();
     }
 private:
-    QString selectedPath() const { return booksPath + "/" + QString::number(selected()["bookId"].toInt()); }
     void editSelected() {
-        editRecord(selectedPath(), [this](const QJsonObject& row) { edit(row); });
+        editRecord([this](const QJsonObject& row) { edit(row); });
     }
     void edit(const QJsonObject& row) {
         showBookForm(api_, this, row, [this](const QJsonObject& saved) {
@@ -210,6 +215,9 @@ private:
     }
     void manageCopies() {
         if (busy() || selected().isEmpty()) { return; }
+        if (!validRecord(Resource::book, selected())) {
+            return notice("书目信息异常，请刷新列表再管理副本。", true);
+        }
         auto* dialog = new QDialog(this);
         dialog->setAttribute(Qt::WA_DeleteOnClose);
         dialog->setWindowTitle("馆藏副本管理");
@@ -218,7 +226,13 @@ private:
         layout->setContentsMargins(0, 0, 0, 0);
         auto* copies = new CopiesPage(api_, dialog, selected());
         layout->addWidget(copies);
-        dialog->resize(760, 550);
+        const auto room = dialogRoom(this);
+        if (room.height() < 510) {
+            copies->layout()->setContentsMargins(14, 12, 14, 12);
+            copies->layout()->setSpacing(7);
+        }
+        dialog->setMaximumSize(room);
+        dialog->resize(QSize(760, 550).boundedTo(room));
         connect(dialog, &QDialog::finished, this, [this] { refresh(page()); });
         dialog->open();
     }
