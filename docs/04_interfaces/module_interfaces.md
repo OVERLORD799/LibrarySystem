@@ -1,6 +1,6 @@
 # 服务端 C++ 模块接口契约
 
-[OpenAPI](openapi.yaml) 定义传输的 JSON，以下头文件定义进程内类型。C++17 编译只检查接口和依赖，不为待实现操作返回虚假成功。除健康检查外，Handler 和 SqlStore 为前置声明，Service 与 Store 为签名，尚无业务实现。按 [P0-17](../02_architecture/p017_layers.md) 和 [P0-18](../02_architecture/p018_modules.md) 在同一服务端进程装配。
+[OpenAPI](openapi.yaml) 定义传输的 JSON，以下头文件定义进程内类型。C++17 编译只检查接口和依赖，不为待实现操作返回虚假成功。auth 和 health 已通过服务端实际调用，见[认证实现](authentication.md)。books、readers、loans 的 Handler 和 SqlStore 为前置声明，Service 与 Store 为签名。按 [P0-17](../02_architecture/p017_layers.md) 和 [P0-18](../02_architecture/p018_modules.md) 在同一服务端进程装配。
 
 ## 1. 共用约定
 
@@ -14,11 +14,11 @@
 
 | 路由组 | 接口层构造依赖 | 业务层构造依赖 | 数据层与边界 |
 | --- | --- | --- | --- |
-| auth | AuthHandler(AuthService&) | AuthService(IAuthStore&, SessionRegistry&) | SqlAuthStore 读取账户及绑定，不负责签发会话 |
+| auth（已实现） | AuthHandler(AuthService&) | AuthService(IAuthStore&, SessionRegistry&, const PasswordHasher&, Clock = utcNow) | SqlAuthStore 读取账户、版本及绑定，条件更新预置身份 |
 | books | BookHandler(BookService&, AuthService&) | BookService(IBookStore&) | SqlBookStore 维护图书类别、书目和副本位置，读取动态库存 |
 | readers | ReaderHandler(ReaderService&, AuthService&) | ReaderService(IReaderStore&, AuthService&) | SqlReaderStore 维护读者类别与资料，单事务建档开户或清理无历史资料与其账户 |
 | loans | LoanHandler(LoanService&, AuthService&) | LoanService(ILoanStore&) | SqlLoanStore 创建独占的 ILoanTransaction，关联读者、书目和借阅数据 |
-| health（已实现） | HealthHandler(const HealthService&) | HealthService(const IHealthStore&) | OdbcHealthStore 使用只读查询核实数据库可达性 |
+| health（已实现） | HealthHandler(const HealthService&, AuthService&) | HealthService(const IHealthStore&) | OdbcHealthStore 使用只读查询核实数据库可达性 |
 
 读者模块单向依赖 auth。身份只由 auth 验证，业务服务不接收 Token 代替 Principal。启动入口先创建配置和具体 Store，再创建 Service、Handler 并注册路由。持有引用的对象先销毁。业务 Store 可由测试替身替换，无需为每个值对象再建抽象。所有跨表借阅 SQL 收口到借阅数据层的同一事务，借阅业务层无需循环引用图书或读者服务。模块之间不互相调用 HTTP。infra 不依赖业务 Handler。
 
@@ -26,11 +26,11 @@
 
 ### 3.1 auth · [认证与会话契约](../../src/server/auth/contracts.hpp)
 
-- `login(Credentials) → Result<Session>`。按登录名读取账户，仅有效账户且凭据验证成功时创建会话。ADMIN 无 ReaderID，READER 必须绑定资料。Session 返回身份、令牌和过期时间。无效用户和错误口令统一 unauthenticated。
-- `authenticate(token) → Result<Principal>`。检查会话过期、撤销与账户有效性。读者删除后 findById 不得继续认可原始身份，缓存也须失效。
+- `login(const Credentials&) → Result<Session>`。按登录名读取账户，仅有效账户且凭据验证成功时创建会话。ADMIN 无 ReaderID，READER 必须绑定资料。Session 返回身份、令牌和过期时间。校验失败在内部区分 badCredentials、accountDisabled，HTTP 统一为 401 UNAUTHENTICATED。
+- `authenticate(token) → Result<Principal>`。两次查询 SessionRegistry，在两次之间调用 IAuthStore.findById 复核账户启用、角色、绑定与行版本。版本不同的全部旧令牌都无法通过。读者删除后 findById 不得继续认可原始身份，缓存也须失效。
 - `logout(token) → Result<Done>`。只失效当前会话。服务端进程内的 SessionRegistry 以互斥锁保护映射，不把密码明文或令牌写入数据库、日志。固定 2 小时，到 expiresAt 即无效，退出、禁用、删除或重启按[认证设计](../05_workflows/business_flows.md)撤销。
 
-- `initializePreset(localInput) → Result<bool>` 仅供未来本机初始化。`enablePresetIfUnset` 以禁用、无摘要且为预置管理员为前提。false 表示未写入，不自动覆盖。`hashInitialPassword` 只输出 PasswordHash，供读者同事务开户使用。`invalidateAccount` 在停删时调用 revokeAccount。二者均为进程内调用，无公共路由。
+- `initializePreset(localInput) → Result<bool>` 仅供服务端本机初始化。`initializeSample` 只允许两名隔离样例读者，通过 `enableSampleIfUnset` 条件写入。`enablePresetIfUnset` 以禁用、无摘要且为预置管理员为前提。false 表示未写入，不自动覆盖。`hashInitialPassword` 只输出 PasswordHash，供读者同事务开户使用。`invalidateAccount` 在停删时调用 revokeAccount。二者均为进程内调用，无公共路由。
 
 ### 3.2 books · [图书契约](../../src/server/books/contracts.hpp)
 
@@ -66,4 +66,4 @@
 
 ## 5. 本轮可验证范围
 
-[契约编译测试](../../tests/contracts_test.cpp)检查依赖边界和关键类型，[健康服务测试](../../tests/health_service_test.cpp)通过替身验证成功和失败。[数据库测试](../../tests/database.ps1)直接运行 SQL，验证约束和事务方案。三者都不代表业务接口已经实现或通过了权限验收。
+[契约编译测试](../../tests/contracts_test.cpp)检查依赖边界和关键类型，[健康服务测试](../../tests/health_service_test.cpp)通过替身验证成功和失败。[数据库测试](../../tests/database.ps1)直接运行 SQL，验证约束和事务方案。[认证单元](../../tests/auth_test.cpp)与[联调](../../tests/run_integration.ps1)另验身份、注销、超时、真实 SQL 和 Qt。五个管理模块的业务授权仍未验收。

@@ -53,7 +53,7 @@
 | 字段 | SQL 类型 | 允许 NULL | 默认或生成方式 | 含义与约束 |
 | --- | --- | --- | --- | --- |
 | AccountID | int | 否 | IDENTITY(1,1) | PK，登录账户标识 |
-| LoginName | nvarchar(64) | 否 | — | UQ，统一登录名，非空白。新读者默认取建档时的 ReaderNumber，保留旧库登录名 |
+| LoginName | nvarchar(64) | 否 | — | UQ，统一登录名，非空白。新读者与 ReaderNumber 同值，改号同事务同步，旧库差异只读报告 |
 | RoleCode | varchar(6) | 否 | — | ADMIN 必须无 ReaderID，READER 必须绑定 ReaderID |
 | ReaderID | int | 是 | — | FK → Readers.ReaderID，非 NULL 唯一。每位读者在提交时必须有且仅有一个 READER 账户 |
 | PasswordHash | varchar(255) | 是 | — | 仅存编码后的口令加盐验证摘要（含算法、参数及盐）。启用时必填，未激活账户禁用且为 NULL，开发与集成样例中各有三份 Argon2id 编码，不经 API 返回 |

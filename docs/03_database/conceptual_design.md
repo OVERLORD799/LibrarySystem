@@ -8,7 +8,7 @@
 
 ## 2. 实体关系图
 
-![图书管理系统实体关系图](er_diagram.png)
+![图书管理系统实体关系图](../06_testing/evidence/round2b/er_diagram.png)
 
 图 1　图书管理系统实体关系图（[可编辑 Mermaid 源码](er_diagram.mmd)）
 

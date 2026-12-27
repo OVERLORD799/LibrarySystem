@@ -1,8 +1,8 @@
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Segoe UI, sans-serif","fontSize":"16px","primaryColor":"#EAF1FC","primaryTextColor":"#17324D","primaryBorderColor":"#53759A","lineColor":"#506B82","secondaryColor":"#DBF3E9","tertiaryColor":"#FFF3D9","edgeLabelBackground":"#FFFFFF","actorBkg":"#EAF1FC","actorBorder":"#53759A","actorTextColor":"#17324D","signalColor":"#17324D","signalTextColor":"#17324D","noteBkgColor":"#FFF3D9","noteBorderColor":"#B17A25","noteTextColor":"#684211"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":32,"wrappingWidth":400,"padding":12}}}%%
 flowchart TB
-    Start["管理员提交资料和初始密码"] --> Validate{"身份与输入<br/>有效？"}
+    Start["读者开户 · R4 计划<br/>管理员提交资料和初始密码"] --> Validate{"身份与输入<br/>有效？"}
     Validate -->|否| Stop["拒绝，不写库"]
-    Validate -->|是| Hash["认证模块处理加盐密码哈希<br/>服务端确定读者角色与登录名"]
+    Validate -->|是| Hash["认证模块处理加盐密码哈希<br/>固定读者角色，用编号登录"]
     Hash -->|失败| Stop
     Hash -->|成功| Reader["开启事务，核实类别<br/>新增资料并取读者标识"]
     Reader -->|失败| Roll["回滚整个事务，报告具体冲突"]
@@ -11,7 +11,13 @@ flowchart TB
     Account -->|成功| Commit["提交一次"]
     Commit -->|确认成功| Done["返回资料和登录名，隐藏凭据"]
     Commit -->|结果未知| Recheck["先核对资料和账户，避免重复创建"]
-    class Start primary
+    Edit["读者改号 · R4 计划<br/>保留主键、密码与历史"] --> Sync["同事务更新业务编号与登录名"]
+    Sync -->|冲突| Roll
+    Sync -->|确认提交| Revoke["撤销该账户全部旧会话"]
+    Sync -->|结果未知| Recheck
+    class Start,Edit primary
+    class Sync action
+    class Revoke success
     class Validate check
     class Hash,Reader,Account,Commit action
     class Stop,Roll,Recheck stop

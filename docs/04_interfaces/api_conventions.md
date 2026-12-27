@@ -5,15 +5,15 @@
 ## 1. 请求与返回
 
 - 默认地址 `http://127.0.0.1:18080`，仅本机 HTTP/1.1。Qt 客户端不直接访问数据库。更换端口需同步客户端启动参数。没有配置跨机器访问。
-- 有请求体时使用 `Content-Type: application/json` 和 UTF-8，客户端接受 JSON。请求中的字段用英文小驼峰。未列请求体的操作不传正文。未知字段或查询项、重复查询参数和类型不符均按 400 处理。
+- 有请求体时使用 `Content-Type: application/json` 和 UTF-8，可选唯一字符集参数 `charset=utf-8`。重复类型头、其他字符集或附加参数被拒绝。客户端接受 JSON。请求中的字段用英文小驼峰。未列请求体的操作不传正文。未知字段或查询项、重复查询参数和类型不符均按 400 处理。
 - 正整数标识范围 1 到 2147483647。路径参数不可省略。UTC 时间采用带 Z 的 RFC 3339 字符串，数据库保留毫秒。可空字段用 JSON null。字符串同时按数据字典核对 UTF-16 长度，空白名称无效。
-- 资源新增成功用 201，其他成功用 200。响应直接返回对应对象，普通删除和退出返回 `{"ok":true}`。借阅撤销会返回完整 CANCELLED 记录。错误为 `{"error":{"code":"...","message":"..."}}`，健康检查失败还包含健康状态。详见[错误码](error_codes.md)。
+- 资源新增成功用 201，其他成功用 200。响应直接返回对应对象，普通删除和退出返回 `{"ok":true}`。借阅撤销会返回完整 CANCELLED 记录。错误为 `{"error":{"code":"...","message":"..."}}`，健康检查的 503 还包含健康状态。详见[错误码](error_codes.md)。
 - 分页使用 `page`（从 1 开始）和 `pageSize`（默认 20，范围 1 至 100）。响应包含 page、pageSize、total、items。超出末页返回空列表。目录按主键升序，借阅按 LoanID 降序。keyword 用于文字匹配，客户端按 UTF-8 编码查询参数，服务端参数化绑定。下拉列表分页加载时必须能遍历全部可选类别。
 - PUT 完整替换允许修改的业务属性，不能通过写请求改变 ID、库存、借出标志或历史状态。书目创建可选 initialCopies，与建书目同一事务。批次总量、借阅规则与撤销窗口见后文。
 
 ## 2. 身份与数据范围
 
-健康检查及登录公开。健康检查若显式携带 Authorization，必须复核该会话，失败返回 401，原匿名成功与降级响应不变。其余契约用 `Authorization: Bearer <accessToken>`。登录请求只接收 loginName 和 password。成功后返回 accessToken、tokenType、expiresAt、accountId、role 和 readerId。ADMIN 的 readerId 必为 null。令牌不可预测，服务端内存保存，2 小时固定到期，不自动续期。注销立即失效当前令牌，服务端重启清空全部会话，账户停用或删除使其全部会话失效。每次验证复核账户、角色与归属，见[认证流程](../05_workflows/business_flows.md)。所有示例均无法登录。
+健康检查及登录公开。健康检查若显式携带 Authorization，必须复核该会话，身份无效返回 401，数据库故障返回 503，原匿名成功与降级响应不变。其余契约用 `Authorization: Bearer <accessToken>`。登录请求只接收 loginName 和 password。成功后返回 accessToken、tokenType、expiresAt、accountId、role 和 readerId。ADMIN 的 readerId 必为 null。令牌不可预测，服务端内存保存，2 小时固定到期，不自动续期。注销立即失效当前令牌，服务端重启清空全部会话，账户停用或删除使其全部会话失效。每次验证复核账户、角色与归属，见[认证实现](authentication.md)和[业务流程](../05_workflows/business_flows.md)。所有示例均无法登录。
 
 | x-permission | 使用范围 |
 | --- | --- |
@@ -103,7 +103,7 @@ Accept: application/json
 
 ## 5. 身份、类别与历史
 
-- 管理员新增读者使用 ReaderCreate，包含 readerNumber、displayName、readerCategoryId、isActive 和只写 initialPassword。登录名默认取编号。PUT 仅用 ReaderInput，禁止传密码、绑定、角色和登录名。按 P2-02，改编号同步改 loginName 并返回，密码不变，提交后清会话。登录名冲突返回 409 DUPLICATE_LOGIN_NAME。账户登录资格与新借资格分离。
+- 管理员新增读者使用 ReaderCreate，包含 readerNumber、displayName、readerCategoryId、isActive 和只写 initialPassword。登录名与编号相同。PUT 仅用 ReaderInput，禁止传密码、绑定、角色和登录名。按 P2-02，改编号同步改 loginName 并返回，密码不变，提交后清会话。登录名冲突返回 409 DUPLICATE_LOGIN_NAME。账户登录资格与新借资格分离。
 - 读者类别输入 ReaderCategoryInput 包含 categoryName、maxBorrowCount、borrowPeriodDays，两项规则为 1 至 32767 的整数。历史借阅不因管理员修改而重算。关联删除统一返回 409 IN_USE，读者删除同时清理账户与原会话。图书 ISBN 空串与纯空白转 null，非空重复 409，同版增加副本。
 - 申请借书只有 bookId。当前在借数大于或等于上限时返回 409 BORROW_LIMIT_REACHED。读者甲乙即使各有权限，对同一副本也只能一人成功。成功写入 readerCategorySnapshot、borrowPeriodDaysSnapshot、dueAt。currentReaderCategoryName 单指当前类别。title、bookCategoryName、displayName 取最新值。isOverdue 仅在 BORROWED 且当前 UTC 晚于 dueAt 时为 true。
 - 仅在借本人能发起终结。撤销窗口为 0 至 600000 毫秒，含两端。超过返回 409 CANCELLATION_WINDOW_EXPIRED，仍可归还。重复终结 409 LOAN_NOT_ACTIVE。两者逻辑互斥，不物理删除。
@@ -127,7 +127,7 @@ Accept: application/json
 1. 必须显式指定 previewOnly。true 只校验并返回 200 与 `{"recordCount":4,"totalCopies":200}`。false 重验全批，在同一事务内逐册生成标识，201 返回 CreatedCopies，按输入顺序展开。GUI 可提交单项预览。服务器不接收原始 CSV。
 2. 每行数量为正整数，故合计不超过 1000 册时自然最多 1000 行。以宽整数逐项累加并提前拒绝超额，不能只校验单行。bookId 必须存在，位置非空白且原值至多 80 个 UTF-16 码元，补充字符占两码元。JSON Schema 的 maxLength 按字符数检查，服务端仍须核对存储长度。重复书目可对应不同位置。
 3. 错误中 recordNumber 是从 1 起的逻辑序号，不包括表头，sourceLine 为原始起始物理行，GUI 用 1，来源本身非法时返回 null。保留原顺序，禁止把行号用作权限或书目标识。格式错误由客户端直接报告。服务端返回字段、位置、原因，不回显整行。预览后书目被移除仍须整批失败。
-4. **P2-03** 当前 [服务端](../../src/server/main.cpp)全局上限 16384 字节，未开放批次。计划仅批次路由准许 655360 字节（640 KiB），普通 JSON 保持 16384 字节。启用时在读取前检查 Content-Length，分块读取累计实际字节，超限终止并返回 413，拒绝未支持的压缩编码。总上限有限，按路径另设更严格限制，禁止无限制缓冲。
+4. **P2-03** 当前 [HTTP 适配](../../src/server/infra/http.cpp)全局上限 16384 字节，未开放批次。计划仅批次路由准许 655360 字节（640 KiB），普通 JSON 保持 16384 字节。启用时在读取前检查 Content-Length，分块读取累计实际字节，超限终止并返回 413，拒绝未支持的压缩编码。总上限有限，按路径另设更严格限制，禁止无限制缓冲。
 5. [容量测算](../../tests/verify_openapi.py)以千条单册、两个 10 位整数字段、每位置 80 个“架”、previewOnly=true 模拟紧凑报文。原生 UTF-8 为 318030 字节，全部位置转义为 558030 字节。保守按每码元最多 6 字节、每记录额外 96 字节、外层 64 字节计，1000 × (480 + 96) + 64 = 576064 字节，低于提议值。客户端用紧凑 JSON，不承诺接收任意缩进膨胀。此测算不含 HTTP 头，未验证真实上传。
 
 ## 7. 兼容影响

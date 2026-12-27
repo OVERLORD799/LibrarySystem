@@ -20,7 +20,7 @@ R2-B 延续 P0 和 P1，增加负责人批准的 P2-01 至 P2-06。ACCEPTED 表�
 | 决策编号 | 名称 | 状态 | 背景与问题 | 已选方案 | 理由 | 影响范围 | 关联需求 | 数据库对象 | 接口 | 关联测试 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | P1-01 | 预置管理员 | ACCEPTED | R1 四个样例账户均禁用，首次身份无来源 | A，初始化预置，私有输入设置合法加盐摘要，重复不覆盖 | 避免公共注册与共享默认密码 | 初始化与认证 | FR-001、BR-004 | Accounts | initializePreset、login | DB-07、IT-03 |
-| P1-02 | 读者开户 | ACCEPTED | R1 允许单独建档导致无登录主体 | A，建档同时创建读者账户，管理员设置初始密码，默认编号登录 | 消除部分成功及角色注入 | readers 调用 auth 的密码能力，统一写入 | FR-005、BR-005 | Readers、Accounts | createReader、insertReaderWithAccount | DB-10、IT-04、API-10 |
+| P1-02 | 读者开户 | ACCEPTED | R1 允许单独建档导致无登录主体 | A，建档同时创建读者账户，管理员设置初始密码，以读者编号登录 | 消除部分成功及角色注入 | readers 调用 auth 的密码能力，统一写入 | FR-005、BR-005 | Readers、Accounts | createReader、insertReaderWithAccount | DB-10、IT-04、API-10 |
 | P1-03 | 密码与会话 | ACCEPTED | 登录需要明确期限和撤销路径 | B，成熟加盐密码哈希，不透明随机令牌、进程内固定两小时，主动退出、重启、账户停删失效 | 本机单进程易维护且可撤销 | auth、所有受保护请求 | BR-001、BR-006 | Accounts，无会话表 | login、authenticate、logout | UT-01、UT-02、API-03、API-07、IT-01 |
 | P1-04 | 限时撤销 | ACCEPTED | 误借纠正与归还语义需要分开 | B，本人在借、可信 UTC 在 10 分钟内含等号，状态与释放同事务 | 限定误操作窗口，终态互斥 | loans | FR-006、BR-007 | Loans、BookCopies | cancelLoan、returnLoan | DB-04、DB-08、API-15 |
 | P1-05 | 限制删除 | ACCEPTED | 历史引用不可破坏 | A，业务预检及外键阻止关联删除，允许删读者时同步清账户、失效会话 | 保留可查询历史 | 四业务模块 | BR-003、BR-008 | 全部外键、Loans | 各资源 DELETE、invalidateAccount | DB-02、IT-02、API-11 |
@@ -34,13 +34,13 @@ R2-B 延续 P0 和 P1，增加负责人批准的 P2-01 至 P2-06。ACCEPTED 表�
 
 | 决策编号 | 名称 | 状态 | 背景与问题 | 已选方案 | 理由 | 影响范围 | 关联需求 | 数据库对象 | 接口 | 关联测试 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P2-01 | 密码处理 | ACCEPTED | 需要安全可验证的凭据 | 固定官方 libsodium，Argon2id 编码自带随机盐和成本 | 复用成熟实现，四工作线程实测 | CMake、auth | Accounts.PasswordHash | initializePreset、login | UT-01、IT-03 |
-| P2-02 | 编号同步 | ACCEPTED | 改号后身份不可漂移 | ReaderID 永久，编号与 LoginName 同事务同改，密码不变，成功后清全部旧会话 | 唯一冲突整体回滚，保留历史 | readers、auth | Readers、Accounts、Loans | updateReader、invalidateAccount | IT-04、API-10、UT-02 |
-| P2-03 | HTTP 预算 | ACCEPTED | 预留千册批次但保护普通请求 | 普通 16384 字节，仅未来 POST /api/copies/batch 655360 字节且合计至多 1000 册，逐块计量 | 内存有界 | Handler、客户端 | BookCopies | login、batchCopies | HTTP-02、API-02 |
-| P2-04 | 借阅规则类型 | ACCEPTED | 规则边界须一致 | 两个类别规则与借期快照均为正 smallint，1 至 32767 | CHECK、C++ 与 JSON 一致 | readers、loans | ReaderCategories、Loans | updateReaderCategory、borrowBook | DB-02、UNIT-02 |
-| P2-05 | 事务并发 | ACCEPTED | 超借和竞争终结 | READ COMMITTED，按读者等固定顺序取锁，必要时 UPDLOCK 与 HOLDLOCK，条件更新、唯一索引及外键兜底 | 单请求单事务单连接，失败回滚，提交不明先查证 | 各 Store | Accounts、Readers、BookCopies、Loans | initializePreset、borrowBook、returnLoan、cancelLoan | DB-03、DB-04、DB-05、DB-13、IT-03 |
-| P2-06 | 数据库隔离 | ACCEPTED | 认证需要真凭据，结构回归要求空凭据 | Dev、Integration、回归副本分离，三个历史库只读，最终库留交付阶段 | 名称、版本、数据集共同保护 | 安装、验证、外部配置 | 全库 | getHealth、login | DB-07、DB-12、IT-03 |
+| P2-01 | 密码处理 | ACCEPTED | 需要安全可验证的凭据 | 固定官方 libsodium，Argon2id 编码自带随机盐和成本 | 复用成熟实现，四工作线程实测 | CMake、auth | FR-001、BR-004、BR-006 | Accounts.PasswordHash | initializePreset、login | UT-05、IT-03、IT-11 |
+| P2-02 | 编号同步 | ACCEPTED | 改号后身份不可漂移 | ReaderID 永久，编号与 LoginName 同事务同改，密码不变，成功后清全部旧会话 | 唯一冲突整体回滚，保留历史 | readers、auth | FR-005、BR-005、BR-006 | Readers、Accounts、Loans | updateReader、invalidateAccount | IT-04、API-10、UT-02、IT-10 |
+| P2-03 | HTTP 预算 | ACCEPTED | 预留千册批次但保护普通请求 | 普通 16384 字节，仅未来 POST /api/copies/batch 655360 字节且合计至多 1000 册，逐块计量 | 内存有界 | Handler、客户端 | FR-001、BR-011、NFR-002 | BookCopies | login、batchCopies | HTTP-02、API-02、API-20 |
+| P2-04 | 借阅规则类型 | ACCEPTED | 规则边界须一致 | 两个类别规则与借期快照均为正 smallint，1 至 32767 | CHECK、C++ 与 JSON 一致 | readers、loans | FR-004、FR-006、BR-010、BR-012 | ReaderCategories、Loans | updateReaderCategory、borrowBook | DB-02、DB-14、UNIT-02 |
+| P2-05 | 事务并发 | ACCEPTED | 超借和竞争终结 | READ COMMITTED，按读者等固定顺序取锁，必要时 UPDLOCK 与 HOLDLOCK，条件更新、唯一索引及外键兜底 | 单请求单事务单连接，失败回滚，提交不明先查证 | 各 Store | BR-003、BR-004、BR-007、BR-010 | Accounts、Readers、BookCopies、Loans | initializePreset、borrowBook、returnLoan、cancelLoan | DB-03、DB-04、DB-05、DB-13、IT-03 |
+| P2-06 | 数据库隔离 | ACCEPTED | 认证需要真凭据，结构回归要求空凭据 | Dev、Integration、回归副本分离，三个历史库只读，最终库留交付阶段 | 名称、版本、数据集共同保护 | 安装、验证、外部配置 | BR-004、NFR-004、CR-004 | 全库 | getHealth、login | DB-07、DB-12、IT-03、IT-09 |
 
-P2-02 取代保留旧登录名的建议。历史编号与账户不一致时按实际 LoginName 查找，只读核对并报告差异。不得批量纠偏。读者改号、借阅和批次路由仍待各自阶段。
+P2-02 取代保留旧登录名的建议。历史编号与账户不一致时只读核对现有 LoginName 并报告差异。R2-B 认证依赖 AccountVersion，不对旧库提供登录。不得批量纠偏。读者改号、借阅和批次路由仍待各自阶段。
 
 层次与运行路径见[架构说明](system_architecture.md)。编码前同时核对[物理设计](../03_database/physical_design.md)、[模块接口](../04_interfaces/module_interfaces.md)和[流程图索引](../05_workflows/business_flows.md)。

@@ -2,9 +2,11 @@
 
 P1-10 / NFR-006 已批准。当前只使用本机仓库，禁止配置远程和推送。负责人独立审查前保留功能分支，主分支只接收经批准的结果。
 
-## 1. 本轮基线与分支
+## 1. 基线与分支
 
 开始时 master 未有提交，无其他有效历史。先核对忽略规则、凭据和待纳入路径，保留原有 78 个文件，建立 `034df1a421320289bfb5a9e40166a7022c31dfc9`，再将 master 改名为 main，创建本地轻量标签 `v0.1.0` 并切换至 `feature/design-sync`。R2-A 文件变更均在该分支。不重复执行建基线、重命名或打标步骤。提交和验证证据见[交付报告](../06_testing/round2a_verification.md)。
+
+R2-A 设计 `8b36559` 和报告 `42df81d` 已通过独立审查。按负责人授权从 main 以 `--no-ff` 合入 feature/design-sync，合并节点 `08ce2665e40bd8f190d5555103f01fad0bbae41f` 的树与审核版本一致，保留两个父节点。`main` 与轻量标签 `v0.2.0` 指向该节点。R2-B 从这里创建 `feature/auth`，本地分组提交后停留在本分支，待下一次审查与授权。
 
 ## 2. 每轮步骤
 
@@ -17,9 +19,9 @@ P1-10 / NFR-006 已批准。当前只使用本机仓库，禁止配置远程和�
 
 | 分支 | 工作范围 | 当前状态 |
 | --- | --- | --- |
-| `main` | 可追溯的主线基线 | R1，指向 v0.1.0 |
-| `feature/design-sync` | P1 同步、测试库演练、契约与回归 | R2-A，等待审查 |
-| `feature/auth` | 负责人授权 R2-B 后，凭据初始化、身份与会话 | 未创建 |
+| `main` | 可追溯的主线基线 | R2-A，指向 v0.2.0 |
+| `feature/design-sync` | P1 同步、测试库演练、契约与回归 | R2-A 已合入，保留分支 |
+| `feature/auth` | R2-B 凭据初始化、身份、会话与桌面工作区 | 当前分支，待审查 |
 | `feature/book-categories` | 先用一个类别模块验证完整三层路径和下拉来源 | 未创建 |
 | `feature/books` | 书目、副本、统一批次及 CSV | 未创建 |
 | `feature/readers` | 类别规则、资料及原子开户 | 未创建 |
@@ -30,17 +32,17 @@ P1-10 / NFR-006 已批准。当前只使用本机仓库，禁止配置远程和�
 
 ## 4. 审查命令
 
-以下命令只读取本机版本库。R2-A 专项检查固定了本轮主线和分支关系，以后换阶段时使用通用检查。
+以下命令只读取本机版本库。R2-B 专项检查固定两个父节点、已审查的树、分支及受保护路径。旧 --r2a 仅适用合并前的历史分支结构。
 
 ```powershell
 git status --short --branch --untracked-files=all
 git branch -vv
 git log --oneline --decorate --graph --all
-git diff --stat v0.1.0 HEAD
-git diff --check v0.1.0 HEAD
+git diff --stat v0.2.0 HEAD
+git diff --check v0.2.0 HEAD
 git tag --list
 git remote
-python tests/check_git.py --r2a
+python tests/check_git.py --r2b
 ```
 
 [检查脚本](../../tests/check_git.py)对候选路径、文本和 PPT 内 XML 做规则扫描，PNG 另行查看。扫描只输出可疑位置，不输出原值。扫描不能替代提交前的人工审查。

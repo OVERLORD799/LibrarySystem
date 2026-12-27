@@ -9,8 +9,9 @@
 | Windows 11 x64 | 10.0.26300，Windows SDK 10.0.26100.0 |
 | Visual Studio Build Tools 2026 | 18.13.12514.329，MSVC 工具目录 14.52.37025，cl 19.52.37032 x64 |
 | CMake / MSBuild | 4.3.1-msvc1 / 18.13.2，生成器 Visual Studio 18 2026 |
-| Qt SDK | 6.12.1 MSVC 2022 x64，动态链接，Qt Widgets、Network、Designer、uic。使用本机 MSVC 2026 编译应用 |
+| Qt SDK | 6.12.1 MSVC 2022 x64，动态链接，Qt Widgets、Network、Svg、Designer、uic，单独的联调客户端还用 Qt Test。使用本机 MSVC 2026 编译应用 |
 | cpp-httplib / nlohmann/json | 0.72.0 / 3.12.0，固定版本和 SHA-256，见[依赖脚本](../../cmake/server_dependencies.cmake) |
+| libsodium | 1.0.23 MSVC v145 x64 动态库，ISC，服务端与认证测试专用 |
 | SQL Server Express 2022 | 16.0.1000.6 x64，实例 `.\SQLEXPRESS`，SSMS 22.13.2 |
 | ODBC | ODBC Driver 18 for SQL Server 18.7.1.1 x64，Windows 集成身份 |
 | VS Code / Git / PowerShell | 1.151.1 / 2.56.1.windows.2 / 7.7.0，使用 CMake Tools 或命令行 |
@@ -41,15 +42,22 @@ Get-OdbcDriver -Name 'ODBC Driver 18 for SQL Server' -Platform '64-bit'
 & ./build/deps/qt-6.12.1/bin/uic.exe -v
 ```
 
-需要编辑窗口时用 `build/deps/qt-6.12.1/bin/designer.exe` 打开 [health_window.ui](../../src/client/health_window.ui)。构建时 AUTOUIC 生成头文件，无需提交生成物。
+需要编辑窗口时用 `build/deps/qt-6.12.1/bin/designer.exe` 打开[登录页](../../src/client/login_window.ui)、[工作区](../../src/client/workspace_window.ui)或 [health_window.ui](../../src/client/health_window.ui)。构建时 AUTOUIC 生成头文件，无需提交生成物。
+
+### 服务端依赖
+
+[依赖脚本](../../cmake/server_dependencies.cmake)固定三个版本。cpp-httplib 与 nlohmann/json 均为 MIT，来自各自的 [v0.72.0](https://github.com/yhirose/cpp-httplib/tree/v0.72.0) 和 [v3.12.0](https://github.com/nlohmann/json/tree/v3.12.0)。Qt 使用既有动态运行库，课程分发前仍须核对许可证与可再分发材料。
+
+- [libsodium 官方 MSVC 压缩包](https://download.libsodium.org/libsodium/releases/libsodium-1.0.23-msvc.zip)及其[独立签名](https://download.libsodium.org/libsodium/releases/libsodium-1.0.23-msvc.zip.minisig)，来源与公钥见[安装及完整性说明](https://doc.libsodium.org/doc/installation)。本轮对归档与签名注释做过一次签名核验。后续 CMake 通过 HTTPS 获取并检查固定 SHA-256 `99500269599821142ec2391ee5b455c3b2a376b22a8230a5ba7e0da5443e5669`，已有缓存也重验。CMake 本身不另跑签名工具。
+- [ISC 许可证](https://github.com/jedisct1/libsodium/blob/1.0.23-RELEASE/LICENSE)单独校验。离线时预放 `libsodium-1.0.23-msvc.zip` 和 `libsodium-1.0.23.LICENSE` 到 build/deps。只提取头文件及 v145 x64 动态库和导入库。两种构建使用同一优化版 C ABI 和真实成本，构建后将 DLL 与许可证部署至服务端和相应测试目录。
 
 ## 2. 构建与单元测试
 
 ```powershell
 cmake --preset msvc-x64
-cmake --build --preset debug --parallel 5
+cmake --build --preset debug --parallel 8
 ctest --preset debug
-cmake --build --preset release --parallel 5
+cmake --build --preset release --parallel 8
 ctest --preset release
 ```
 
@@ -59,43 +67,49 @@ ctest --preset release
 
 ```powershell
 cmake --preset server-only
-cmake --build --preset server-only --parallel 5
+cmake --build --preset server-only --parallel 8
 ctest --test-dir build/server-only -C Release --output-on-failure
 cmake --preset client-only
-cmake --build --preset client-only --parallel 5
+cmake --build --preset client-only --parallel 8
 ```
 
 VS Code 中保留原有“生成活动文件”任务。该任务仅用于单文件练习。完整工程在 CMake Tools 中选择 msvc-x64 预设和相应构建目标，或执行以上命令。缺少 Qt 时先构建 server-only。配置时可见可选 Vulkan 头文件未找到的提示，本机 Widgets 构建已验证可用。
 
-## 3. 测试数据库
-
-**本机已完成新装和迁移演练，已有环境直接使用下面的只读复核。** 配置默认指向 LibrarySystem_Test_R2A。LibrarySystem_Test_R1 保留原版，不在那里测试写入。新装库的 seed 是首次导入，after 是双连接测试后的状态，migration 是在新库从 R1 样例升级。三个库可各自只读复核。
+独立复现使用一个不存在的二进制目录，依赖缓存可复用。`-B` 不改变主构建目录。
 
 ```powershell
-$env:PYTHONUTF8 = '1'
-sqlcmd -S '.\SQLEXPRESS' -E -C -b -f 65001 -d LibrarySystem_Test_R2A -i database/scripts/03_verify.sql
-python tests/check_design.py --stage R1 --database LibrarySystem_Test_R1 --fixture seed
-python tests/check_design.py --database LibrarySystem_Test_R2A --fixture after --compare-database LibrarySystem_Test_R2A_Migration
-python tests/check_design.py --database LibrarySystem_Test_R2A_Migration --fixture migration
+$clean = "build/verify-$([guid]::NewGuid().ToString('N'))"
+cmake --preset msvc-x64 -B $clean
+cmake --build $clean --config Release --parallel 8
+ctest --test-dir $clean -C Release --output-on-failure
 ```
 
-仅在**没有同名库的新环境**按下列顺序复现。当前 Windows 身份需有本机建库权限，数据库测试需能观察 SQL 锁等待。遇同名、部分初始化或测试中断应保留现场并检查，禁止删除或覆盖。使用新名称时同时更新命令和本机私有配置，演练库必须保留名称前缀。
+## 3. 数据库与初次凭据
+
+**本机已建库并激活，直接从第 4 节开始。** 仅在新环境本机实例缺少相应数据库时运行对应建库命令。脚本拒绝重名、未知库及既有业务库。账号写入使用服务端正式逻辑，详见[本地初始化与失败处理](../04_interfaces/authentication.md)。新建时需要本机 SQL 建库权限。示例固定 `.\SQLEXPRESS`。
 
 ```powershell
-./tools/new_test_database.ps1 -Database LibrarySystem_Test_R2A
-python tests/check_design.py --database LibrarySystem_Test_R2A --fixture seed
-./tests/database.ps1 -Database LibrarySystem_Test_R2A
-python tests/check_design.py --database LibrarySystem_Test_R2A --fixture after
-./tests/migration.ps1 -Database LibrarySystem_Test_R2A_Migration
-python tests/check_design.py --database LibrarySystem_Test_R2A_Migration --fixture migration
+./tools/new_test_database.ps1 -Database LibrarySystem_Dev
+./tools/dev_accounts.ps1 -Initialize
+./tools/new_test_database.ps1 -Database LibrarySystem_Test_Integration
+./tests/run_integration.ps1 -Suite setup
+./tools/new_test_database.ps1 -Database LibrarySystem_Test_R2B_Regression
 ```
 
-- [新装](../../tools/new_test_database.ps1)按结构、禁用管理员预置、可选测试数据分步执行。该测试脚本包含全部三步。凭据初始化未实现，没有可登录的样例账户。
-- [事务测试](../../tests/database.ps1)只用于配置未改且无其他写入者的专用样例库。观察锁需 VIEW SERVER PERFORMANCE STATE 或相应权限。失败分支回滚，每次成功竞争会增加两条已归还历史并保留，IDENTITY 可能跳号。
-- [演练](../../tests/migration.ps1)只从本地 v0.1.0 标签重建隔离库，用模拟台账验证升级和拒绝路径，不读取或修改现存 R1 数据。其他场景见[升级限制](../03_database/physical_design.md)。
-- [只读核验](../../tests/check_design.py)只需 Python 标准库，传 --database 时另需 sqlcmd。不传该参数可以离线核对文档、矩阵和定义。历史阶段以本地标签为依据，无需切换分支。新环境无原 R1 库时使用 `python tests/check_design.py --stage R1`。
+- [安装入口](../../tools/new_test_database.ps1)依序执行 01、01a 和 02。仅 Dev、Integration 追加 05。回归副本使用 round2a-seed、禁用账户和空摘要。原 LibrarySystem_Test_R1、LibrarySystem_Test_R2A、LibrarySystem_Test_R2A_Migration 只读，最终 LibrarySystem 不创建。
+- [开发助手](../../tools/dev_accounts.ps1)为本机三个身份随机生成不同密码并加密保存于忽略的 `secrets/dev.dpapi`，经管道分别调用 `LibraryServer.exe --initialize-admin` 和 `--initialize-reader`。Integration 使用另一个 `secrets/integration.dpapi`，用于后续同库回归。新环境 `setup` 前先按第 5 节准备验证工具。两个文件不能互换，不随源码交付。
+- 如完全手工准备全新 Dev，可以在首次激活前选择服务端非回显输入，分别运行 `./build/msvc-x64/bin/Release/LibraryServer.exe --initialize-admin`、同一程序 `--initialize-reader 0001`、`--initialize-reader 读者乙`，自行安全保存输入。该方式不创建 DPAPI 文件，无法使用依赖它的复制和自动化助手。同一库只选一种初始化方式。已经有凭据的账户不会被覆盖。私有文件丢失时先保留数据库并找回原文件，严禁清库或伪造新凭据。
 
-## 4. 本机启动与配置
+## 4. 本机使用
+
+```powershell
+./tools/start_local.ps1
+./tools/dev_accounts.ps1 -CopyFor demo.admin
+```
+
+切回登录窗口，填入账号并粘贴密码，按 Enter。等退出提示后，可换用 `./tools/dev_accounts.ps1 -CopyFor '0001'` 或 `./tools/dev_accounts.ps1 -CopyFor '读者乙'`。脚本不在终端打印口令。注意剪贴板历史与云同步，粘贴后清除本机剪贴板和历史。服务默认仅绑定 127.0.0.1。可用 `-ServerOnly` 仅启动服务或 `-Config config/server.local.json` 传入另一个配置。脚本会先检查服务和数据库，已有匹配实例会被复用。要改端口，请先用旧配置停服。用 `./tools/start_local.ps1 -StopServer` 停止匹配的脚本实例。用自定义配置启动时需传同一配置。该操作终止进程，内存会话全部失效。
+
+### 分开启动与故障定位
 
 [配置模板](../../config/server.example.json)使用 Windows 集成身份，不保存用户名或密码。ODBC Driver 18 的 encrypt 必须为 true。仅本机示例使用 trustServerCertificate=true，部署时应核验证书。当前版本不接受 SQL 密码登录或其他驱动。启动时读取一次，修改后重启服务端。自定义文件可放在受忽略的 `config/server.local.json`。
 
@@ -116,25 +130,36 @@ Invoke-RestMethod -NoProxy -Uri http://127.0.0.1:18080/api/health
 
 ## 5. 集成、契约与文档回归
 
+本机已有独立 Python 验证依赖。新机器缺少依赖时先执行 `python -m pip install --target build/verification/openapi_tool --only-binary=:all: openapi-spec-validator==0.7.2 PyYAML==6.0.3 jsonschema==4.25.1`。验证工具不参与应用链接。以下命令在根目录依次执行。默认端口联调前先关闭手工启动的服务。
+
 ```powershell
+$env:PYTHONUTF8 = '1'
+$env:PYTHONPATH = (Resolve-Path build/verification/openapi_tool).Path
 ./tests/smoke.ps1 -Configuration Debug
 ./tests/smoke.ps1 -Configuration Release -UseBundledDefaults
-python tests/check_design.py
-python tests/check_git.py --r2a
+./tests/release_desktop.ps1
+./tests/run_integration.ps1 -Suite dev
+./tests/run_integration.ps1 -Suite http -Configuration Debug
+cmake --preset client-only -B build/verification/round2b/gui -DLIBRARY_UI_DRIVER=ON
+cmake --build build/verification/round2b/gui --config Release --parallel 6
+./tests/run_integration.ps1 -Suite all
+./tests/database.ps1
+python tests/verify_openapi.py --compare-stage R2-A --responses build/verification/round2b/Debug build/verification/round2b/Release
+python tests/check_design.py --database LibrarySystem_Test_Integration --fixture auth --compare-database LibrarySystem_Dev
+python tests/check_git.py --r2b
 ```
 
-[进程联调](../../tests/smoke.ps1)默认使用临时回环端口。UseBundledDefaults 在正常场景检查输出配置与模板一致并使用默认端口 18080，需先关闭手动运行的服务。模拟不存在的数据库以验证 503，无需停止 SQL 服务。脚本只结束自己启动的进程。配置、响应和截图保存在 `build/verification/round2a`，不覆盖 R1 证据。CMake 每次构建服务端目标时按内容同步示例，私有配置须另存并显式指定。
-
-以下可选验证工具不链接到客户端或服务端。本机已有被忽略的 Python 工具目录。仅新环境缺包时按固定版本准备，现有环境从 PYTHONPATH 行开始。
+- [桌面测试](../../tests/release_desktop.ps1)用 Windows UI Automation 操作正式 Release。请保持桌面可交互，避免与自动输入争抢焦点。它只关闭自己创建的客户端和服务端。`dev` 只读认证回归可用 `-BuildDirectory` 指向新构建。其余 [集成套件](../../tests/run_integration.ps1) 仅使用 Integration，不能并行写同一库。`setup` 首次激活，已激活时仅核对。`http` 含 SQL 改号、停启并还原的用例，行版本会变化。`gui` 单测桌面，`all` 包含两部分。GUI 使用单独编译的 Qt Test Release 变体。
+- [数据库竞争](../../tests/database.ps1)只写回归副本，成功时固定保留两条归还和一条撤销历史，标识可跳号。观察锁等待需 VIEW SERVER PERFORMANCE STATE 或相应权限。测试中断保留现场，不清库。`--stage` 历史校验按本地标签读文件，校验程序不要带 Python -O。
+- [只读检查](../../database/scripts/03_verify.sql)针对 R2-A 结构和两个认证库。以下历史命令只在原库存在时使用，无旧库可省略 SQL 参数。
 
 ```powershell
-python -m pip install --target build/verification/openapi_tool --only-binary=:all: openapi-spec-validator==0.7.2 PyYAML==6.0.3 jsonschema==4.25.1
-$env:PYTHONPATH = (Resolve-Path build/verification/openapi_tool).Path
-python tests/verify_openapi.py --stage R1
-python tests/verify_openapi.py --compare-stage R1 --responses build/verification/round2a/Debug build/verification/round2a/Release
+sqlcmd -S '.\SQLEXPRESS' -E -C -b -f 65001 -d LibrarySystem_Dev -i database/scripts/03_verify.sql
+python tests/check_design.py --stage R1 --database LibrarySystem_Test_R1 --fixture seed
+python tests/check_design.py --stage R2-A --database LibrarySystem_Test_R2A --fixture after --compare-database LibrarySystem_Test_R2A_Migration
+python tests/check_design.py --stage R2-A --database LibrarySystem_Test_R2A_Migration --fixture migration
+python tests/verify_openapi.py --stage R2-A --compare-stage R1
 ```
-
-没有联调报文时可省略 --responses，此时不检查真实响应。测试脚本使用 Python 断言，不加 -O。--compare-stage R1 会分别比较操作本身及展开共享定义后的差异。历史与当前阶段由[基线清单](../../tests/baselines.json)区分。
 
 ## 6. 图形复核
 
@@ -145,4 +170,4 @@ $env:NODE_PATH = "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\d
 node tests/render_diagrams.cjs
 ```
 
-默认仅在 `build/verification/round2a/diagrams` 生成 SVG 和 PNG，逐张验证解析与绘制事件，检查节点和文字边界。R2-A 编制报告时加 --publish 才更新六张正式图片。后续版本应另存证据，保留本轮记录。draw.io 采用 XML 结构检查，图面调整仍需人工打开复核。参见[R2-A 验证](../06_testing/round2a_verification.md)和[R1 原始验证](../06_testing/round1_verification.md)。
+默认仅在 `build/verification/round2b/diagrams` 生成 SVG 和 PNG，逐张验证解析与绘制事件，检查节点和文字边界。本轮加 --publish 时只写入 evidence/round2b 下的四张设计图。后续版本应另存证据，保留本轮记录。draw.io 采用 XML 结构检查，图面调整仍需人工打开复核。参见[R2-A 验证](../06_testing/round2a_verification.md)和[R1 原始验证](../06_testing/round1_verification.md)。

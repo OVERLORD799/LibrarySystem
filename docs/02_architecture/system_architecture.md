@@ -1,42 +1,36 @@
 # LibrarySystem 系统架构说明
 
-[决策索引](design_decisions.md) · [三层图源码](layers.mmd) · [模块图](p018_modules.mmd) · [业务流程](../05_workflows/business_flows.md)
+[设计决策](design_decisions.md) · [三层图源码](layers.mmd) · [模块图](p018_modules.mmd) · [登录时序图](../05_workflows/auth_sequence.mmd) · [接口契约](../04_interfaces/module_interfaces.md)
 
-## 1. 本轮实际运行路径
+## 1. R2-B 运行范围
 
-1. [LibraryClient](../../src/client/main.cpp) 由 Qt Widgets 和 [Designer 窗口](../../src/client/health_window.ui)构成。Qt Network 异步向 `127.0.0.1` 发出 HTTP/1.1 GET，不调用 ODBC，不持有数据库配置。启动时自动检查，用户可再次点击“重新检查”。
-2. [服务端入口](../../src/server/main.cpp)加载外部配置，在本机回环地址监听。它按 Store、Service、Handler 的顺序装配对象。请求处理器和服务的生命周期覆盖整个监听过程。
-3. [HealthHandler](../../src/server/health/health_handler.cpp) 调用 [HealthService](../../src/server/health/health_service.cpp)，将业务结果转换为 HTTP 200 或 503 及 JSON。服务只依赖 [IHealthStore](../../src/server/health/health_service.hpp)。
-4. [OdbcHealthStore](../../src/server/infra/odbc_health_store.cpp) 每次检查单独申请环境、连接和语句句柄，验证 `SELECT DB_NAME(), CAST(1 AS int)` 结果及目标库，随后按逆序释放。错误日志只保留 SQLSTATE 和错误号。HTTP 响应不包含库名或连接串。
+两个独立进程在同一台 Windows 电脑运行。客户端只能请求本机 HTTP/1.1 服务。服务端通过外部配置和 Windows 集成身份连接 SQL Server Express。三个已注册操作为健康检查、登录、退出。管理员工作台和读者中心只开放首页、身份、状态刷新、页面导航和退出，五个管理模块尚未开放。
 
-健康检查只证明执行这次查询成功。服务启动时无需数据库已经在线，数据库故障时服务仍能返回 503。客户端也能单独启动，在服务不在线时显示未连接。每个进程均可独立构建和运行。
+![认证三层调用](../06_testing/evidence/round2b/layers.png)
 
-## 2. 三层边界与目标
+## 2. 从启动到退出
 
-| CMake 目标 | 对应职责 | 可以依赖 | 不应依赖 |
-| --- | --- | --- | --- |
-| LibraryClient | 桌面界面、显示与网络请求 | Qt6::Widgets、Qt6::Network | 服务端内部类型、ODBC、SQL |
-| LibraryServer | 读取配置、装配对象、监听与退出 | health_http、server_infra 及其公开依赖 | 客户端窗口 |
-| health_http | 接口层 | cpp-httplib、nlohmann/json、health_service | ODBC 和具体 Store |
-| health_service | 业务层 | library_domain、标准库、IHealthStore | HTTP 对象、ODBC、Qt |
-| server_infra | 配置及数据访问实现 | library_domain、nlohmann/json、ODBC::ODBC | Qt、HTTP 处理逻辑 |
-| library_domain | 编译用头文件及选项 | library_options、标准库 | 网络与数据库运行库 |
+1. [服务端入口](../../src/server/main.cpp)读取配置，构造具体 Store、PasswordHasher、SessionRegistry 和业务服务，再构造 Handler 并注册路由。引用指向整个监听期间有效的对象。`--probe` 只探测目标库，初始化参数只走本机输入，不监听 HTTP。
+2. [客户端入口](../../src/client/main.cpp)载入 QSS 和资源，创建 [ClientController](../../src/client/client_controller.cpp)。[LoginWindow](../../src/client/login_window.cpp)发出提交信号，不选角色。控制器调用 [AuthApi](../../src/client/auth_api.cpp) 编解码 JSON，[ApiClient](../../src/client/api_client.cpp) 复用一个 QNetworkAccessManager，异步完成后释放回复。`--smoke-test` 保留原健康窗口并复用相同网络客户端。
+3. [AuthHandler](../../src/server/auth/auth_handler.cpp) 收窄请求字段并调用 [AuthService](../../src/server/auth/auth_service.cpp)。服务通过 IAuthStore 读取身份、调用密码组件并复核版本，进入互斥保护的会话容器签发令牌。具体 SQL 在 [SqlAuthStore](../../src/server/auth/sql_auth_store.cpp)。[认证说明](../04_interfaces/authentication.md)列出校验和异常顺序。
+4. 控制器只接受结构和身份相符的响应。[SessionContext](../../src/client/session_context.hpp) 保存本次登录的内存状态。每次登录成功都创建新的 [WorkspaceWindow](../../src/client/workspace_window.cpp)，按角色选择导航项。QStackedWidget 切换首页和未开放说明页。退出先清理身份、隐藏并延迟释放旧窗口，旧异步响应不得改变新一代界面。
+5. [HealthHandler](../../src/server/health/health_handler.cpp) 允许匿名探测。若传令牌则先经认证服务复核。HealthService 仅依赖 IHealthStore，[OdbcHealthStore](../../src/server/infra/odbc_health_store.cpp) 检查数据库名和常量查询。HTTP 200 表示探测成功，503 表示数据库不可用。无响应与无效会话分别处理。探测成功不能证明业务表齐备。
 
-目标关系由[根 CMake](../../CMakeLists.txt)、[客户端 CMake](../../src/client/CMakeLists.txt)及[服务端 CMake](../../src/server/CMakeLists.txt)定义。根目录原有 main.cpp 不加入任何目标。业务服务只持有数据访问抽象引用，抽象由业务侧定义。当前健康检查作为技术示例独立放在 health 目录，不增加业务模块。
+## 3. 构建依赖和生命周期
 
-## 3. 业务模块评审范围
+| CMake 目标 | 职责和实际依赖 | 边界 |
+| --- | --- | --- |
+| LibraryClient | Qt Widgets、Network、Svg、Designer UI 和 QSS | 正式版无 Qt Test、ODBC、libsodium。仅单独测试目录打开 LIBRARY_UI_DRIVER |
+| LibraryServer | server_http、auth_store、server_infra，启动时完成构造注入 | 无 Qt，无静态数据库连接 |
+| server_http | cpp-httplib、nlohmann/json、auth_service、health_service | 只处理 HTTP、JSON、状态映射及调用 Service |
+| auth_service、health_service | library_domain、注入的 Store 抽象。仅 auth_service 私有使用 libsodium | 无网络类型、JSON、Qt、SQL、ODBC 句柄或连接串 |
+| auth_store、server_infra | 认证查询和激活事务、配置、本机输入、ODBC、健康查询 | 独占连接与语句，事务不跨请求。业务 SQL 留在模块 Store |
+| library_domain、library_options | 公共类型、头文件路径、C++17 和 MSVC 编译选项 | 不链接运行时技术栈 |
 
-[分层设计与装配](p017_layers.md)、[模块和权限决策](p018_modules.md)、[三页 Draw.io 图](library_layers.drawio)、[Mermaid 模块图](p018_modules.mmd)相互配套。auth、books、readers、loans 已有 [C++ 接口约定](../04_interfaces/module_interfaces.md)。尚未注册认证、书目、读者或借阅路由。
+定义见[根工程](../../CMakeLists.txt)、[客户端目标](../../src/client/CMakeLists.txt)、[服务端目标](../../src/server/CMakeLists.txt)和[测试目标](../../tests/CMakeLists.txt)。根目录练习 main.cpp 保留且不编入任何目标。
 
-- auth 提供可信身份和进程内固定两小时会话，停删账户失效。业务模块根据角色和数据归属授权。管理员不能办理借阅。
-- books 统一处理 GUI 和 CSV 批次。readers 管理类别规则和资料，调用 auth 处理初始凭据，由读者 Store 在一个事务中创建资料与账户。两者不依赖 loans 的业务实现。
-- loans 通过独占事务对象锁定读者并协调资格、额度、占用和借阅快照。跨表读写只使用同一连接。执行策略及删除边界见[物理设计](../03_database/physical_design.md)。
-- infra 提供配置和 ODBC 技术能力。业务 SQL 后续由各模块的数据层维护。未引入容器框架、微服务、消息队列或连接池。
+## 4. 运行与后续边界
 
-## 4. 运行边界
-
-本轮默认端口 18080，服务端 4 个工作线程、最多 32 个排队任务。客户端请求超时 10 秒，示例数据库登录及语句超时均为 4 秒。均为联调配置，不构成吞吐或可用性承诺。请求中的客户端标记只用于区分本轮测试来源，不能作为授权依据。
-
-服务端仅允许本机监听。若未来需要多机访问，须单独评审传输保护、身份和部署策略。当前未开放远程端口，也未修改防火墙、系统代理或 SQL Server 网络设置。
-
-业务层禁止依赖 Qt、HTTP、JSON、SQL、数据库连接串和 ODBC 句柄。当前 `set_payload_max_length(16384)` 仅服务已注册的健康检查。跨书目设计拟单独限制 640 KiB，详见[容量推导](../04_interfaces/api_conventions.md)。当前未放宽全局限制、未注册业务 Handler。
+- 服务端只监听 `127.0.0.1`，默认端口 18080。4 个工作线程、32 个排队任务，HTTP 读写超时各 5 秒。示例 ODBC 登录及语句超时均 4 秒，客户端单请求总期限 8 秒。客户端不跟随重定向、不走系统代理。当前配置不适用远程访问。
+- 普通请求上限 16384 字节。批次上限 655360 字节仅为[未来路径约定](../04_interfaces/api_conventions.md)。校验身份前先限制报文。User-Agent 只作健康检查日志分类。
+- 业务模块和三层依赖见 [P0-17](p017_layers.md)、[P0-18](p018_modules.md)与[三页 draw.io](library_layers.drawio)。books、readers、loans 保留契约，尚未注册路由。将来读者开户、改号与清理身份需调用 auth。借阅写操作按[同连接事务和锁顺序](../03_database/physical_design.md)落地，管理员只能查询全部借阅。

@@ -2,18 +2,20 @@
 
 ## 1. 环境与部署边界
 
-本轮验证实例为本机 `.\SQLEXPRESS`，SQL Server 2022 Express x64，新装库 `LibrarySystem_Test_R2A` 和升级演练库 `LibrarySystem_Test_R2A_Migration`。实测兼容级别 160、默认排序规则 `Chinese_PRC_CI_AS`，READ_COMMITTED_SNAPSHOT 关闭。沿用实例默认文件路径、文件组和增长配置，不改实例设置或现有库。中文用 nvarchar，角色、状态和 ISBN 使用二进制排序规则区分大小写，时间统一为 UTC datetime2(3)。
+本轮验证实例为本机 `.\SQLEXPRESS`，SQL Server 2022 Express x64，开发库 `LibrarySystem_Dev`、认证集成库 `LibrarySystem_Test_Integration` 和结构回归副本 `LibrarySystem_Test_R2B_Regression`。实测兼容级别 160、默认排序规则 `Chinese_PRC_CI_AS`，READ_COMMITTED_SNAPSHOT 关闭。沿用实例默认文件路径、文件组和增长配置，不改实例设置或现有库。中文用 nvarchar，角色、状态和 ISBN 使用二进制排序规则区分大小写，时间统一为 UTC datetime2(3)。
 
 ### 1.1 全新安装
 
-[建库入口](../../tools/new_test_database.ps1)只在本机创建不存在的 LibrarySystem_Test_ 前缀测试库。先连接 master 并检查重名，创建成功后才切换目标，复核 DB_NAME()。各阶段为独立事务，失败立即停止，保留现场。严禁清空旧库后重跑。
+[建库入口](../../tools/new_test_database.ps1)仅创建上列用途的全新库，回归副本允许另加受限英文数字及下划线后缀。原 R1、R2-A、迁移库只读，最终课程库未创建。先连接 master 并检查重名，创建成功后才切换目标，复核 DB_NAME()。各阶段为独立事务，失败立即停止，保留现场。严禁清空旧库后重跑。
 
 1. [01_schema.sql](../../database/scripts/01_schema.sql)只接受新空库，建立 7 表、视图、约束、索引、历史保护触发器和 `round2a` 版本标记。无账户和测试行。
 2. [01a_admin.sql](../../database/scripts/01a_admin.sql)串行核对是否已有管理员，仅在没有管理员且预留名未被占用时插入一条禁用账户。重复执行不更新任何账户。登录名冲突中止，不能提升现有账户权限。
 3. [02_seed.sql](../../database/scripts/02_seed.sql)仅供测试。要求一条未激活预置管理员且其他表为空并未使用标识，写入虚构资料、禁用读者账户、借阅与规则。失败时保留已建立的管理员。标识可能已跳号，另用新名复现。`LibrarySystemFixture` 标记只用于识别可写的演练数据。
-4. [03_verify.sql](../../database/scripts/03_verify.sql)只读核查。它要求课程规模的样例数据。凭据设置是后续独立步骤，见[认证流程](../05_workflows/business_flows.md)。本阶段从未激活任何账户。
+4. 仅 Dev 和 Integration 继续执行 [05_auth_environment.sql](../../database/scripts/05_auth_environment.sql)，在一笔事务中核对库名、round2a、round2a-seed、未激活账户及样例，增加 `Accounts.AccountVersion rowversion NOT NULL`，同步前两名读者的业务编号和登录名。版本变为 round2b，数据集分别为 round2b-dev、round2b-integration。结构回归副本保留 37 列和空凭据断言。
+5. [03_verify.sql](../../database/scripts/03_verify.sql)只读核查。凭据通过[本机激活](../04_interfaces/authentication.md)写入。各账户单独使用 READ COMMITTED 事务，同一连接执行绑定更新，限定已核实环境、身份、角色、禁用且无摘要。确认仅一行后提交，未命中或抛错回滚。提交结果未知不自动重试。
+6. 认证库 38 列，AccountVersion 由引擎自动写入，读为 8 字节不透明值。会话只在进程内保存签发版本，每次复核。R4 改号在同一连接锁定资料与账户，按 ReaderID 同改编号与登录名。冲突回滚，保留密码，提交后通知 auth 清理该账户。测试仅在 Integration 对固定样例改号并还原，旧会话仍失效。
 
-### 1.2 有来源的 R1 升级
+### 1.2 有来源的 R1 升级（R2-A 历史演练）
 
 [04_upgrade_r1_to_r2a.sql](../../database/scripts/04_upgrade_r1_to_r2a.sql)只接受 `LibrarySystem_Test_R2A_Migration` 开头且标记为 round1 的演练副本。与新装互斥，不能在 R1 原库上运行。先从本地 v0.1.0 读出旧结构和旧种子在新库重建。由同一连接提供两张临时表，字段类型及可执行模拟见[迁移测试](../../tests/migration.ps1)。
 
@@ -92,4 +94,4 @@ WHERE ReaderID=? AND LoanID=? AND LoanStatus='BORROWED'
 
 ## 4. 验收边界
 
-[约束测试](../../tests/sql_constraints.sql)回滚试写。[双连接竞争](../../tests/database.ps1)实测最后一册、归还与撤销、同读者最后额度。每次成功增加两条已归还的专用历史并保留，库存与有效在借数复原。标识允许跳号。详见[R2-A 验证](../06_testing/round2a_verification.md)。业务权限、密码功能与完整备份恢复仍须后续独立验证。
+[约束测试](../../tests/sql_constraints.sql)回滚试写。[双连接竞争](../../tests/database.ps1)实测最后一册、归还与撤销、同读者最后额度。R2-B 还测撤销先提交、归还等锁后失败。回归副本每轮保留两条归还和一条撤销历史，库存与有效在借数复原，标识允许跳号。此前两条归还的旧断言仅适用[R2-A 历史库](../06_testing/round2a_verification.md)。认证与竞争见[R2-B 验证](../06_testing/round2b_verification.md)。管理权限和正式备份恢复待后续验收。
