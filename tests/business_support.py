@@ -45,6 +45,7 @@ class BusinessRun:
         self.events, self.checks = [], {}
         self.spec = yaml.safe_load((ROOT / "docs/04_interfaces/openapi.yaml").read_text(encoding="utf8"))
         self.log("Artifacts " + self.folder.relative_to(ROOT).as_posix())
+        require(self.sql("SELECT N'试验，馆藏📚'") == "试验，馆藏📚", "Unicode SQL input/output")
         self.log(self.db + " " + self.sql("SELECT CONCAT(DB_NAME(),':',COUNT(*)) FROM sys.tables"))
 
     def log(self, text):
@@ -71,9 +72,14 @@ class BusinessRun:
 
     def sql(self, statement, *, timeout=25):
         # SQL input remains on a private pipe. No diagnostic with parameter values is printed.
+        # sqlcmd 的标准输入在部分 Windows 主机会忽略 -f i:65001 并按系统代码页读取。
+        # 将单批语句作为 UTF-16LE 字节放入只含 ASCII 的管道，禁止 sqlcmd 解释脚本命令。
+        binary = statement.encode("utf-16-le").hex()
+        batch = (self.guard + "\nDECLARE @stmt nvarchar(max)=CONVERT(nvarchar(max),0x" + binary +
+                 "); EXEC sys.sp_executesql @stmt;\nGO\n")
         result = subprocess.run(["sqlcmd", "-S", r".\SQLEXPRESS", "-E", "-C", "-b", "-d", self.db,
                                  "-W", "-h", "-1", "-w", "65535", "-f", "65001"],
-                                input=(self.guard + "\n" + statement + "\nGO\n").encode(),
+                                input=batch.encode("ascii"),
                                 capture_output=True, timeout=timeout)
         if result.returncode:
             codes = re.findall(r"(?:Msg|消息)\s*(\d+)", (result.stdout + result.stderr).decode("utf8", "replace"))
