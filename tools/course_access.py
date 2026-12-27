@@ -1,4 +1,4 @@
-"""Prepare the three offline course-access documents, only for the pinned local R5 package."""
+"""Prepare the review guide and offline course-access documents for the pinned R5 package."""
 import argparse
 from hashlib import sha256
 from io import BytesIO
@@ -18,7 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "delivery/named/LibrarySystem_R5_Candidate"
 ARCHIVE = FOLDER.with_suffix(".zip")
 ZIP_SHA = "eb78d4bfd9e82019cb52d1fb1ea863d96cfae53afeb8088f3d6297cfb0502933"
-INDEX_SHA = "aada9486be28871d41323b00fc7c857f4a981461809596c848c465fdfc2dda00"
+ACCOUNT_INDEX_SHA = "aada9486be28871d41323b00fc7c857f4a981461809596c848c465fdfc2dda00"
+INDEX_SHA = "4555bb7536719db82a9bbf404224410082a2290300962fb051712015c7e60b8d"
+REVIEW = "README.md"
 FIRST, CARD = "请先阅读.txt", "00_演示账户及密码.txt"
 GUIDE, SUMS = "03_程序/程序使用说明.pdf", "SHA256SUMS.txt"
 DOCUMENTS = (FIRST, CARD, GUIDE)
@@ -165,9 +167,22 @@ def usage_pdf(original, values):
     return output.getvalue()
 
 
+def review_readme():
+    # Share the teacher-facing portion with the repository, without the internal development notes.
+    text, mark, _ = (ROOT / REVIEW).read_text(encoding="utf-8-sig").partition("<!-- 课程包导读结束 -->")
+    require(mark and "## 课程评阅指南" in text, "Missing review guide")
+    text = re.sub(r"^本机课程包位于 .*\n\n", "", text, flags=re.M)
+    text = re.sub(r"\]\((src|database)/", r"](03_程序/项目源代码/\1/", text)
+    text = re.sub(r"`((?:0[0-3]_)[^`\n]+\.(?:pdf|txt|json))`", r"[\1](\1)", text)
+    return (text.rstrip() + "\n").replace("\n", "\r\n").encode("utf-8-sig")
+
+
 def documents(original, values):
     result = text_documents(original[FIRST], values)
     result[GUIDE] = usage_pdf(original[GUIDE], values)
+    require(sha256(manifest(original | result)).hexdigest() == ACCOUNT_INDEX_SHA,
+            "The approved R5.1 account documents must remain unchanged")
+    result[REVIEW] = review_readme()
     result[SUMS] = manifest(original | result)
     return result
 
@@ -194,11 +209,11 @@ def publish():
     written = []
     try:
         # No credential-bearing staging files. Write only the approved paths, manifest last.
-        for name in (CARD, FIRST, GUIDE, SUMS):
+        for name in (REVIEW, CARD, FIRST, GUIDE, SUMS):
             file = FOLDER / name
             if name in original:
                 require(file.read_bytes() == original[name], "Concurrent change")
-            with file.open("xb" if name == CARD else "wb") as stream:
+            with file.open("wb" if name in original else "xb") as stream:
                 written.append(name)
                 stream.write(changes[name])
         require(inventory(FOLDER) == original | changes, "Written candidate differs")
@@ -210,7 +225,7 @@ def publish():
             elif changes[name].startswith(path.read_bytes()):
                 path.unlink()
         raise
-    print("PASS three approved course documents and SHA256SUMS.txt updated. R5 ZIP untouched.")
+    print("PASS review guide, course documents and SHA256SUMS.txt updated. R5 ZIP untouched.")
 
 
 if __name__ == "__main__":

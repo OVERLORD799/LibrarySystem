@@ -1,12 +1,74 @@
 # LibrarySystem · 图书管理系统
 
-山东大学《数据库应用技术》课程大作业。教材第 10 章仅作参考，项目范围以[课程考核说明](数据库应用技术大作业考核说明%281%29.pptx)为准。
+管理员维护图书、馆藏和读者资料，读者可以查书、借书、归还或撤销误借。
+
+**快速评测**　用读者 `20260001` 借还一次《呐喊》，看可借数是否从 **3 → 2 → 3**，馆藏总数始终为 **3**。只审查代码时，可直接看[借阅流程与三层代码](#借阅流程与三层代码)。
+
+## 课程评阅指南
+
+本机课程包位于 `delivery/named/LibrarySystem_R5_Candidate/`。在解压后的目录中，可按下表直接查找文件。
+
+| 想看什么 | 课程包内的位置 | 建议从这里开始 |
+| --- | --- | --- |
+| 设计报告 | `01_设计文档/图书管理系统设计及开发.pdf` | 第 5 页看架构，第 19 页看全局 ER 图，第 24–28 页看表结构与事务 |
+| 恢复数据库 | `02_数据库备份/数据库恢复说明.pdf` | 将同目录的 `LibrarySystem.bak` 恢复到新库，保留已有数据库 |
+| 运行程序 | `03_程序/可运行程序/启动程序.bat` | 恢复后双击启动，无需编译。账户和密码见根目录 `00_演示账户及密码.txt` |
+| 审查代码 | `03_程序/项目源代码/` | 先读 `src/server/loans/loan_service.cpp`。重新编译见 `源代码构建说明.txt` |
+
+## 用《呐喊》验证借还
+
+运行环境为 Windows x64、SQL Server 2022 Express 和 ODBC Driver 18 x64。首次启动前，确认 `03_程序/可运行程序/config/server.json` 中的 `database.name` 与恢复库名一致。图文步骤见 `03_程序/程序使用说明.pdf`。
+
+用 **`20260001`** 登录，在“图书查询与借阅”搜索“呐喊”。初始备份中，这条书目对应三册实体书。每次操作后刷新列表，对照报告第 30 页的实例。
+
+| 操作 | 预期结果 |
+| --- | --- |
+| 选中《呐喊》，点击“借阅此书”并确认 | “可借 / 馆藏”从 **3 / 3** 变为 **2 / 3**。“当前借阅”出现副本号和应还日期 |
+| 在“当前借阅”中选中这条记录，点击“归还图书” | 列表恢复为 **3 / 3**，“历史借阅”保留“已归还”记录 |
+| 再借一次，在借出后 10 分钟内点击“撤销误借” | 库存恢复，历史中能分别查到“已归还”和“已撤销”两笔记录 |
+
+切换账户前先退出登录。还可按需检查以下功能。
+
+- **管理员 `librarian`**　进入“借阅记录查询（只读）”，按读者编号筛选刚才的两笔记录。可在“图书类别管理”中新增一个临时类别，改名后搜索，再到“图书管理”点击“新增图书”，查看类别下拉框。取消新增后，即可删除这个未被引用的类别。
+- **满额读者 `20260002`**　尝试借阅仍有库存的书，应提示已达借阅上限，库存不变。
+
+结束时关闭客户端，双击启动目录的 `停止服务.bat`。
+
+## 借阅流程与三层代码
+
+[Qt 客户端](src/client/main.cpp)和 [C++ 服务端](src/server/main.cpp)分进程运行。客户端通过本机 HTTP 发送 JSON，只有服务端连接 SQL Server。按请求顺序打开以下文件即可对应报告第 5 页的架构图。
+
+| 位置 | 打开文件，搜索函数名 | 重点看什么 |
+| --- | --- | --- |
+| 客户端 | [loan_api.cpp](src/client/loans/loan_api.cpp) · `LoanApi::submit` | 借书只提交书目号 `bookId`。具体借出哪一册由服务端决定 |
+| 接口层 | [loan_handler.cpp](src/server/loans/loan_handler.cpp) · `registerRoutes` | `POST /api/loans` 要求读者身份，从已登录会话取得当前用户 |
+| 业务层 | [loan_service.cpp](src/server/loans/loan_service.cpp) · `borrowBook`、`writeLoan` | 检查资格和额度，确定借期及应还时间，统一提交或回滚 |
+| 数据层 | [sql_loan_store.cpp](src/server/loans/sql_loan_store.cpp) · `claimOneCopy`、`insertLoan` | 在同一事务中占用一册可借副本，再把实际 `CopyID` 写入借阅记录 |
+
+**为什么最后一册不会借给两个人？** `claimOneCopy` 用更新锁选取可借副本并将其标记为已借出。[建表脚本](database/scripts/01_schema.sql)中的 `UX_Loans_ActiveCopy` 还限制每册只能有一条在借记录。可在恢复库执行下列只读查询，对照界面中的两个数字。
+
+```sql
+SELECT b.Title, i.AvailableCopies, i.TotalCopies
+FROM dbo.Books AS b
+JOIN dbo.BookInventory AS i ON i.BookID = b.BookID
+WHERE b.Title = N'呐喊';
+```
+
+其他代码入口　[角色菜单](src/client/workspace_window.cpp) · [图书及类别管理](src/server/books/book_service.cpp) · [读者及类别管理](src/server/readers/reader_service.cpp) · [读者与账户同时创建](src/server/readers/sql_reader_store.cpp) · [数据库配置读取](src/server/infra/config.cpp)
+
+<!-- 课程包导读结束 -->
+
+---
+
+## 工程文档与维护入口
+
+山东大学《数据库应用技术》课程大作业。项目范围以[课程考核说明](数据库应用技术大作业考核说明%281%29.pptx)为准。仓库内可直接查看[系统架构](docs/02_architecture/system_architecture.md)、[数据字典](docs/03_database/data_dictionary.md)、[接口清单](docs/04_interfaces/openapi.yaml)和[源码阅读指南](docs/07_delivery/source_learning_guide.md)。
 
 **R5.1 · 课程候选目录**　[演示账户与十五项验收](docs/06_testing/round5_1_verification.md) · [R5 交付报告与四十项验收](docs/06_testing/round5_verification.md) · [交付清单](docs/07_delivery/release_manifest.md) · [协作看板](docs/05_workflows/release_swarm_board.md) · [审查和复验](docs/06_testing/release_defects.md) · [八分钟演示](docs/07_delivery/demonstration_guide.md)
 
-## 运行课程版
+### 在开发机运行课程版
 
-本机已核验的交付目录是 `delivery/named/LibrarySystem_R5_Candidate/`。请先打开根目录的 **00_演示账户及密码.txt**。三组课程登录资料也在 `请先阅读.txt` 开头和《程序使用说明》首页。请仅向课程评阅人提供，勿投屏、提交到 Git 或写入日志。两份 R5 ZIP 仅供追溯，不含此次更新。运行演示前先把当前目录完整复制到独立位置，保留原件和原始演示库。
+请先打开课程包根目录的 **00_演示账户及密码.txt**。三组课程登录资料也在 `请先阅读.txt` 开头和《程序使用说明》首页。请仅向课程评阅人提供，勿投屏、提交到 Git 或写入日志。两份 R5 ZIP 仅供追溯，不含此次更新。运行演示前先把当前目录完整复制到独立位置，保留原件和原始演示库。
 
 1. 准备 Windows x64、SQL Server 2022 Express、ODBC Driver 18 x64。自动恢复限定本机 `.\SQLEXPRESS` 的默认服务身份。日常运行使用有业务库权限的 Windows 账户，不要求开发工具。
 2. 制作机已有 `LibrarySystem`，演示写入请先恢复到未使用的新库。在演示副本的 `02_数据库备份` 目录打开 Windows PowerShell，执行下面的命令。首次部署到没有同名库的新电脑，可省略 `-Database` 参数，默认恢复为 `LibrarySystem`。
@@ -97,7 +159,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\restore_course.ps1 -Da
 
 ## 设计文档索引
 
-1. [需求规格说明书](docs/01_requirements/requirements.md)记录功能、权限、例外、考核分值与待确认事项。评审时先读第 8 节。
+1. [需求规格说明书](docs/01_requirements/requirements.md)记录功能、权限、例外、考核分值与待确认事项。评审边界见第 8 节。
 2. [功能结构图源码](docs/01_requirements/function_structure.mmd)展示角色、主界面、管理模块共同要求及管理员只读查询入口。在 VS Code 中打开文件并运行 Mermaid Preview 的 **Preview Diagram**。
 3. [需求追踪矩阵](docs/01_requirements/traceability_matrix.md)将 31 项需求关联至实现、契约和[80 个正式用例](docs/06_testing/test_cases.md)。
 4. [系统架构](docs/02_architecture/system_architecture.md)、[三层职责](docs/02_architecture/p017_layers.md)及[业务模块、权限与用例](docs/02_architecture/p018_modules.md)。

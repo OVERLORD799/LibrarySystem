@@ -2,6 +2,7 @@
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
+import re
 import subprocess
 import sys
 import unicodedata
@@ -14,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
 import course_access as course
-from course_access import CARD, FIRST, GUIDE, LOGINS, SUMS, require
+from course_access import CARD, FIRST, GUIDE, LOGINS, REVIEW, SUMS, require
 from release_privacy import check_bytes, read_private_values, scan
 
 ROLES = ("系统管理员", "普通读者", "额度已满读者")
@@ -104,23 +105,28 @@ def inspect(folder):
     require(demos == course.passwords(), "Card and sealed accounts")
     original = course.baseline()
     current = course.inventory(folder)
-    require(current.keys() == original.keys() | {CARD}, "Unexpected file set")
+    require(current.keys() == original.keys() | {CARD, REVIEW}, "Unexpected file set")
     require({k for k in original if current[k] != original[k]} == {FIRST, GUIDE, SUMS}, "Unexpected diff")
     require(current[SUMS] == course.manifest(current) and sha256(current[SUMS]).hexdigest() == course.INDEX_SHA,
             "Unapproved content or checksum")
     require(current == original | course.documents(original, demos), "Regeneration mismatch")
     ledger = (ROOT / "docs/07_delivery/release_manifest.md").read_text(encoding="utf8")
-    for name in (*course.DOCUMENTS, SUMS):
+    for name in (*course.DOCUMENTS, REVIEW, SUMS):
         data = current[name]
         require(f"| `{name}` | {len(data):,} | `{sha256(data).hexdigest()}` |" in ledger,
                 "Delivery ledger differs")
-    print("PASS 199 files, 198 SHA-256 entries, 195 original files identical, 3 changed and 1 added")
+    print("PASS 200 files, 199 SHA-256 entries, 195 original files identical, 3 changed and 2 added")
+    intro = current[REVIEW].decode("utf-8-sig")
+    links = re.findall(r"\]\(([^)]+)\)", intro)
+    require(links and all(("## " + link[1:]) in intro if link.startswith("#") else link in current
+                          for link in links), "Broken review guide link")
+    print(f"PASS {len(links)} course README links resolve inside the delivery folder")
     for name in (FIRST, CARD):
         check_text(current[name], demos)
     check_pdf(current[GUIDE], demos)
     print("PASS two UTF-8 BOM texts, all accounts within 13 lines, PDF page 1, 6 exact untrimmed cells")
     count, xml, pages = scan(current.items(), values, approved)
-    require(count == 199 and xml >= 5 and pages == 35, "Incomplete content inspection")
+    require(count == 200 and xml >= 5 and pages == 35, "Incomplete content inspection")
     print(f"PASS {count} files, {xml} XML parts, {pages} PDF pages, 9 approved occurrences, no others")
     print("PASS 18 development/test credentials excluded, 3 course values restricted to three exact locations")
     reject_leaks(values)
