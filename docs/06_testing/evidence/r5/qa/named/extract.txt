@@ -1,0 +1,4 @@
+PASS named alias matches standard ZIP
+ZIP SHA256 eb78d4bfd9e82019cb52d1fb1ea863d96cfae53afeb8088f3d6297cfb0502933 bytes 73810840
+PASS CRC and SHA256 for two external Chinese/space paths: 198 entries, 197 payloads each
+PASS only the desktop copy reconfigured: DB=LibrarySystem_R5_QA_Named, loopback port 61776

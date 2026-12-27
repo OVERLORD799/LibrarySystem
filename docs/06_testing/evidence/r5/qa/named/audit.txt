@@ -1,0 +1,17 @@
+R4 v1.0.0 80 records: 75 PASS / IT-03 PARTIAL / DB-06 UI-08 E2E-03 E2E-04 NOT RUN
+IT-03 DB-06 reviewed: two activation waiters + replay rejection, simulated migration and 7 projections
+PASS guard run: 21 groups, 15 Qt modes including capture_guard, zero PNG for interrupted account input
+Independent API: 140 requests, 79 status combinations, 36 exact route matches, 4 faults, 4 races
+UI-08 real 2560x1440 125%, requested six physical settings NOT RUN
+QA-F01 simulation 1366x768 DPR 1 logical 1348x688 PNG 6
+QA-F01 simulation 1366x768 DPR 1.25 logical 1074x534 PNG 6
+QA-F01 simulation 1366x768 DPR 1.5 logical 892x432 PNG 12
+QA-F01 simulation 1920x1080 DPR 1 logical 1902x1000 PNG 6
+QA-F01 simulation 1920x1080 DPR 1.25 logical 1518x784 PNG 6
+QA-F01 simulation 1920x1080 DPR 1.5 logical 1262x640 PNG 6
+QA-D01/F02 UIA verified: 9 PNG, 6 SQL snapshots, 2 launches, terminal rows after restart
+PASS outer name and archive bytes, exact archive delta: 194 unchanged payloads, 2 reports, committed GUI test driver and manifest
+Independent backup fingerprint bytes=5230592 SHA256=7660E13B8B0702880E5BCF143A420DB10FA55BD9EC2368F055EA0DF170491591
+PASS 15 in-memory counterexamples: private fields, member cells and row count, placeholders, cover and unexpected identity
+E2E-03 PASS: DOCX/PDF fingerprints, cover, single member, duties, rank, no placeholders, 30 pages, 6 chapters, 13 originals, 38 columns
+E2E-04 PARTIAL: backup, restore, DBCC, data, named ZIP and Windows workflow verified; RAR pending

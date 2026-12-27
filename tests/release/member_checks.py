@@ -7,6 +7,7 @@ import subprocess
 from zipfile import ZipFile
 
 BASELINE = 'c9be8d72ef49c05cde385df9206eddc58371bc5f'
+NAMED_BASELINE = 'e8edf55f2fe26f214fa16db9bbdfc20078289738'
 GENERIC = 'LibrarySystem_R5_Candidate'
 TITLE = '01_设计文档/图书管理系统设计及开发'
 DRIVER = '03_程序/项目源代码/tests/gui_driver.cpp'
@@ -123,6 +124,6 @@ def check_delta(project, archive, folder, backup, member, frozen_log):
             'Different extracted backup')
     with ZipFile(archive) as new:
         payload = new.read(GENERIC+'/'+DRIVER).replace(b'\r\n',b'\n')
-        committed = subprocess.check_output(['git','show','HEAD:tests/gui_driver.cpp'],cwd=project)
+        committed = subprocess.check_output(['git','show',NAMED_BASELINE+':tests/gui_driver.cpp'],cwd=project)
         require(payload==committed.replace(b'\r\n',b'\n'),'Unexpected GUI driver revision')
     print('PASS outer name and archive bytes, exact archive delta: 194 unchanged payloads, 2 reports, committed GUI test driver and manifest')
