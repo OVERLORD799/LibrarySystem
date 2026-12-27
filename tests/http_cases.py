@@ -259,6 +259,8 @@ def exercise(run):
     run.call(LOGOUT, 401, key=first)
     run.set_mode("expired")
     run.call(HEALTH, 401, key=second)
+    from e2e.session_clock import verify_expiration
+    verify_expiration(run)
     run.set_mode("failure")
     run.call(LOGIN, 500, data, code="INTERNAL_ERROR")
     run.passed("test clock +7199999/+7200000/+7200001 ms, controlled 500")
