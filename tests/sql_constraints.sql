@@ -3,12 +3,23 @@ SET NOCOUNT ON;
 SET XACT_ABORT ON;
 SET ARITHABORT ON;
 SET QUOTED_IDENTIFIER ON;
-IF DB_NAME() NOT LIKE N'LibrarySystem[_]Test[_]R2B[_]Regression%' OR NOT EXISTS (
+-- 原结构回归库无权写入。业务模式只允许新建的指定库和经过正式激活的样例。
+DECLARE @business bit=CASE WHEN DB_NAME()=N'LibrarySystem_Test_BusinessE2E' THEN 1 ELSE 0 END;
+IF @business=1 AND (
+    NOT EXISTS (SELECT 1 FROM sys.extended_properties WHERE class=0 AND name=N'LibrarySystemSchema'
+                AND CONVERT(nvarchar(32),value)=N'round2b')
+    OR NOT EXISTS (SELECT 1 FROM sys.extended_properties WHERE class=0 AND name=N'LibrarySystemFixture'
+                   AND CONVERT(nvarchar(32),value)=N'business-businesse2e')
+    OR ISNULL(COL_LENGTH(N'dbo.Accounts',N'AccountVersion'),0)<>8
+    OR (SELECT COUNT(*) FROM dbo.Accounts WHERE AccountID BETWEEN 1 AND 3 AND IsEnabled=1 AND PasswordHash IS NOT NULL)<>3
+    OR (SELECT COUNT(*) FROM dbo.Accounts WHERE AccountID BETWEEN 4 AND 5 AND IsEnabled=0 AND PasswordHash IS NULL)<>2)
+    THROW 51100, 'Wrong business database', 1;
+IF @business=0 AND (DB_NAME()=N'LibrarySystem_Test_R2B_Regression' OR DB_NAME() NOT LIKE N'LibrarySystem[_]Test[_]R2B[_]Regression%' OR NOT EXISTS (
     SELECT 1 FROM sys.extended_properties WHERE class=0 AND name=N'LibrarySystemSchema'
     AND CONVERT(nvarchar(32), value)=N'round2a')
     OR NOT EXISTS (SELECT 1 FROM sys.extended_properties WHERE class=0 AND name='LibrarySystemFixture'
                    AND CONVERT(nvarchar(32),value)='round2a-seed')
-    OR EXISTS (SELECT 1 FROM dbo.Accounts WHERE IsEnabled=1 OR PasswordHash IS NOT NULL)
+    OR EXISTS (SELECT 1 FROM dbo.Accounts WHERE IsEnabled=1 OR PasswordHash IS NOT NULL))
     THROW 51100, 'Wrong integration database', 1;
 
 -- 仅测试固定语句，不拼接外部输入。每例必须触发预期的 SQL Server 约束错误。
@@ -24,7 +35,7 @@ INSERT @cases (Label,Expected,Example) VALUES
 (N'重复 ISBN',2601,N'UPDATE dbo.Books SET ISBN=(SELECT ISBN FROM dbo.Books WHERE BookID=1) WHERE BookID=2'),
 (N'读者重复绑定',2601,N'UPDATE dbo.Accounts SET ReaderID=1 WHERE ReaderID=2'),
 (N'管理员绑定读者',547,N'UPDATE dbo.Accounts SET RoleCode=''ADMIN'' WHERE ReaderID=3'),
-(N'启用空凭据',547,N'UPDATE dbo.Accounts SET IsEnabled=1 WHERE ReaderID=1'),
+(N'启用空凭据',547,N'UPDATE dbo.Accounts SET IsEnabled=1 WHERE ReaderID=3'),
 (N'同名图书类别',2627,N'UPDATE dbo.BookCategories SET CategoryName=N''文学'' WHERE BookCategoryID=1'),
 (N'借阅同时有两个终态时间',547,N'UPDATE dbo.Loans SET CancelledAt=ReturnedAt WHERE LoanID=1'),
 (N'主键重复',2627,N'SET IDENTITY_INSERT dbo.Books ON;
@@ -75,7 +86,7 @@ BEGIN TRY
         THROW 51103, 'Batch stock check failed', 1;
     UPDATE dbo.BookCategories SET CategoryName=N'临时类别' WHERE BookCategoryID=1;
     IF (SELECT COUNT(*) FROM dbo.Books b JOIN dbo.BookCategories k ON k.BookCategoryID=b.BookCategoryID
-        WHERE k.CategoryName=N'临时类别') <> 2
+        WHERE k.CategoryName=N'临时类别' AND (@business=0 OR b.BookID BETWEEN 1 AND 4)) <> 2
         THROW 51104, 'Category lookup check failed', 1;
     -- 仅用测试读者的原始在借记录验证逻辑撤销和释放；回滚后仍为在借。
     UPDATE dbo.Loans SET LoanStatus='CANCELLED',CancelledAt=DATEADD(minute,10,BorrowedAt)
@@ -110,7 +121,7 @@ IF NOT EXISTS (SELECT 1 FROM dbo.BookInventory WHERE BookID=3 AND AvailableCopie
     THROW 51109, 'Rollback did not restore availability', 1;
 -- 边界时间固定，避免从客户端或系统日期推算测试结论。
 DECLARE @clock datetime2(3)='2026-11-15T10:00:00';
-IF (SELECT COUNT(*) FROM dbo.Loans WHERE LoanStatus='BORROWED' AND DueAt<@clock)<>1
+IF (SELECT COUNT(*) FROM dbo.Loans WHERE LoanStatus='BORROWED' AND DueAt<@clock AND (@business=0 OR LoanID<=8))<>1
     OR NOT EXISTS (SELECT 1 FROM dbo.Loans WHERE LoanID=4 AND LoanStatus='BORROWED' AND DueAt<@clock)
     THROW 51111, 'Unexpected overdue fixture', 1;
 IF NOT EXISTS (SELECT 1 FROM dbo.Readers r JOIN dbo.ReaderCategories rc ON r.ReaderCategoryID=rc.ReaderCategoryID

@@ -1,14 +1,19 @@
 #requires -Version 7.0
-# Run only on the isolated current tagged seed database with no other writers.
-[CmdletBinding()]
+# 原始 R2B_Regression 仅保留。使用 -Business 明确选择当前独立库，或传入另行批准的全新结构副本。
+[CmdletBinding(DefaultParameterSetName='Business')]
 param(
-    [ValidatePattern('^LibrarySystem_Test_R2B_Regression[a-zA-Z0-9_]{0,32}$')]
-    [string]$Database = 'LibrarySystem_Test_R2B_Regression',
+    [Parameter(Mandatory, ParameterSetName='Business')][switch]$Business,
+    [Parameter(Mandatory, ParameterSetName='FreshRegression')]
+    [ValidatePattern('^LibrarySystem_Test_R2B_Regression[a-zA-Z0-9_]{1,32}$')]
+    [string]$Database,
+    [Parameter(ParameterSetName='FreshRegression')]
     [ValidatePattern('^\.\\[A-Za-z0-9_]+$')]
     [string]$Server = '.\SQLEXPRESS'
 )
+$targetDatabase = if ($Business) { 'LibrarySystem_Test_BusinessE2E' } else { $Database }
+if (!$targetDatabase) { throw 'Select the business fixture or a fresh isolated regression copy.' }
 $ErrorActionPreference = 'Stop'
-$connString = "Driver={ODBC Driver 18 for SQL Server};Server=$Server;Database=$Database;Trusted_Connection=Yes;Encrypt=Yes;TrustServerCertificate=Yes;"
+$connString = "Driver={ODBC Driver 18 for SQL Server};Server=$Server;Database=$targetDatabase;Trusted_Connection=Yes;Encrypt=Yes;TrustServerCertificate=Yes;"
 $a = [Data.Odbc.OdbcConnection]::new($connString)
 $b = [Data.Odbc.OdbcConnection]::new($connString)
 function Invoke-ScalarTest($Connection, [string]$Query, $Transaction = $null) {
@@ -103,8 +108,32 @@ try {
     $sessionB = Invoke-ScalarTest $b 'SET NOCOUNT ON; SET XACT_ABORT ON; SET ARITHABORT ON; SELECT @@SPID'
     $manifest = Get-Content (Join-Path $PSScriptRoot 'baselines.json') -Raw | ConvertFrom-Json -AsHashtable
     $stage=$manifest.stages['R2-A']
+    if ($Business) {
+        $stage=$manifest.stages['R4']
+        $fixture=$stage.businessFixtures[$targetDatabase]
+        if ($fixture -cne 'business-businesse2e' -or $stage.schema -cne 'round2b') { throw 'Invalid manifest' }
+        $guard = @"
+SELECT CASE WHEN DB_NAME()=N'LibrarySystem_Test_BusinessE2E'
+    AND EXISTS (SELECT 1 FROM sys.extended_properties WHERE class=0 AND name=N'LibrarySystemSchema'
+        AND CONVERT(nvarchar(32),value)=N'round2b')
+    AND EXISTS (SELECT 1 FROM sys.extended_properties WHERE class=0 AND name=N'LibrarySystemFixture'
+        AND CONVERT(nvarchar(32),value)=N'business-businesse2e')
+    AND COL_LENGTH(N'dbo.Accounts',N'AccountVersion')=8
+    AND (SELECT COUNT(*) FROM dbo.Accounts WHERE AccountID IN (1,2,3) AND IsEnabled=1 AND PasswordHash IS NOT NULL)=3
+    AND (SELECT COUNT(*) FROM dbo.Accounts WHERE AccountID IN (4,5) AND IsEnabled=0 AND PasswordHash IS NULL)=2
+    AND (SELECT COUNT(*) FROM dbo.Readers r JOIN dbo.Accounts a ON a.ReaderID=r.ReaderID
+        WHERE r.ReaderID BETWEEN 1 AND 4 AND r.ReaderNumber=a.LoginName)=4
+    AND EXISTS (SELECT 1 FROM dbo.BookCopies WHERE CopyID=6 AND BookID=3 AND IsBorrowed=0)
+    AND NOT EXISTS (SELECT 1 FROM dbo.Loans WHERE LoanID>8 AND LoanStatus='BORROWED'
+        AND (ReaderID BETWEEN 1 AND 4 OR CopyID BETWEEN 1 AND 10))
+    AND NOT EXISTS (SELECT 1 FROM dbo.BookCopies c WHERE c.IsBorrowed<>CASE WHEN EXISTS
+        (SELECT 1 FROM dbo.Loans l WHERE l.CopyID=c.CopyID AND l.LoanStatus='BORROWED') THEN 1 ELSE 0 END)
+    AND HAS_PERMS_BY_NAME(NULL,NULL,'VIEW SERVER PERFORMANCE STATE')=1
+    THEN 1 ELSE 0 END
+"@
+    } else {
     $guard = @"
-SELECT CASE WHEN DB_NAME()=N'$Database' AND EXISTS (SELECT 1 FROM sys.extended_properties
+SELECT CASE WHEN DB_NAME()=N'$targetDatabase' AND EXISTS (SELECT 1 FROM sys.extended_properties
     WHERE class=0 AND name=N'LibrarySystemSchema' AND CONVERT(nvarchar(32),value)=N'$($stage.schema)')
     AND EXISTS (SELECT 1 FROM sys.extended_properties
     WHERE class=0 AND name=N'LibrarySystemFixture' AND CONVERT(nvarchar(32),value)=N'$($stage.fixture)')
@@ -117,24 +146,33 @@ SELECT CASE WHEN DB_NAME()=N'$Database' AND EXISTS (SELECT 1 FROM sys.extended_p
     AND HAS_PERMS_BY_NAME(NULL,NULL,'VIEW SERVER PERFORMANCE STATE')=1
     THEN 1 ELSE 0 END
 "@
-    if ($sessionA -eq $sessionB -or (Invoke-ScalarTest $a $guard) -ne 1) {
+    }
+    if ($sessionA -eq $sessionB -or (Invoke-ScalarTest $a $guard) -ne 1 -or
+        (Invoke-ScalarTest $b $guard) -ne 1) {
         throw 'Use an isolated seed database and a login that can observe the lock test.'
     }
     foreach ($table in $stage.seed.Keys) {
         $predicate = if ($table -eq 'Loans') { "WHERE LoanID<=$($stage.seed.Loans)" } else { '' }
+        if ($Business) {
+            $id=@{Accounts='AccountID'; Readers='ReaderID'; ReaderCategories='ReaderCategoryID'; Loans='LoanID'
+                BookCopies='CopyID'; Books='BookID'; BookCategories='BookCategoryID'}[$table]
+            $predicate="WHERE [$id] BETWEEN 1 AND $($stage.seed[$table])"
+        }
         if ((Invoke-ScalarTest $a "SELECT COUNT(*) FROM dbo.[$table] $predicate") -ne $stage.seed[$table]) {
             throw "Seed mismatch: $table"
         }
     }
     $adminSql=Get-Content (Join-Path $PSScriptRoot '../database/scripts/01a_admin.sql') -Raw -Encoding utf8
     $adminId=Invoke-ScalarTest $a "SELECT AccountID FROM dbo.Accounts WHERE RoleCode='ADMIN'"
-    [void](Invoke-ScalarTest $a $adminSql)
+    if (!$Business) { [void](Invoke-ScalarTest $a $adminSql) }
     if (!$adminId -or (Invoke-ScalarTest $a "SELECT COUNT(*) FROM dbo.Accounts WHERE RoleCode='ADMIN'") -ne 1 -or
         (Invoke-ScalarTest $a "SELECT AccountID FROM dbo.Accounts WHERE RoleCode='ADMIN'") -ne $adminId) {
         throw 'Repeated preset changed the account'
     }
     # 重放必须在脚本头部按预期错误号拒绝。外层事务兜底，不把其他失败当作保护生效。
-    foreach ($test in @(@('01_schema.sql',51001), @('02_seed.sql',51003), @('05_auth_environment.sql',51200))) {
+    $probes=@(@('01_schema.sql',51001), @('02_seed.sql',51003), @('05_auth_environment.sql',51200))
+    if ($Business) { $probes+=,@('01a_admin.sql',51010); $probes[1][1]=51002 }
+    foreach ($test in $probes) {
         $batch = Get-Content (Join-Path $PSScriptRoot "../database/scripts/$($test[0])") -Raw -Encoding utf8
         $outer = $a.BeginTransaction()
         try {
@@ -148,7 +186,11 @@ SELECT CASE WHEN DB_NAME()=N'$Database' AND EXISTS (SELECT 1 FROM sys.extended_p
         }
     }
     if ((Invoke-ScalarTest $a $guard) -ne 1) { throw 'Replay guard changed the fixture' }
-    Write-Output 'DB-07 PASS: disabled and uncredentialed, preset ID preserved, replays rejected 51001/51003/51200'
+    if ($Business) {
+        Write-Output 'DB-07 PASS: BusinessE2E round2b, 3 active samples, 2 disabled, replays rejected 51001/51002/51200/51010'
+    } else {
+        Write-Output 'DB-07 PASS: disabled and uncredentialed, preset ID preserved, replays rejected 51001/51003/51200'
+    }
     $constraintSql = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'sql_constraints.sql') -Raw -Encoding utf8
     if ((Invoke-ScalarTest $a $constraintSql) -ne "PASS:$($stage.invalidWrites)") { throw 'SQL assertions failed' }
     Write-Output "DB-02 PASS: $($stage.invalidWrites) invalid writes, inventory, categories, FK rollback"
@@ -161,7 +203,7 @@ SELECT CASE WHEN DB_NAME()=N'$Database' AND EXISTS (SELECT 1 FROM sys.extended_p
     # 重跑时保留已归还测试历史，固定时钟逐次向后推进，不依赖机器日期。
     $testTime=Invoke-ScalarTest $a "SELECT CONVERT(varchar(23),DATEADD(minute,2,
         ISNULL(MAX(BorrowedAt),CAST('2026-11-14T00:00:00' AS datetime2(3)))),126)
-        FROM dbo.Loans WHERE LoanID>$($stage.seed.Loans)"
+        FROM dbo.Loans WHERE LoanID>$($stage.seed.Loans) AND ReaderID BETWEEN 1 AND 4"
     $before=Invoke-ScalarTest $a 'SELECT COUNT(*) FROM dbo.Loans'
     if ((Invoke-ScalarTest $a (New-BorrowTest 1 3 'LIMIT')) -ne 0) { throw 'Limit ignored' }
     $testLoan = Test-LockRace (New-BorrowTest 2 3) (New-BorrowTest 3 3 'COPY') 'DB-03 last copy'
