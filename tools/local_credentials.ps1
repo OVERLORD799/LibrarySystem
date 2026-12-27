@@ -1,14 +1,19 @@
 #requires -Version 7.0
 # 只保存 Windows 当前用户 DPAPI 密文。开发和集成分别生成，禁止输出解密后的对象。
 function Get-LibraryProtectedAccounts {
-    param([ValidateSet('dev','integration')][string]$Environment, [switch]$Create)
+    param([ValidateSet('dev','integration','Books','Readers','Loans','BusinessE2E', IgnoreCase=$false)][string]$Environment, [switch]$Create)
     $folder = Join-Path $PSScriptRoot '../secrets'
     $file = Join-Path $folder "$Environment.dpapi"
     if (!(Test-Path -LiteralPath $file)) {
         if (!$Create) { throw 'Local protected accounts not prepared.' }
         # 若凭据文件丢失，不能为已经激活的库另造一份无法登录的密码。
-        $db = if ($Environment -eq 'dev') { 'LibrarySystem_Dev' } else { 'LibrarySystem_Test_Integration' }
-        $marker = if ($Environment -eq 'dev') { 'round2b-dev' } else { 'round2b-integration' }
+        $db = switch -CaseSensitive ($Environment) {
+            'dev' { 'LibrarySystem_Dev' }
+            'integration' { 'LibrarySystem_Test_Integration' }
+            default { "LibrarySystem_Test_$Environment" }
+        }
+        $marker = if ($Environment -in 'dev','integration') { "round2b-$Environment" }
+                  else { 'business-' + $Environment.ToLowerInvariant() }
         $connection = [Data.Odbc.OdbcConnection]::new(
             "Driver={ODBC Driver 18 for SQL Server};Server=.\SQLEXPRESS;Database=$db;Trusted_Connection=Yes;Encrypt=Yes;TrustServerCertificate=Yes;")
         try {

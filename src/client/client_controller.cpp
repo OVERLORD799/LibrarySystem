@@ -19,6 +19,9 @@ QString explain(ApiStatus status) {
 }  // namespace
 
 ClientController::ClientController(int port) : network_(port), api_(network_) {
+    connect(&business_, &BusinessApi::unauthorized, this, [this] {
+        if (session_.user()) { finish("会话已失效，请重新登录。", true); }
+    });
     connect(&login_, &LoginWindow::submitted, this, &ClientController::login);
     connect(&login_, &LoginWindow::closing, this, &ClientController::close);
     connect(&heartbeat_, &QTimer::timeout, this, &ClientController::refresh);
@@ -37,7 +40,7 @@ void ClientController::login(const QString& name, const QString& password) {
             return;
         }
         session_.start(std::get<UserSession>(std::move(result)));
-        workspace_ = std::make_unique<WorkspaceWindow>(*session_.user());
+        workspace_ = std::make_unique<WorkspaceWindow>(*session_.user(), business_);
         connect(workspace_.get(), &WorkspaceWindow::logoutRequested, this, &ClientController::logout);
         connect(workspace_.get(), &WorkspaceWindow::checkRequested, this, &ClientController::refresh);
         connect(workspace_.get(), &WorkspaceWindow::closing, this, &ClientController::close);
@@ -94,7 +97,7 @@ void ClientController::logout() {
     });
 }
 void ClientController::finish(const QString& message, bool error) {
-    close();
+    clearSession();
     login_.showLogin(message, error);
     if (auto* previous = workspace_.release()) {
         previous->hide();
@@ -103,6 +106,21 @@ void ClientController::finish(const QString& message, bool error) {
     }
 }
 void ClientController::close() {
+    if (closing_) { return; }
+    closing_ = true;
+    const auto bearer = session_.user() ? session_.user()->bearer : QByteArray{};
+    clearSession();
+    if (bearer.isEmpty()) { return; }
+    // 窗口立即关闭。保留事件循环至异步注销结束，最长 1.5 秒。无同步网络等待。
+    QApplication::setQuitOnLastWindowClosed(false);
+    const auto current = session_.generation();
+    auto quit = [this, current] {
+        if (closing_ && current == session_.generation()) { QCoreApplication::quit(); }
+    };
+    QTimer::singleShot(1500, this, quit);
+    api_.logout(bearer, [quit](ApiStatus) { quit(); });
+}
+void ClientController::clearSession() {
     expiry_.stop();
     heartbeat_.stop();
     session_.clear();

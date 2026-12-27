@@ -52,7 +52,7 @@ public:
 class ILoanStore {
 public:
     virtual ~ILoanStore() = default;
-    virtual Result<std::unique_ptr<ILoanTransaction>> begin() = 0;
+    virtual Result<std::unique_ptr<ILoanTransaction>> begin(const Principal& actor) = 0;
     virtual Result<Page<Loan>> listForReader(Id readerId, const MyQuery&) = 0;
     virtual Result<Loan> findForReader(Id readerId, Id loanId) = 0;
     virtual Result<Page<Loan>> listForAdmin(const AdminQuery&) = 0;

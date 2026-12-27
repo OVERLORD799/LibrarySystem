@@ -13,7 +13,7 @@
 
 ## 2. 身份与数据范围
 
-健康检查及登录公开。健康检查若显式携带 Authorization，必须复核该会话，身份无效返回 401，数据库故障返回 503，原匿名成功与降级响应不变。其余契约用 `Authorization: Bearer <accessToken>`。登录请求只接收 loginName 和 password。成功后返回 accessToken、tokenType、expiresAt、accountId、role 和 readerId。ADMIN 的 readerId 必为 null。令牌不可预测，服务端内存保存，2 小时固定到期，不自动续期。注销立即失效当前令牌，服务端重启清空全部会话，账户停用或删除使其全部会话失效。每次验证复核账户、角色与归属，见[认证实现](authentication.md)和[业务流程](../05_workflows/business_flows.md)。所有示例均无法登录。
+健康检查及登录公开。健康检查若显式携带 Authorization，必须复核该会话，身份无效返回 401，数据库故障返回 503，原匿名成功与降级响应不变。其余契约用 `Authorization: Bearer <accessToken>`。登录请求只接收 loginName 和 password。成功后返回 accessToken、tokenType、expiresAt、accountId、role 和 readerId。ADMIN 的 readerId 必为 null。令牌不可预测，服务端内存保存，2 小时固定到期，不自动续期。注销在互斥区判定到期并移除当前内存令牌，不查数据库，并发只有一次成功，服务端重启清空全部会话，账户停用或删除使其全部会话失效。每次验证复核账户、角色与归属，见[认证实现](authentication.md)和[业务流程](../05_workflows/business_flows.md)。所有示例均无法登录。
 
 | x-permission | 使用范围 |
 | --- | --- |
@@ -34,7 +34,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/health` | 健康检查 | public | — | — | 200 Health | 400、401、413、415、500、503 | NFR-001 NFR-002 NFR-003 NFR-004 BR-006 | implemented |
 | POST | `/api/auth/login` | 登录 | public | — | LoginRequest | 200 Session | 400、401、413、415、500、503 | FR-001 FR-007 FR-008 BR-001 BR-004 BR-005 BR-006 | implemented |
-| POST | `/api/auth/logout` | 退出登录 | session | — | — | 200 Ack | 400、401、413、415、500、503 | FR-001 BR-001 BR-006 | implemented |
+| POST | `/api/auth/logout` | 退出登录 | session | — | — | 200 Ack | 400、401、413、415、500 | FR-001 BR-001 BR-006 | implemented |
 | GET | `/api/book-categories` | 图书类别列表 | catalog | page、pageSize、keyword | — | 200 BookCategoryPage | 400、401、403、500、503 | FR-002 FR-006 | planned |
 | POST | `/api/book-categories` | 新增图书类别 | admin | — | CategoryInput | 201 BookCategory | 400、401、403、409、413、415、500、503 | FR-002 | planned |
 | GET | `/api/book-categories/{bookCategoryId}` | 查询图书类别 | catalog | {bookCategoryId} | — | 200 BookCategory | 400、401、403、404、500、503 | FR-002 FR-006 | planned |

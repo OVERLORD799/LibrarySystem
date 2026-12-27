@@ -18,6 +18,18 @@ Error describe(ErrorCode code) {
         return {401, "UNAUTHENTICATED", "凭据无效或会话不可用。"};
     case ErrorCode::forbidden: return {403, "FORBIDDEN", "没有该操作的权限。"};
     case ErrorCode::notFound: return {404, "NOT_FOUND", "资源不存在。"};
+    case ErrorCode::duplicate: return {409, "DUPLICATE", "该名称、编号或书号已存在。"};
+    case ErrorCode::inUse: return {409, "IN_USE", "已有记录引用此项，无法删除。"};
+    case ErrorCode::readerInactive: return {409, "READER_INACTIVE", "当前读者已暂停新增借阅。"};
+    case ErrorCode::noAvailableCopy: return {409, "NO_AVAILABLE_COPY", "暂无可借副本，请刷新库存。"};
+    case ErrorCode::loanNotActive: return {409, "LOAN_NOT_ACTIVE", "借阅已结束，请刷新记录。"};
+    case ErrorCode::cancellationWindowExpired:
+        return {409, "CANCELLATION_WINDOW_EXPIRED", "已超过十分钟撤销时限，请办理归还。"};
+    case ErrorCode::duplicateLoginName: return {409, "DUPLICATE_LOGIN_NAME", "该登录名已被占用，请更换读者编号。"};
+    case ErrorCode::borrowLimitReached: return {409, "BORROW_LIMIT_REACHED", "已达到可借上限，请先归还图书。"};
+    case ErrorCode::invalidBatch: return {400, "INVALID_BATCH", "副本记录有误，请检查后再提交。"};
+    case ErrorCode::batchSizeExceeded: return {400, "BATCH_SIZE_EXCEEDED", "单批最多新增 1000 册。"};
+    case ErrorCode::commitUnknown: return {503, "COMMIT_UNKNOWN", "提交结果未确认，请先查询最新记录，避免重复操作。"};
     case ErrorCode::payloadTooLarge:
         return {413, "PAYLOAD_TOO_LARGE", "请求体超过本操作的字节上限。"};
     case ErrorCode::unsupportedMediaType:
@@ -34,10 +46,22 @@ std::string lower(std::string text) {
 }  // namespace
 
 void fail(httplib::Response& response, ErrorCode code) {
-    const auto error = describe(code);
+    fail(response, Failure{code});
+}
+void fail(httplib::Response& response, const Failure& failure) {
+    const auto error = describe(failure.code);
     response.status = error.status;
     if (error.status == 401) { response.set_header("WWW-Authenticate", "Bearer"); }
-    const nlohmann::json payload = {{"error", {{"code", error.code}, {"message", error.message}}}};
+    nlohmann::json payload = {{"error", {{"code", error.code}, {"message", error.message}}}};
+    if (failure.code == ErrorCode::invalidBatch) {
+        if (failure.issues.empty()) { return fail(response, ErrorCode::internalError); }
+        auto& issues = payload["error"]["issues"] = nlohmann::json::array();
+        for (const auto& issue : failure.issues) {
+            issues.push_back({{"recordNumber", issue.recordNumber},
+                {"sourceLine", issue.sourceLine ? nlohmann::json(*issue.sourceLine) : nlohmann::json(nullptr)},
+                {"field", issue.field}, {"reason", issue.reason}});
+        }
+    }
     response.set_content(payload.dump(), "application/json; charset=utf-8");
 }
 
@@ -74,14 +98,14 @@ void configure(httplib::Server& server) {
     server.new_task_queue = [] { return new httplib::ThreadPool(4, 4, 32); };
     server.set_default_headers({{"Cache-Control", "no-store"}});
     // 在读取前拒绝已知大包。库在读取时还按实际累计字节限制分块正文。
-    server.set_payload_max_length(maxBody);
+    server.set_payload_max_length(maxBatchBody);
     server.set_pre_routing_handler([](const httplib::Request& request, httplib::Response& response) {
         using Action = httplib::Server::HandlerResponse;
         if (request.has_header("Content-Length")) {
             const auto raw = request.get_header_value("Content-Length");
             std::size_t length = 0;
             const auto parsed = std::from_chars(raw.data(), raw.data() + raw.size(), length);
-            if (parsed.ec == std::errc::result_out_of_range || length > maxBody) {
+            if (parsed.ec == std::errc::result_out_of_range || length > bodyLimit(request.method, request.path)) {
                 fail(response, ErrorCode::payloadTooLarge);
                 response.set_header("Connection", "close");
                 return Action::Handled;
@@ -91,8 +115,8 @@ void configure(httplib::Server& server) {
                 return Action::Handled;
             }
         }
-        if (request.has_header("Content-Encoding") &&
-            lower(request.get_header_value("Content-Encoding")) != "identity") {
+        if (request.get_header_value_count("Content-Encoding") > 1 ||
+            (request.has_header("Content-Encoding") && lower(request.get_header_value("Content-Encoding")) != "identity")) {
             fail(response, ErrorCode::unsupportedMediaType);
             return Action::Handled;
         }

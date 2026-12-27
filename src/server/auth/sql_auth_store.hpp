@@ -2,7 +2,10 @@
 #include "auth/contracts.hpp"
 #include "infra/config.hpp"
 
+namespace library::odbc { class Connection; }
 namespace library::auth {
+// 必须在调用方的写事务内使用。持有账户共享锁直至提交，等待期间的改号、停用和删除均可见。
+Result<Done> verifyWriter(odbc::Connection&, const Principal&);
 class SqlAuthStore final : public IAuthStore {
 public:
     explicit SqlAuthStore(const DatabaseConfig& config) : config_(config) {}

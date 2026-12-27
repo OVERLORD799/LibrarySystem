@@ -17,8 +17,8 @@ add_library(auth_service STATIC
 target_link_libraries(auth_service PUBLIC library_domain PRIVATE sodium::sodium)
 
 add_library(server_http STATIC
-    infra/http.cpp health/health_handler.cpp auth/auth_handler.cpp)
-target_link_libraries(server_http PUBLIC health_service auth_service cpp_httplib PRIVATE nlohmann_json)
+    infra/http.cpp infra/business_http.cpp health/health_handler.cpp auth/auth_handler.cpp)
+target_link_libraries(server_http PUBLIC health_service auth_service cpp_httplib nlohmann_json)
 
 add_executable(LibraryServer main.cpp)
 target_link_libraries(LibraryServer PRIVATE server_http auth_store server_infra)
@@ -32,3 +32,13 @@ add_custom_target(server_config
         "${example}" "${PROJECT_BINARY_DIR}/bin/$<CONFIG>/server.example.json"
     VERBATIM)
 add_dependencies(LibraryServer server_config)
+
+# 每棵开发树仅接入已交付的模块，集成后核验全套目标。
+foreach(module IN ITEMS books readers loans)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${module}/CMakeLists.txt")
+        add_subdirectory("${module}")
+        string(TOUPPER "${module}" module_upper)
+        target_compile_definitions(LibraryServer PRIVATE "LIBRARY_HAS_${module_upper}")
+        target_link_libraries(LibraryServer PRIVATE "${module}_http" "${module}_store")
+    endif()
+endforeach()

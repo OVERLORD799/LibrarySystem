@@ -95,15 +95,18 @@ Result<Principal> AuthService::authenticate(const std::string& token) {
     const auto* active = std::get_if<SessionState>(&latest);
     if (!active || state.issuedAt != active->issuedAt || active->accountVersion != state.accountVersion ||
         !sameIdentity(active->principal, state.principal)) { return Failure{ErrorCode::unauthenticated}; }
-    return state.principal;
+    auto verified = state.principal;
+    verified.accountVersion = state.accountVersion;
+    return verified;
 }
 
 Result<Done> AuthService::logout(const std::string& token) {
-    const auto user = authenticate(token);
-    if (const auto* error = std::get_if<Failure>(&user)) { return *error; }
-    return sessions_.revoke(token);
+    // 撤销只收回当前令牌，不授予业务访问。账户库离线也不能阻止退出。
+    return sessions_.revokeActive(token, now_());
 }
-void AuthService::invalidateAccount(Id accountId) { sessions_.revokeAccount(accountId); }
+void AuthService::invalidateAccount(Id accountId, const std::string& version) {
+    sessions_.revokeAccount(accountId, version);
+}
 
 Result<PasswordHash> AuthService::hashInitialPassword(const std::string& password) {
     return passwords_.hash(password);

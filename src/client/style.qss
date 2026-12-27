@@ -60,11 +60,11 @@ QFrame#healthCard, QFrame#timeCard {
     background: #ffffff; border: 1px solid #e0e9e5; border-radius: 14px;
 }
 QLabel#dbHeading, QLabel#timeHeading { color: #49605a; font-weight: 600; }
-QLabel#connectionState, QLabel#expiresAt, QLabel#moduleLabel {
+QLabel#connectionState, QLabel#expiresAt {
     font-size: 21px; font-weight: 700; color: #153b31;
 }
 QLabel#connectionState { color: #13765d; }
-QLabel#connectionHint, QLabel#timeHint, QLabel#pendingLabel { color: #607670; font-size: 13px; }
+QLabel#connectionHint, QLabel#timeHint { color: #607670; font-size: 13px; }
 QPushButton#refresh {
     color: #16614e; font-size: 13px; padding: 3px 6px;
     background: #e9f5ef; border-radius: 6px;
@@ -72,8 +72,51 @@ QPushButton#refresh {
 QPushButton#refresh:hover { background: #d1ebdf; }
 QPushButton#refresh:pressed { background: #b8decf; }
 QPushButton#refresh:disabled { color: #53736a; background: #eff3f0; }
-QPushButton#backHome { padding: 7px 21px; }
 QLabel#lastChecked, QLabel#remaining {
     border-top: 1px solid #e0e9e5; color: #47665d; font-size: 13px;
     padding-top: 9px; margin-top: 5px;
 }
+
+QScrollArea#businessArea, QWidget[business="true"] { background: #f4f7f6; }
+QDialog { background: #ffffff; }
+QWidget[business="true"] QLineEdit, QDialog QLineEdit, QSpinBox, QComboBox {
+    min-height: 32px; font-size: 14px; color: #14372f;
+    background: #ffffff; border: 1px solid #c8d8d2; border-radius: 7px; padding: 0 9px;
+    selection-background-color: #14705c;
+}
+QComboBox { padding-right: 22px; }
+QComboBox QAbstractItemView {
+    selection-background-color: #dcefe5; selection-color: #103d36; background: white;
+}
+QComboBox:focus, QSpinBox:focus, QWidget[business="true"] QLineEdit:focus, QDialog QLineEdit:focus {
+    border-color: #12705d;
+}
+QPushButton[kind="secondary"], QPushButton[kind="danger"] {
+    background: #ffffff; border: 1px solid #c8dbd4; color: #175e50; min-height: 21px;
+}
+QPushButton[kind="secondary"]:hover { background: #e2f2eb; border-color: #94bfaf; }
+QPushButton[kind="danger"] { color: #ac3c29; border-color: #e7c6be; }
+QPushButton[kind="danger"]:hover { background: #fcece7; }
+QPushButton[kind="secondary"]:disabled, QPushButton[kind="danger"]:disabled {
+    background: #edf2f0; border-color: #dae5e0; color: #82968e;
+}
+QPushButton[kind="secondary"]:focus, QPushButton[kind="danger"]:focus { border-color: #af7b28; }
+QTableWidget {
+    background: #ffffff; alternate-background-color: #f8fbfa;
+    border: 1px solid #dce6e2; border-radius: 9px; gridline-color: #edf3f0;
+    selection-background-color: #d8eee5; selection-color: #103d36; outline: 0;
+}
+QHeaderView { background: #e7f0ec; }
+QHeaderView::section {
+    background: #e7f0ec; border: none; border-bottom: 1px solid #d8e5df;
+    color: #36584e; padding: 8px; font-size: 13px; font-weight: 600;
+}
+QTableWidget::item { padding: 4px 8px; border: 0; }
+QTableWidget::item:selected { background: #d8eee5; color: #103d36; }
+QTableCornerButton::section { background: #e7f0ec; border: 0; }
+QLabel#listNotice { color: #175f50; background: #e4f2eb; padding: 7px 12px; border-radius: 7px; }
+QLabel#listNotice[error="true"] { color: #963924; background: #fcebe5; }
+QLabel#pageNumber, QLabel#rowCount { color: #536e64; font-size: 13px; }
+QLabel[error="true"] { color: #a43924; }
+QLabel[kind="heading"] { font-size: 18px; font-weight: 700; color: #103d36; }
+QLabel[kind="hint"] { font-size: 13px; color: #586f68; }

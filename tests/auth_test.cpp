@@ -80,6 +80,11 @@ void registryTests() {
     check(std::get<SessionState>(sessions.lookup(c, start)).principal.readerId == 1, "other account");
     check(std::holds_alternative<Done>(sessions.revoke(c)), "revoke");
     check(failed(sessions.revoke(c), ErrorCode::unauthenticated), "duplicate revoke");
+    const auto old = issue(reader);
+    const auto fresh = std::get<Session>(sessions.issue(reader, "version2", start)).accessToken;
+    sessions.revokeAccount(2, "version1");
+    check(failed(sessions.lookup(old, start), ErrorCode::unauthenticated) &&
+          std::holds_alternative<Done>(sessions.revokeActive(fresh, start)), "post-commit login survives");
     std::vector<std::future<bool>> jobs;
     for (int i = 0; i < 8; ++i) {
         jobs.push_back(std::async(std::launch::async, [&] {
@@ -138,11 +143,26 @@ void serviceTests() {
     const auto login = [&] { return std::get<Session>(service.login(input)); };
     auto admin = login();
     check(admin.principal.role == Role::admin && !admin.principal.readerId, "admin");
+    const auto offline = login();
     store.offline = true;
     check(failed(service.login(input), ErrorCode::databaseUnavailable) &&
-          failed(service.authenticate(admin.accessToken), ErrorCode::databaseUnavailable) &&
-          failed(service.logout(admin.accessToken), ErrorCode::databaseUnavailable), "offline fails closed");
+          failed(service.authenticate(offline.accessToken), ErrorCode::databaseUnavailable),
+          "offline protected requests fail closed");
+    store.onRead = [] { throw std::runtime_error("logout touched store"); };
+    std::vector<std::future<Result<Done>>> attempts;
+    for (int i = 0; i < 8; ++i) {
+        attempts.push_back(std::async(std::launch::async, [&] { return service.logout(offline.accessToken); }));
+    }
+    int successes = 0;
+    for (auto& attempt : attempts) {
+        const auto result = attempt.get();
+        if (std::holds_alternative<Done>(result)) { ++successes; }
+        else { check(failed(result, ErrorCode::unauthenticated), "already revoked"); }
+    }
+    check(successes == 1, "logout atomically consumes a live token");
+    store.onRead = {};
     store.offline = false;
+    check(failed(service.authenticate(offline.accessToken), ErrorCode::unauthenticated), "no revival");
     account.isEnabled = false;
     check(failed(service.authenticate(admin.accessToken), ErrorCode::unauthenticated), "disabled after login");
     account.isEnabled = true;

@@ -1,9 +1,10 @@
--- 只接受本轮安装入口刚创建的、尚未设置凭据的两套样例。不迁移或改名历史账户。
+-- 只接受本轮安装入口刚创建的、尚未设置凭据的独立样例。不迁移或改名历史账户。
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 SET ARITHABORT ON;
 SET QUOTED_IDENTIFIER ON;
-IF DB_NAME() NOT IN (N'LibrarySystem_Dev',N'LibrarySystem_Test_Integration')
+IF DB_NAME() NOT IN (N'LibrarySystem_Dev',N'LibrarySystem_Test_Integration',
+        N'LibrarySystem_Test_Books',N'LibrarySystem_Test_Readers',N'LibrarySystem_Test_Loans',N'LibrarySystem_Test_BusinessE2E')
     OR NOT EXISTS (SELECT 1 FROM sys.extended_properties WHERE class=0
         AND name=N'LibrarySystemSchema' AND CONVERT(nvarchar(32),value)=N'round2a')
     OR NOT EXISTS (SELECT 1 FROM sys.extended_properties WHERE class=0
@@ -32,8 +33,9 @@ BEGIN TRY
         JOIN dbo.Readers r ON r.ReaderID=a.ReaderID WHERE r.ReaderID IN (1,2);
     IF @@ROWCOUNT<>2 THROW 51203, N'样例账户数量错误。', 1;
 
-    DECLARE @fixture nvarchar(32)=CASE DB_NAME() WHEN N'LibrarySystem_Dev'
-        THEN N'round2b-dev' ELSE N'round2b-integration' END;
+    DECLARE @fixture nvarchar(32)=CASE DB_NAME() WHEN N'LibrarySystem_Dev' THEN N'round2b-dev'
+            WHEN N'LibrarySystem_Test_Integration' THEN N'round2b-integration'
+            ELSE N'business-'+LOWER(SUBSTRING(DB_NAME(),20,32)) END;
     EXEC sys.sp_updateextendedproperty @name=N'LibrarySystemSchema', @value=N'round2b';
     EXEC sys.sp_updateextendedproperty @name=N'LibrarySystemFixture', @value=@fixture;
     COMMIT TRANSACTION;

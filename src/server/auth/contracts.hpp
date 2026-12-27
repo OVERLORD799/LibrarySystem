@@ -34,7 +34,7 @@ public:
     virtual Result<AccountRecord> findById(Id accountId) = 0;
     // 仅本地预置 ADMIN 且禁用、无摘要时条件更新。false 表示未写，禁止覆盖重试。
     virtual Result<bool> enablePresetIfUnset(Id accountId, const PasswordHash&) = 0;
-    // 仅供两套隔离环境的一次性本地样例准备。无 HTTP 入口。
+    // 仅供明确列出的独立环境的一次性本地样例准备。无 HTTP 入口。
     virtual Result<bool> enableSampleIfUnset(Id accountId, const PasswordHash&) = 0;
 };
 
@@ -46,7 +46,8 @@ public:
     Result<Session> issue(const Principal&, const std::string& version, Instant now);
     Result<SessionState> lookup(const std::string& token, Instant now);
     Result<Done> revoke(const std::string& token);
-    void revokeAccount(Id accountId);
+    Result<Done> revokeActive(const std::string& token, Instant now);
+    void revokeAccount(Id accountId, const std::string& version = {});
     std::size_t purgeExpired(Instant now);
 private:
     std::size_t purgeLocked(Instant now);
@@ -64,7 +65,7 @@ public:
     Result<bool> initializePreset(const Credentials& localInput);
     Result<bool> initializeSample(const Credentials& localInput);
     Result<PasswordHash> hashInitialPassword(const std::string& password);
-    void invalidateAccount(Id accountId);
+    void invalidateAccount(Id accountId, const std::string& version = {});
 private:
     Result<bool> initialize(const Credentials&, Role expected);
     IAuthStore& store_;

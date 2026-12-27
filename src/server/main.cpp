@@ -1,3 +1,15 @@
+#ifdef LIBRARY_HAS_BOOKS
+#include "books/book_handler.hpp"
+#include "books/sql_book_store.hpp"
+#endif
+#ifdef LIBRARY_HAS_READERS
+#include "readers/reader_handler.hpp"
+#include "readers/sql_reader_store.hpp"
+#endif
+#ifdef LIBRARY_HAS_LOANS
+#include "loans/loan_handler.hpp"
+#include "loans/sql_loan_store.hpp"
+#endif
 #include "auth/auth_handler.hpp"
 #include "auth/contracts.hpp"
 #include "auth/password_hasher.hpp"
@@ -86,13 +98,37 @@ int run(int argc, wchar_t* argv[]) {
 
     const HealthHandler healthHandler(health, service);
     const auth::AuthHandler authHandler(service);
+#ifdef LIBRARY_HAS_BOOKS
+    books::SqlBookStore bookStore(config.database);
+    books::BookService bookService(bookStore);
+    const books::BookHandler bookHandler(bookService, service);
+#endif
+#ifdef LIBRARY_HAS_READERS
+    readers::SqlReaderStore readerStore(config.database);
+    readers::ReaderService readerService(readerStore, service);
+    const readers::ReaderHandler readerHandler(readerService, service);
+#endif
+#ifdef LIBRARY_HAS_LOANS
+    loans::SqlLoanStore loanStore(config.database);
+    loans::LoanService loanService(loanStore);
+    const loans::LoanHandler loanHandler(loanService, service);
+#endif
     httplib::Server server;
     http::configure(server);
     healthHandler.registerRoutes(server);
     authHandler.registerRoutes(server);
+#ifdef LIBRARY_HAS_BOOKS
+    bookHandler.registerRoutes(server);
+#endif
+#ifdef LIBRARY_HAS_READERS
+    readerHandler.registerRoutes(server);
+#endif
+#ifdef LIBRARY_HAS_LOANS
+    loanHandler.registerRoutes(server);
+#endif
     server.set_logger([](const httplib::Request& request, const httplib::Response& response) {
         if (request.method == "GET" && request.path == "/api/health") {
-            const bool qt = request.get_header_value("User-Agent") == "LibraryClient/0.3";
+            const bool qt = request.get_header_value("User-Agent") == "LibraryClient/0.4";
             std::cout << (qt ? "Qt" : "HTTP") << " GET /api/health " << response.status << std::endl;
         }
     });

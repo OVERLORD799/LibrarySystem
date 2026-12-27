@@ -32,20 +32,20 @@ public:
     virtual ~IBookStore() = default;
     virtual Result<Page<Category>> categories(const ListQuery&) = 0;
     virtual Result<Category> category(Id categoryId) = 0;
-    virtual Result<Category> insertCategory(const std::string& name) = 0;
-    virtual Result<Category> renameCategory(Id categoryId, const std::string& name) = 0;
-    virtual Result<Done> deleteCategory(Id categoryId) = 0;
+    virtual Result<Category> insertCategory(const Principal& actor, const std::string& name) = 0;
+    virtual Result<Category> renameCategory(const Principal& actor, Id categoryId, const std::string& name) = 0;
+    virtual Result<Done> deleteCategory(const Principal& actor, Id categoryId) = 0;
     virtual Result<Page<Book>> books(const BookQuery&) = 0;
     virtual Result<Book> book(Id bookId) = 0;
-    virtual Result<Book> insertBookWithCopies(const NewBook&) = 0;  // 单次原子操作
-    virtual Result<Book> updateBook(Id bookId, const BookInput&) = 0;
-    virtual Result<Done> deleteBook(Id bookId) = 0;
+    virtual Result<Book> insertBookWithCopies(const Principal& actor, const NewBook&) = 0;  // 单次原子操作
+    virtual Result<Book> updateBook(const Principal& actor, Id bookId, const BookInput&) = 0;
+    virtual Result<Done> deleteBook(const Principal& actor, Id bookId) = 0;
     virtual Result<Page<Copy>> copies(const CopyQuery&) = 0;
     virtual Result<Copy> copy(Id copyId) = 0;
     // GUI 与 CSV 共用。预览无写入，提交时在一个事务内重新校验全部书目。
-    virtual Result<BatchOutcome> processBatch(const CopyBatchRequest&) = 0;
-    virtual Result<Copy> moveCopy(Id copyId, const std::string& shelfLocation) = 0;
-    virtual Result<Done> deleteUnusedCopy(Id copyId) = 0;
+    virtual Result<BatchOutcome> processBatch(const Principal& actor, const CopyBatchRequest&) = 0;
+    virtual Result<Copy> moveCopy(const Principal& actor, Id copyId, const std::string& shelfLocation) = 0;
+    virtual Result<Done> deleteUnusedCopy(const Principal& actor, Id copyId) = 0;
 };
 
 class BookService {

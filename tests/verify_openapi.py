@@ -78,11 +78,14 @@ def check_examples():
                     'readers':'Reader','auth':'Auth'}[tag] + 'Service {', 1)[1].split('private:')[0]
                 assert re.search(r'\b' + re.escape(key) + r'\(', service), key
             assert operation['x-requirements'] and set(operation['x-requirements']) <= ids, key
-            if key == 'getHealth' and args.stage == 'R2-B':
+            if key == 'getHealth' and args.stage in ('R2-B','R4'):
                 assert operation['security'] == [{}, {'sessionBearer': []}]
                 assert '401' in operation['responses']
             else:
                 assert bool(operation['security']) == (operation['x-permission'] != 'public')
+            if args.stage == 'R4' and key == 'logout':
+                assert operation['x-max-body-bytes'] == 16384
+                assert set(operation['responses']) == {'200','400','401','413','415','500'}
             if args.stage == 'R2-B' and key in target['implemented']:
                 assert operation['x-max-body-bytes'] == 16384
                 assert set(operation['responses']) == {'200','400','401','413','415','500','503'}
@@ -317,6 +320,14 @@ def compare_contracts(previous):
     print('Direct changes', len(direct), ','.join(direct))
     print('With shared definitions', len(effective), 'unchanged',
           sorted(after[key]['operationId'] for key in common if after[key]['operationId'] not in effective))
+    if (previous, args.stage) == ('R2-B', 'R4'):
+        assert before.keys() == after.keys() and 'logout' in direct
+        for key in before:
+            for field in ('operationId', 'x-permission', 'security', 'parameters', 'requestBody'):
+                assert before[key].get(field) == after[key].get(field), (key, field)
+            for status, response in before[key]['responses'].items():
+                if status.startswith('2'):
+                    assert after[key]['responses'][status] == response
     if (previous, args.stage) == ('R2-A', 'R2-B'):
         assert before.keys() == after.keys()
         assert set(direct) == {'getHealth', 'login', 'logout', 'updateReader'}

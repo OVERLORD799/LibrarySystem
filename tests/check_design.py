@@ -61,21 +61,21 @@ def check_docs(base):
             forward.update((entry[0], case) for case in tests)
         for row in cases:
             assert len(row) == 9 and all(row), row
-            assert row[-1] in {'PASS', 'FAIL', 'PLANNED', 'BLOCKED', 'NOT RUN'}, row
+            assert row[-1] in {'PASS', 'FAIL', 'PLANNED', 'BLOCKED', 'NOT RUN', 'PARTIAL'}, row
             reverse.update((req, row[0]) for req in row[1].split('、'))
         assert forward == reverse, forward ^ reverse
         decisions = rows(base.read(DOCS / '02_architecture/design_decisions.md'), r'P[012]-\d{2}')
         approved = {row[0] for row in decisions}
         expected = {f'P1-{i:02d}' for i in range(1, 11)} | {'P0-01','P0-02','P0-03','P0-05','P0-17','P0-18'}
-        if base.name == 'R2-B':
+        if base.name in ('R2-B', 'R4'):
             expected.update(f'P2-{i:02d}' for i in range(1, 7))
-            prior = rows(Baseline('R2-A').read(TEST / 'test_cases.md'), CASE)
+            prior = rows(Baseline('R2-A' if base.name == 'R2-B' else 'R2-B').read(TEST / 'test_cases.md'), CASE)
             old_links = {(req, row[0]) for row in prior for req in row[1].split('、')}
             assert old_links <= forward, old_links - forward
             for key, *rest in entries:
                 if key in ('FR-001','FR-007','FR-008'):
                     assert rest[-1].startswith('已实现'), key
-                if key in {f'FR-{i:03d}' for i in range(2, 7)}:
+                if base.name == 'R2-B' and key in {f'FR-{i:03d}' for i in range(2, 7)}:
                     assert '未实现' in rest[-1], key
         assert expected == approved and len(approved) == len(decisions), expected ^ approved
         for i in range(1, 11):
@@ -132,7 +132,7 @@ def check_entities(base, fields):
             declared[name, col] = dtype, int(null == 'NULL')
         for col, parent, key in re.findall(r'FOREIGN KEY \((\w+)\)\s+REFERENCES dbo\.(\w+)\((\w+)\) ON DELETE NO ACTION',lines):
             links.add(f'{name}.{col}>{parent}.{key}')
-    if base.name == 'R2-B':
+    if base.name in ('R2-B', 'R4'):
         upgrade = base.read('database/scripts/05_auth_environment.sql')
         added = re.findall(r'ALTER TABLE dbo\.(\w+) ADD (\w+) (\w+) (NOT NULL|NULL);', upgrade)
         assert added == [('Accounts', 'AccountVersion', 'rowversion', 'NOT NULL')]
@@ -239,9 +239,12 @@ def check_database(base, database, fields, links, fixture):
         filtered['IX_Loans_ActiveReader']=('0',"[LoanStatus]='BORROWED'",'ReaderID')
     assert {name:(uq,f.strip('()'),cols) for name,uq,f,cols in indexes if f!='-'}==filtered
     print('DB-12:',database,'metadata',actual,'indexes',len(indexes),'filtered',len(filtered))
-    if base.name == 'R2-B':
-        assert database in ('LibrarySystem_Dev', 'LibrarySystem_Test_Integration')
-        marker = wanted['devFixture'] if database == 'LibrarySystem_Dev' else wanted['fixture']
+    if base.name in ('R2-B', 'R4'):
+        environments = {'LibrarySystem_Dev': wanted['devFixture'], 'LibrarySystem_Test_Integration': wanted['fixture']}
+        if base.name == 'R4':
+            environments.update(wanted['businessFixtures'])
+        assert database in environments
+        marker = environments[database]
         assert query("SELECT CONVERT(nvarchar(32),value) FROM sys.extended_properties WHERE class=0 AND name='LibrarySystemFixture'")==[[marker]]
         assert query("SELECT COUNT(*) FROM dbo.Accounts WHERE DATALENGTH(AccountVersion)<>8")==[['0']]
     if fixture:
@@ -258,7 +261,7 @@ def check_database(base, database, fields, links, fixture):
         if base.name in ('R1', 'R2-A'):
             assert query("SELECT COUNT(*) FROM dbo.Accounts WHERE IsEnabled<>0 OR PasswordHash IS NOT NULL")==[['0']]
             print('Disabled accounts without credentials:', counts['Accounts'])
-        if base.name == 'R2-B':
+        if base.name in ('R2-B', 'R4'):
             assert fixture == 'auth'
             assert query("""SELECT SUM(CONVERT(int,IsEnabled)),COUNT(PasswordHash),
                 SUM(CASE WHEN RoleCode='ADMIN' AND ReaderID IS NULL AND IsEnabled=1 THEN 1 ELSE 0 END)
@@ -285,6 +288,6 @@ if __name__ == '__main__':
     if args.database:
         check_database(base,args.database,fields,edges,args.fixture)
     if args.compare_database:
-        check_database(base, args.compare_database, fields, edges, args.fixture if base.name == 'R2-B' else None)
+        check_database(base, args.compare_database, fields, edges, args.fixture if base.name in ('R2-B', 'R4') else None)
         compare_databases(args.database, args.compare_database)
     check_docs(base)

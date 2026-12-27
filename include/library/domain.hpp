@@ -16,6 +16,7 @@ struct Principal {
     Id accountId;
     Role role;
     std::optional<Id> readerId;  // 只从有效会话建立，管理员必须为空。
+    std::string accountVersion{};  // 写事务等锁后复核，不接受或序列化此内部字段。
 };
 enum class ErrorCode {
     invalidArgument, unauthenticated, forbidden, notFound, duplicate, inUse,

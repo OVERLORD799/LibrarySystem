@@ -27,6 +27,25 @@ library_header(cpp_httplib httplib.h
     https://raw.githubusercontent.com/yhirose/cpp-httplib/v0.72.0/httplib.h
     f80415b523826eba32ce12cbcea998e90b0af70074216335baa1b61c677e5ed6)
 target_link_libraries(cpp_httplib INTERFACE ws2_32)
+
+# 此固定版本只有全局上限。仅在当前二进制目录给服务端读正文的一个调用点
+# 接入逐请求预算，复用原库对 Content-Length、分块、解压和 413 的处理。
+# 不改依赖缓存、不在并发请求中切换 server 的全局设置。上游接口漂移时阻止构建。
+file(READ "${LIBRARY_DEPS_DIR}/httplib.h" http_header)
+set(read_site "detail::read_content(strm, req, payload_max_length_, res.status,")
+string(FIND "${http_header}" "${read_site}" read_offset)
+if(read_offset LESS 0)
+    message(FATAL_ERROR "Revalidate cpp-httplib request size handling before upgrading")
+endif()
+string(REPLACE "${read_site}"
+    "detail::read_content(strm, req, (std::min)(payload_max_length_, ::library::http::bodyLimit(req.method, req.path)), res.status,"
+    http_header "${http_header}")
+set(http_include "${PROJECT_BINARY_DIR}/_deps/http")
+file(MAKE_DIRECTORY "${http_include}")
+file(CONFIGURE OUTPUT "${http_include}/httplib.h"
+    CONTENT "#include \"infra/body_limits.hpp\"\n@http_header@" @ONLY NEWLINE_STYLE LF)
+target_include_directories(cpp_httplib SYSTEM BEFORE INTERFACE "${http_include}")
+unset(http_header)
 library_header(nlohmann_json nlohmann/json.hpp
     https://raw.githubusercontent.com/nlohmann/json/v3.12.0/single_include/nlohmann/json.hpp
     aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63)

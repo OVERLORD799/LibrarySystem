@@ -1,3 +1,13 @@
+#include <QScrollArea>
+#ifdef LIBRARY_HAS_BOOKS
+#include "books/pages.hpp"
+#endif
+#ifdef LIBRARY_HAS_READERS
+#include "readers/pages.hpp"
+#endif
+#ifdef LIBRARY_HAS_LOANS
+#include "loans/pages.hpp"
+#endif
 #include "workspace_window.hpp"
 #include "artwork.hpp"
 #include "ui_workspace_window.h"
@@ -16,8 +26,9 @@ const QList<Item> readerItems{{"首页", Icon::home}, {"图书查询与借阅", 
     {"当前借阅", Icon::borrowed}, {"历史借阅", Icon::history}, {"归还与撤销", Icon::undo}};
 }  // namespace
 
-WorkspaceWindow::WorkspaceWindow(const UserSession& user)
-    : ui_(std::make_unique<Ui::WorkspaceWindow>()), group_(new QButtonGroup(this)), name_(user.loginName) {
+WorkspaceWindow::WorkspaceWindow(const UserSession& user, BusinessApi& api)
+    : ui_(std::make_unique<Ui::WorkspaceWindow>()), group_(new QButtonGroup(this)), name_(user.loginName),
+      api_(api), admin_(user.role == Role::admin) {
     ui_->setupUi(this);
     // Windows 先用缩放前的布局最小值处理 WM_GETMINMAXINFO。窗口的最小值由紧凑布局决定。
     ui_->shell->setSizeConstraint(QLayout::SetNoConstraint);
@@ -38,8 +49,8 @@ WorkspaceWindow::WorkspaceWindow(const UserSession& user)
     ui_->roleTag->setAlignment(Qt::AlignCenter);
     ui_->roleTag->setText(admin ? "系统管理员" : "读者");
     ui_->welcomeTitle->setText(admin ? "管理员工作台" : "读者中心");
-    ui_->welcomeHint->setText(admin ? "图书管理、读者管理与借阅记录查询尚未开放。"
-                                    : "图书查询、借阅与归还功能尚未开放。");
+    ui_->welcomeHint->setText(admin ? "维护书目与读者资料，查询借阅记录。"
+                                    : "查找想读的书，查看借期并办理归还。");
     ui_->desk->setDesk();
     ui_->expiresAt->setText(user.expiresAt.toLocalTime().toString("MM 月 dd 日  HH:mm"));
     ui_->dbIcon->setPixmap(glyph(Icon::database, "#22735f", 22).pixmap(22));
@@ -62,14 +73,13 @@ WorkspaceWindow::WorkspaceWindow(const UserSession& user)
         ui_->navigation->addWidget(button);
     }
     connect(group_, &QButtonGroup::idClicked, this, &WorkspaceWindow::navigate);
-    connect(ui_->backHome, &QPushButton::clicked, this, [this] { navigate(0); });
     connect(ui_->logout, &QPushButton::clicked, this, &WorkspaceWindow::logoutRequested);
     connect(ui_->refresh, &QPushButton::clicked, this, &WorkspaceWindow::checkRequested);
     for (auto* button : findChildren<QPushButton*>()) { button->setCursor(Qt::PointingHandCursor); }
     navigate(0);
     group_->button(0)->setFocus();
     const auto room = screen()->availableGeometry().size() - QSize(36, 64);
-    resize(QSize(1096, 632).boundedTo(room));
+    resize(QSize(1240, 740).boundedTo(room));
 }
 WorkspaceWindow::~WorkspaceWindow() = default;
 
@@ -78,11 +88,36 @@ void WorkspaceWindow::navigate(int id) {
     if (!button) { return; }
     button->setChecked(true);
     ui_->pageTitle->setText(button->text());
-    if (id != 0) {
-        ui_->moduleLabel->setText(button->text());
-        ui_->moduleIcon->setPixmap(glyph(Icon::book, "#237862", 50).pixmap(50));
+    if (module_) {
+        ui_->pages->removeWidget(module_);
+        module_->hide();
+        module_->deleteLater();
+        module_ = nullptr;
     }
-    ui_->pages->setCurrentWidget(id == 0 ? ui_->home : ui_->pending);
+    if (id == 0) { ui_->pages->setCurrentWidget(ui_->home); return; }
+
+    // 重进页面时重新读取类别、库存与状态。旧页随父控件释放，异步回调由 QPointer 隔离。
+    auto* scroll = new QScrollArea(ui_->pages);
+    scroll->setObjectName("businessArea");
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    QWidget* page = nullptr;
+#ifdef LIBRARY_HAS_BOOKS
+    if (admin_ && (id == 1 || id == 2)) { page = books::createPage(api_, id, scroll); }
+#endif
+#ifdef LIBRARY_HAS_READERS
+    if (admin_ && (id == 3 || id == 4)) { page = readers::createPage(api_, id, scroll); }
+#endif
+#ifdef LIBRARY_HAS_LOANS
+    if (!admin_ || id == 5) { page = loans::createPage(api_, id, scroll); }
+#endif
+    if (!page) { // 单模块开发构建没有装配其他子目录。
+        page = new QLabel("当前构建未包含此模块。", scroll);
+    }
+    scroll->setWidget(page);
+    module_ = scroll;
+    ui_->pages->addWidget(scroll);
+    ui_->pages->setCurrentWidget(scroll);
 }
 void WorkspaceWindow::checking(bool busy) {
     ui_->refresh->setEnabled(!busy);

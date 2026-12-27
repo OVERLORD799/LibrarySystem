@@ -1,27 +1,13 @@
 #include "auth/auth_handler.hpp"
 #include "auth/contracts.hpp"
-#include "infra/http.hpp"
+#include "infra/business_http.hpp"
 #include <httplib.h>
 #include <nlohmann/json.hpp>
-#include <cstdio>
-#include <ctime>
 #include <stdexcept>
 
 namespace library::auth {
 namespace {
 using Json = nlohmann::json;
-std::string formatUtc(Instant instant) {
-    const auto seconds = std::chrono::floor<std::chrono::seconds>(instant);
-    const auto value = std::chrono::system_clock::to_time_t(seconds);
-    std::tm utc{};
-    if (gmtime_s(&utc, &value)) { throw std::runtime_error("Invalid session clock"); }
-    char formatted[32]{};
-    std::snprintf(formatted, sizeof(formatted), "%04d-%02d-%02dT%02d:%02d:%02d.%03dZ",
-        utc.tm_year + 1900, utc.tm_mon + 1, utc.tm_mday, utc.tm_hour, utc.tm_min, utc.tm_sec,
-        static_cast<int>((instant - seconds).count()));
-    return formatted;
-}
-
 bool parseCredentials(const std::string& body, Credentials& input) {
     if (body.find('\0') != std::string::npos) { return false; }
     int fields = 0;
@@ -67,7 +53,7 @@ void AuthHandler::login(const httplib::Request& request, httplib::Response& resp
     const auto& session = std::get<Session>(result);
     const auto& user = session.principal;
     const Json data = {{"accessToken", session.accessToken}, {"tokenType", "Bearer"},
-                       {"expiresAt", formatUtc(session.expiresAt)}, {"accountId", user.accountId},
+                       {"expiresAt", http::utcText(session.expiresAt)}, {"accountId", user.accountId},
                        {"role", user.role == Role::admin ? "ADMIN" : "READER"},
                        {"readerId", user.readerId ? Json(*user.readerId) : Json(nullptr)}};
     response.status = 200;

@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: LibrarySystem 图书管理系统
-  version: 0.3.0
-  description: R2-B 健康检查、登录和退出已实现。其余操作均计划中，示例是独立场景，无可用凭据。日期为 UTC。
+  version: 0.4.0
+  description: R2-C 检查会话、可离线注销，管理操作按模块集成。示例是独立场景，无可用凭据。日期为 UTC。
 servers:
   - url: http://127.0.0.1:18080
     description: 默认本机服务
@@ -134,7 +134,7 @@ paths:
       operationId: logout
       x-max-body-bytes: 16384
       summary: 退出登录
-      description: 仅当前会话。无请求体，成功后本令牌立即失效，再次使用返回 401。
+      description: 仅撤销当前内存会话，无请求体。数据库不可用时仍可注销。过期、未知、已撤销时均为 401，并发仅一次成功。
       x-requirements:
         - FR-001
         - BR-001
@@ -163,8 +163,6 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
-        '503':
-          $ref: '#/components/responses/DbUnavailable'
   /api/book-categories:
     get:
       tags:

@@ -50,10 +50,20 @@ Result<Done> SessionRegistry::revoke(const std::string& token) {
     if (!active_.erase(token)) { return Failure{ErrorCode::unauthenticated}; }
     return Done{};
 }
-void SessionRegistry::revokeAccount(Id accountId) {
+Result<Done> SessionRegistry::revokeActive(const std::string& token, Instant now) {
+    std::lock_guard lock(mutex_);
+    const auto it = active_.find(token);
+    if (it == active_.end()) { return Failure{ErrorCode::unauthenticated}; }
+    const bool expired = now >= it->second.expiresAt;
+    active_.erase(it);
+    if (expired) { return Failure{ErrorCode::unauthenticated}; }
+    return Done{};
+}
+void SessionRegistry::revokeAccount(Id accountId, const std::string& version) {
     std::lock_guard lock(mutex_);
     for (auto it = active_.begin(); it != active_.end();) {
-        if (it->second.principal.accountId == accountId) { it = active_.erase(it); }
+        if (it->second.principal.accountId == accountId &&
+            (version.empty() || version == it->second.accountVersion)) { it = active_.erase(it); }
         else { ++it; }
     }
 }

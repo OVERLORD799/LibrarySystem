@@ -127,6 +127,7 @@ def account_changes(run):
             IF @@ROWCOUNT<>1 THROW 51504,'Cannot restore account',1;""", write=True)
     new = run.login(READER)
     for key in keys:
+        run.call(HEALTH, 401, key=key)
         run.call(LOGOUT, 401, key=key)
     run.call(LOGOUT, 200, key=new)
     run.passed("API-05 observed and unobserved disable/enable invalidates all prior tokens")
@@ -182,7 +183,8 @@ def timings(run):
 def unavailable_during_session(run):
     # 同一服务进程内制造对已登录账户的复核超时。第三连接确认实际锁等待和 APP，再检查释放。
     key = run.login(READER)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+    observer = run.login(READER)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
         holder = pool.submit(run.sql, """BEGIN TRANSACTION;
             SELECT AccountID FROM dbo.Accounts WITH (TABLOCKX,HOLDLOCK) WHERE ReaderID=1;
             WAITFOR DELAY '00:00:07'; ROLLBACK TRANSACTION;""", write=True)
@@ -195,7 +197,7 @@ def unavailable_during_session(run):
                 break
         else:
             raise AssertionError("account lock was not acquired")
-        request = pool.submit(run.call, LOGOUT, 503, key=key, code="DB_UNAVAILABLE")
+        request = pool.submit(run.call, HEALTH, 503, key=observer, code="DB_UNAVAILABLE")
         deadline = time.monotonic() + 3
         while time.monotonic() < deadline:
             if run.sql("""SELECT COUNT(*) FROM sys.dm_exec_requests r
@@ -205,11 +207,28 @@ def unavailable_during_session(run):
                 break
         else:
             raise AssertionError("ODBC request was not observed")
+        # 账户表仍持有排他锁。三次真实注销竞争同一令牌，只能一次成功。
+        def logout_once():
+            with contextlib.closing(http.client.HTTPConnection("127.0.0.1", run.port, timeout=5)) as client:
+                client.request("POST", LOGOUT, headers={"Authorization": "Bearer " + key})
+                reply = client.getresponse()
+                data = json.loads(reply.read())
+                run.validate(LOGOUT, "POST", reply.status, data)
+                check(data == {"ok": True} if reply.status == 200 else
+                      data["error"]["code"] == "UNAUTHENTICATED", "logout response")
+                run.events.append(("POST", LOGOUT, reply.status))
+                return reply.status
+
+        attempts = [pool.submit(logout_once) for _ in range(3)]
+        check(sorted(f.result() for f in attempts) == [200, 401, 401], "one successful logout")
+        check(not holder.done(), "logout waited for database recovery")
         request.result()
         holder.result()
-    run.call(HEALTH, 200, key=key)
-    run.call(LOGOUT, 200, key=key)
-    run.passed("observed ODBC lock timeout, 503 on session recheck, live recovery")
+    run.call(HEALTH, 401, key=key)
+    run.call(LOGOUT, 401, key=key)
+    run.call(HEALTH, 200, key=observer)
+    run.call(LOGOUT, 200, key=observer)
+    run.passed("IT-12 observed ODBC lock timeout, protected 503, concurrent logout 200/401/401, no revival")
 
 
 def exercise(run):

@@ -4,6 +4,7 @@ find_package(Qt6 6.12.1 EXACT REQUIRED COMPONENTS Widgets Network Svg)
 
 add_executable(LibraryClient WIN32
     main.cpp api_client.cpp auth_api.cpp session_context.hpp client_controller.cpp
+    business_api.cpp business_api.hpp list_page.cpp list_page.hpp list_page.ui
     login_window.cpp login_window.ui workspace_window.cpp workspace_window.ui
     artwork.cpp resources.qrc health_window.cpp health_window.ui)
 target_include_directories(LibraryClient PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
@@ -34,3 +35,12 @@ add_custom_command(TARGET LibraryClient POST_BUILD
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:Qt6::QWindowsIntegrationPlugin>"
         "$<TARGET_FILE_DIR:LibraryClient>/platforms"
     VERBATIM)
+
+# 每棵开发树仅接入已交付的模块，集成后核验全套目标。
+foreach(module IN ITEMS books readers loans)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${module}/CMakeLists.txt")
+        add_subdirectory("${module}")
+        string(TOUPPER "${module}" module_upper)
+        target_compile_definitions(LibraryClient PRIVATE "LIBRARY_HAS_${module_upper}")
+    endif()
+endforeach()

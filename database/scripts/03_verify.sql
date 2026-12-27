@@ -4,10 +4,13 @@ DECLARE @schema nvarchar(32)=(SELECT CONVERT(nvarchar(32),value)
     FROM sys.extended_properties WHERE class=0 AND name=N'LibrarySystemSchema');
 DECLARE @fixture nvarchar(32)=(SELECT CONVERT(nvarchar(32),value)
     FROM sys.extended_properties WHERE class=0 AND name=N'LibrarySystemFixture');
-IF DB_NAME() IN (N'LibrarySystem_Dev',N'LibrarySystem_Test_Integration')
+IF DB_NAME() IN (N'LibrarySystem_Dev',N'LibrarySystem_Test_Integration',
+        N'LibrarySystem_Test_Books',N'LibrarySystem_Test_Readers',N'LibrarySystem_Test_Loans',N'LibrarySystem_Test_BusinessE2E')
 BEGIN
     IF ISNULL(@schema,N'')<>N'round2b' OR ISNULL(@fixture,N'')<>
-       CASE DB_NAME() WHEN N'LibrarySystem_Dev' THEN N'round2b-dev' ELSE N'round2b-integration' END
+       CASE DB_NAME() WHEN N'LibrarySystem_Dev' THEN N'round2b-dev'
+            WHEN N'LibrarySystem_Test_Integration' THEN N'round2b-integration'
+            ELSE N'business-'+LOWER(SUBSTRING(DB_NAME(),20,32)) END
        OR ISNULL(COL_LENGTH(N'dbo.Accounts',N'AccountVersion'),0)<>8
        THROW 51005, N'开发或集成库的认证结构不匹配。', 1;
 END
