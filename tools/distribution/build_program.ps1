@@ -3,10 +3,13 @@
 param(
     [Parameter(Mandatory)][string]$BuildDirectory,
     [Parameter(Mandatory)][string]$OutputDirectory,
-    [string]$DepsDirectory = (Join-Path $PSScriptRoot '..\..\build\deps'),
-    [string]$SourceCache = (Join-Path $PSScriptRoot '..\..\build\distribution-sources')
+    [string]$DepsDirectory,
+    [string]$SourceCache
 )
 $ErrorActionPreference = 'Stop'
+# Under powershell.exe 5.1 -File, $PSScriptRoot can be empty in parameter defaults.
+if (-not $DepsDirectory) { $DepsDirectory = Join-Path $PSScriptRoot '..\..\build\deps' }
+if (-not $SourceCache) { $SourceCache = Join-Path $PSScriptRoot '..\..\build\distribution-sources' }
 if (-not [Environment]::Is64BitProcess) { throw 'Use 64-bit PowerShell.' }
 function Resolve-BuildPath([string]$Path) {
     return $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
