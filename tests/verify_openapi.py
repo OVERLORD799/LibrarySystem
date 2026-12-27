@@ -78,16 +78,16 @@ def check_examples():
                     'readers':'Reader','auth':'Auth'}[tag] + 'Service {', 1)[1].split('private:')[0]
                 assert re.search(r'\b' + re.escape(key) + r'\(', service), key
             assert operation['x-requirements'] and set(operation['x-requirements']) <= ids, key
-            if key == 'getHealth' and args.stage in ('R2-B','R4'):
+            if key == 'getHealth' and args.stage in ('R2-B','R4','R5'):
                 assert operation['security'] == [{}, {'sessionBearer': []}]
                 assert '401' in operation['responses']
             else:
                 assert bool(operation['security']) == (operation['x-permission'] != 'public')
-            if args.stage == 'R4':
+            if args.stage in ('R4', 'R5'):
                 assert operation['x-implementation-status'] == 'implemented', key
                 assert {'400', '413', '415', '500'} <= set(operation['responses']), key
                 assert operation['x-max-body-bytes'] == (655360 if key == 'batchCopies' else 16384), key
-            if args.stage == 'R4' and key == 'logout':
+            if args.stage in ('R4', 'R5') and key == 'logout':
                 assert operation['x-max-body-bytes'] == 16384
                 assert set(operation['responses']) == {'200','400','401','413','415','500'}
             if args.stage == 'R2-B' and key in target['implemented']:
@@ -150,7 +150,7 @@ def check_examples():
     assert len(routes) == len(target['operations']) == len(operations)
     assert operations == routes, operations.items() ^ routes.items()
     assert implemented == set(target['implemented']), implemented
-    if args.stage == 'R4':
+    if args.stage in ('R4', 'R5'):
         assert implemented == set(operations) and len(implemented) == 36
     print(args.stage, 'exact route + permission set matched, implemented:', sorted(implemented))
     print(f"OpenAPI 3.1: {len(spec['paths'])} paths, {len(operations)} operations, "
@@ -326,7 +326,10 @@ def compare_contracts(previous):
     print('Direct changes', len(direct), ','.join(direct))
     print('With shared definitions', len(effective), 'unchanged',
           sorted(after[key]['operationId'] for key in common if after[key]['operationId'] not in effective))
-    if (previous, args.stage) == ('R2-B', 'R4'):
+    if (previous, args.stage) == ('R4', 'R5'):
+        assert before.keys() == after.keys() and not direct and not effective
+        assert old == spec, 'R5 packaging must preserve the reviewed API contract'
+    if previous == 'R2-B' and args.stage in ('R4', 'R5'):
         assert before.keys() == after.keys() and 'logout' in direct
         for key in before:
             for field in ('operationId', 'x-permission', 'security', 'parameters', 'requestBody'):

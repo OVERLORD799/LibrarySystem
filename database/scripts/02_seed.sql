@@ -9,7 +9,7 @@ SET CONCAT_NULL_YIELDS_NULL ON;
 SET QUOTED_IDENTIFIER ON;
 SET NUMERIC_ROUNDABORT OFF;
 
-IF (DB_NAME() NOT IN (N'LibrarySystem_Dev',N'LibrarySystem_Test_Integration',
+IF (DB_NAME() NOT IN (N'LibrarySystem_Dev',N'LibrarySystem_Test_Integration',N'LibrarySystem_Test_R5_Activation',
         N'LibrarySystem_Test_Books',N'LibrarySystem_Test_Readers',N'LibrarySystem_Test_Loans',N'LibrarySystem_Test_BusinessE2E')
     AND DB_NAME() NOT LIKE N'LibrarySystem[_]Test[_]R2B[_]Regression%') OR NOT EXISTS (
     SELECT 1 FROM sys.extended_properties WHERE class = 0 AND name = N'LibrarySystemSchema'

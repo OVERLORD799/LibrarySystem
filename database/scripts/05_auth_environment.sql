@@ -3,7 +3,7 @@ SET NOCOUNT ON;
 SET XACT_ABORT ON;
 SET ARITHABORT ON;
 SET QUOTED_IDENTIFIER ON;
-IF DB_NAME() NOT IN (N'LibrarySystem_Dev',N'LibrarySystem_Test_Integration',
+IF DB_NAME() NOT IN (N'LibrarySystem_Dev',N'LibrarySystem_Test_Integration',N'LibrarySystem_Test_R5_Activation',
         N'LibrarySystem_Test_Books',N'LibrarySystem_Test_Readers',N'LibrarySystem_Test_Loans',N'LibrarySystem_Test_BusinessE2E')
     OR NOT EXISTS (SELECT 1 FROM sys.extended_properties WHERE class=0
         AND name=N'LibrarySystemSchema' AND CONVERT(nvarchar(32),value)=N'round2a')
@@ -35,6 +35,7 @@ BEGIN TRY
 
     DECLARE @fixture nvarchar(32)=CASE DB_NAME() WHEN N'LibrarySystem_Dev' THEN N'round2b-dev'
             WHEN N'LibrarySystem_Test_Integration' THEN N'round2b-integration'
+            WHEN N'LibrarySystem_Test_R5_Activation' THEN N'activation-r5'
             ELSE N'business-'+LOWER(SUBSTRING(DB_NAME(),20,32)) END;
     EXEC sys.sp_updateextendedproperty @name=N'LibrarySystemSchema', @value=N'round2b';
     EXEC sys.sp_updateextendedproperty @name=N'LibrarySystemFixture', @value=@fixture;

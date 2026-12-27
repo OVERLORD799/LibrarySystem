@@ -62,3 +62,9 @@ Desktop.ini
 *.secret
 /secrets/
 *.dpapi
+
+# 离线交付物与课程压缩包
+/delivery/
+*.zip
+*.rar
+*.7z

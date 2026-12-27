@@ -1,0 +1,83 @@
+[migration]
+Created LibrarySystem_Test_R2A_Migration_R5 from v0.1.0 schema and seed (synthetic only)
+Rejected as expected: 51204 (no partial version)
+Rejected as expected: 547 (no partial version)
+Rejected as expected: 51200 (no partial version)
+DB-06 PASS: 7 old projections unchanged, rules and synthetic evidence matched, replay refused
+
+[activation]
+IT-03 new LibrarySystem_Test_R5_Activation round2b / activation-r5 / 5 disabled accounts
+PASS empty private pipe rejected, exit=2, all versions unchanged
+IT-03 observed waiting UPDATE processes=2, exits=0/5
+PASS admin + 2 sample readers initialized, three replays exit=5, non-sample exit=6, all versions unchanged
+IT-03 PASS losing input rejected, winner and both readers authenticated with correct roles and logged out
+
+[initial_ctest_debug]
+Test project <root>/build/r5/full
+      Start  4: auth_password
+      Start  6: auth_service
+      Start 10: readers_service
+      Start  1: health_service
+ 1/14 Test  #1: health_service ...................   Passed    0.13 sec
+      Start  2: module_contracts
+ 2/14 Test  #2: module_contracts .................   Passed    0.12 sec
+      Start  7: books_service
+ 3/14 Test  #7: books_service ....................   Passed    0.13 sec
+      Start  8: books_csv
+ 4/14 Test  #8: books_csv ........................   Passed    0.24 sec
+      Start  3: business_infra
+ 5/14 Test  #3: business_infra ...................   Passed    0.12 sec
+      Start  9: books_replies
+ 6/14 Test #10: readers_service ..................   Passed    1.07 sec
+      Start  5: auth_sessions
+ 7/14 Test  #5: auth_sessions ....................   Passed    0.02 sec
+      Start 11: loans_permissions
+ 8/14 Test  #9: books_replies ....................   Passed    0.29 sec
+      Start 12: loans_borrow
+ 9/14 Test #11: loans_permissions ................   Passed    0.10 sec
+      Start 14: loans_recovery
+10/14 Test #12: loans_borrow .....................   Passed    0.01 sec
+      Start 13: loans_closing
+11/14 Test #14: loans_recovery ...................   Passed    0.01 sec
+12/14 Test #13: loans_closing ....................   Passed    0.01 sec
+13/14 Test  #4: auth_password ....................   Passed    4.36 sec
+14/14 Test  #6: auth_service .....................   Passed    4.05 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Total Test time (real) =   4.40 sec
+
+[initial_ctest_release]
+Test project <root>/build/r5/full
+      Start  1: health_service
+      Start  2: module_contracts
+      Start  3: business_infra
+      Start  4: auth_password
+ 1/14 Test  #1: health_service ...................   Passed    0.47 sec
+ 2/14 Test  #2: module_contracts .................   Passed    0.34 sec
+      Start  5: auth_sessions
+      Start  6: auth_service
+ 3/14 Test  #3: business_infra ...................   Passed    0.25 sec
+      Start  7: books_service
+ 4/14 Test  #5: auth_sessions ....................   Passed    0.16 sec
+      Start  8: books_csv
+ 5/14 Test  #7: books_service ....................   Passed    0.28 sec
+      Start  9: books_replies
+ 6/14 Test  #8: books_csv ........................   Passed    0.26 sec
+      Start 10: readers_service
+ 7/14 Test  #9: books_replies ....................   Passed    0.22 sec
+      Start 11: loans_permissions
+ 8/14 Test #11: loans_permissions ................   Passed    0.11 sec
+      Start 12: loans_borrow
+ 9/14 Test #12: loans_borrow .....................   Passed    0.01 sec
+      Start 13: loans_closing
+10/14 Test #13: loans_closing ....................   Passed    0.01 sec
+      Start 14: loans_recovery
+11/14 Test #14: loans_recovery ...................   Passed    0.01 sec
+12/14 Test #10: readers_service ..................   Passed    1.05 sec
+13/14 Test  #4: auth_password ....................   Passed    4.21 sec
+14/14 Test  #6: auth_service .....................   Passed    4.12 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Total Test time (real) =   4.60 sec

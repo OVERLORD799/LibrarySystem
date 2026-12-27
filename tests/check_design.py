@@ -60,8 +60,8 @@ def check_docs(base):
                 assert '未实现' in entry[-1], entry
             forward.update((entry[0], case) for case in tests)
         for row in cases:
-            assert len(row) == (12 if base.name == 'R4' else 9) and all(row), row
-            if base.name == 'R4':
+            assert len(row) == (12 if base.name in ('R4', 'R5') else 9) and all(row), row
+            if base.name in ('R4', 'R5'):
                 assert re.fullmatch(r'(?:\[[^\]]+\]\([^)]+\)\s*)+', row[-2]), row
                 if row[-1] == 'PASS':
                     assert '(evidence/swarm/' in row[-2], row
@@ -71,12 +71,12 @@ def check_docs(base):
         decisions = rows(base.read(DOCS / '02_architecture/design_decisions.md'), r'P[012]-\d{2}')
         approved = {row[0] for row in decisions}
         expected = {f'P1-{i:02d}' for i in range(1, 11)} | {'P0-01','P0-02','P0-03','P0-05','P0-17','P0-18'}
-        if base.name in ('R2-B', 'R4'):
+        if base.name in ('R2-B', 'R4', 'R5'):
             expected.update(f'P2-{i:02d}' for i in range(1, 7))
             prior = rows(Baseline('R2-A' if base.name == 'R2-B' else 'R2-B').read(TEST / 'test_cases.md'), CASE)
             old_links = {(req, row[0]) for row in prior for req in row[1].split('、')}
             assert old_links <= forward, old_links - forward
-            if base.name == 'R4':
+            if base.name in ('R4', 'R5'):
                 assert {r[0] for r in prior} <= {r[0] for r in cases}
                 assert len(cases) >= 80 and len(forward) >= 261
             for key, *rest in entries:
@@ -84,7 +84,7 @@ def check_docs(base):
                     assert rest[-1].startswith('已实现'), key
                 if base.name == 'R2-B' and key in {f'FR-{i:03d}' for i in range(2, 7)}:
                     assert '未实现' in rest[-1], key
-                if base.name == 'R4' and key in {f'FR-{i:03d}' for i in range(2, 7)}:
+                if base.name in ('R4', 'R5') and key in {f'FR-{i:03d}' for i in range(2, 7)}:
                     assert rest[-1].startswith('已实现'), key
         assert expected == approved and len(approved) == len(decisions), expected ^ approved
         for i in range(1, 11):
@@ -141,7 +141,7 @@ def check_entities(base, fields):
             declared[name, col] = dtype, int(null == 'NULL')
         for col, parent, key in re.findall(r'FOREIGN KEY \((\w+)\)\s+REFERENCES dbo\.(\w+)\((\w+)\) ON DELETE NO ACTION',lines):
             links.add(f'{name}.{col}>{parent}.{key}')
-    if base.name in ('R2-B', 'R4'):
+    if base.name in ('R2-B', 'R4', 'R5'):
         upgrade = base.read('database/scripts/05_auth_environment.sql')
         added = re.findall(r'ALTER TABLE dbo\.(\w+) ADD (\w+) (\w+) (NOT NULL|NULL);', upgrade)
         assert added == [('Accounts', 'AccountVersion', 'rowversion', 'NOT NULL')]
@@ -159,9 +159,13 @@ def check_entities(base, fields):
     print('DDL / ER / dictionary:',len(fields),'columns,',len(links),'NO ACTION relationships')
     return links
 
+def delivery_database(database):
+    return re.fullmatch(r'LibrarySystem(?:_RestoreValidation_R5|_R5_(?:Package|Screenshots)(?:_[a-zA-Z0-9_]{1,32})?)?', database)
+
+
 def database_reader(database):
-    if not re.fullmatch(r'LibrarySystem_(Dev|Test_[a-zA-Z0-9_]{1,64})', database):
-        raise ValueError('Expected a local development or test database')
+    if not delivery_database(database) and not re.fullmatch(r'LibrarySystem_(Dev|Test_[a-zA-Z0-9_]{1,64})', database):
+        raise ValueError('Expected a recognized local database for read-only checks')
     def query(sql):
         result = subprocess.check_output(['sqlcmd','-S',r'.\SQLEXPRESS','-E','-C','-l','5',
             '-b','-d',database,'-h','-1','-W','-w','65535','-s','|','-Q','SET NOCOUNT ON; '+sql])
@@ -246,6 +250,10 @@ def check_business_rows(query, seed):
 
 
 def check_database(base, database, fields, links, fixture):
+    if delivery_database(database):
+        assert base.name == 'R5' and fixture in (None, 'delivery')
+    elif fixture == 'delivery':
+        raise ValueError('Delivery checks need an installation or a restored course backup')
     query = database_reader(database)
     metadata = query("""
         SELECT t.name,c.name,ty.name +
@@ -291,16 +299,36 @@ def check_database(base, database, fields, links, fixture):
         filtered['IX_Loans_ActiveReader']=('0',"[LoanStatus]='BORROWED'",'ReaderID')
     assert {name:(uq,f.strip('()'),cols) for name,uq,f,cols in indexes if f!='-'}==filtered
     print('DB-12:',database,'metadata',actual,'indexes',len(indexes),'filtered',len(filtered))
-    if base.name in ('R2-B', 'R4'):
+    if delivery_database(database):
+        assert query("SELECT CONVERT(nvarchar(32),value) FROM sys.extended_properties WHERE class=0 AND name='LibrarySystemRelease'") == [[wanted['deliveryMarker']]]
+        assert query("SELECT COUNT(*) FROM sys.extended_properties WHERE class=0 AND name='LibrarySystemFixture'") == [['0']]
+        assert query("SELECT COUNT(*) FROM dbo.Accounts WHERE DATALENGTH(AccountVersion)<>8") == [['0']]
+        if fixture == 'delivery':
+            counts = {k:int(n) for k,n in query(' UNION ALL '.join(
+                f"SELECT '{table}',COUNT(*) FROM dbo.[{table}]" for table in wanted['seed']))}
+            assert counts == wanted['deliveryRows'] and min(counts.values()) >= 3, counts
+            assert dict(query("SELECT LoanStatus,COUNT(*) FROM dbo.Loans GROUP BY LoanStatus")) == {
+                'BORROWED':'6', 'RETURNED':'5', 'CANCELLED':'2'}
+            assert query("""SELECT COUNT(*) FROM dbo.BookCopies c WHERE CONVERT(int,c.IsBorrowed)<>
+                (SELECT COUNT(*) FROM dbo.Loans l WHERE l.CopyID=c.CopyID AND l.LoanStatus='BORROWED')""") == [['0']]
+            assert query("""SELECT COUNT(*) FROM dbo.Readers r FULL JOIN
+                (SELECT LoginName, ReaderID FROM dbo.Accounts WHERE RoleCode='READER') a ON r.ReaderID=a.ReaderID
+                WHERE r.ReaderID IS NULL OR a.ReaderID IS NULL OR
+                    CONVERT(varbinary(128),a.LoginName)<>CONVERT(varbinary(128),r.ReaderNumber)""") == [['0']]
+            print('Course data:', counts, 'matched all reader accounts and physical copy states')
+        return
+    if base.name in ('R2-B', 'R4', 'R5'):
         environments = {'LibrarySystem_Dev': wanted['devFixture'], 'LibrarySystem_Test_Integration': wanted['fixture']}
-        if base.name == 'R4':
+        if base.name in ('R4', 'R5'):
             environments.update(wanted['businessFixtures'])
+        if base.name == 'R5':
+            environments['LibrarySystem_Test_R5_Activation'] = wanted['activationFixture']
         assert database in environments
         marker = environments[database]
         assert query("SELECT CONVERT(nvarchar(32),value) FROM sys.extended_properties WHERE class=0 AND name='LibrarySystemFixture'")==[[marker]]
         assert query("SELECT COUNT(*) FROM dbo.Accounts WHERE DATALENGTH(AccountVersion)<>8")==[['0']]
     if fixture == 'business':
-        assert base.name == 'R4' and database in wanted['businessFixtures']
+        assert base.name in ('R4', 'R5') and database in wanted['businessFixtures']
         check_business_rows(query, wanted['seed'])
         return
     if fixture:
@@ -317,7 +345,7 @@ def check_database(base, database, fields, links, fixture):
         if base.name in ('R1', 'R2-A'):
             assert query("SELECT COUNT(*) FROM dbo.Accounts WHERE IsEnabled<>0 OR PasswordHash IS NOT NULL")==[['0']]
             print('Disabled accounts without credentials:', counts['Accounts'])
-        if base.name in ('R2-B', 'R4'):
+        if base.name in ('R2-B', 'R4', 'R5'):
             assert fixture == 'auth'
             assert query("""SELECT SUM(CONVERT(int,IsEnabled)),COUNT(PasswordHash),
                 SUM(CASE WHEN RoleCode='ADMIN' AND ReaderID IS NULL AND IsEnabled=1 THEN 1 ELSE 0 END)
@@ -333,7 +361,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--database')
     parser.add_argument('--compare-database', help='Second isolated DB for installation/upgrade parity')
-    parser.add_argument('--fixture',choices=['seed','after','migration','auth','business'])
+    parser.add_argument('--fixture',choices=['seed','after','migration','auth','business','delivery'])
     parser.add_argument('--stage',default=CURRENT,choices=MANIFEST['stages'])
     args=parser.parse_args()
     if (args.fixture or args.compare_database) and not args.database:
@@ -344,7 +372,7 @@ if __name__ == '__main__':
     if args.database:
         check_database(base,args.database,fields,edges,args.fixture)
     if args.compare_database:
-        second_fixture = args.fixture if base.name in ('R2-B', 'R4') else None
+        second_fixture = args.fixture if base.name in ('R2-B', 'R4', 'R5') else None
         if second_fixture == 'business' and args.compare_database not in base.expected['businessFixtures']:
             second_fixture = None  # Dev and Integration have their own exact-count auth verification.
         check_database(base, args.compare_database, fields, edges, second_fixture)

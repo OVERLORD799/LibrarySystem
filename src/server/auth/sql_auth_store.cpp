@@ -16,13 +16,14 @@ constexpr wchar_t activate[] = LR"(
     SET PasswordHash=?, IsEnabled=1
     FROM dbo.Accounts AS a
     WHERE a.AccountID=? AND a.IsEnabled=0 AND a.PasswordHash IS NULL
-      AND DB_NAME() IN (N'LibrarySystem_Dev',N'LibrarySystem_Test_Integration',
+      AND DB_NAME() IN (N'LibrarySystem_Dev',N'LibrarySystem_Test_Integration',N'LibrarySystem_Test_R5_Activation',
         N'LibrarySystem_Test_Books',N'LibrarySystem_Test_Readers',N'LibrarySystem_Test_Loans',N'LibrarySystem_Test_BusinessE2E')
       AND EXISTS (SELECT 1 FROM sys.extended_properties WHERE class=0 AND name=N'LibrarySystemSchema'
                   AND CONVERT(nvarchar(32),value)=N'round2b')
       AND EXISTS (SELECT 1 FROM sys.extended_properties WHERE class=0 AND name=N'LibrarySystemFixture'
                   AND CONVERT(nvarchar(32),value)=CASE DB_NAME() WHEN N'LibrarySystem_Dev' THEN N'round2b-dev'
             WHEN N'LibrarySystem_Test_Integration' THEN N'round2b-integration'
+            WHEN N'LibrarySystem_Test_R5_Activation' THEN N'activation-r5'
             ELSE N'business-'+LOWER(SUBSTRING(DB_NAME(),20,32)) END)
       AND )";
 constexpr wchar_t adminOnly[] = LR"(
@@ -91,6 +92,7 @@ Result<bool> SqlAuthStore::enableSampleIfUnset(Id accountId, const PasswordHash&
 
 Result<bool> SqlAuthStore::enable(Id accountId, const PasswordHash& hash, Role expectedRole) {
     if (config_.name != L"LibrarySystem_Dev" && config_.name != L"LibrarySystem_Test_Integration" &&
+        config_.name != L"LibrarySystem_Test_R5_Activation" &&
         config_.name != L"LibrarySystem_Test_Books" && config_.name != L"LibrarySystem_Test_Readers" &&
         config_.name != L"LibrarySystem_Test_Loans" && config_.name != L"LibrarySystem_Test_BusinessE2E") {
         return Failure{ErrorCode::forbidden};

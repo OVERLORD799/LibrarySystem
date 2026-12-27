@@ -64,7 +64,7 @@ def check_paths():
     pending = set(git('ls-files', '--others', '--exclude-standard', '-z').decode('utf8').split('\0')[:-1])
     paths = set(objects) | pending
     for name in sorted(paths):
-        assert not re.search(r'(?i)\.(exe|obj|dll|pdb|lib|log|tmp|zip|7z|bak|trn|ldf|mdf|ndf|pem|key|pfx|p12|secret|dpapi|local\.json|private\.json)$|^(build|secrets)/|(^|/)\.env($|\.)', name), name
+        assert not re.search(r'(?i)\.(exe|obj|dll|pdb|lib|log|tmp|zip|7z|rar|docx|pdf|bak|trn|ldf|mdf|ndf|pem|key|pfx|p12|secret|dpapi|local\.json|private\.json)$|^(build|secrets)/|(^|/)\.env($|\.)', name), name
         if name.startswith('config/'):
             assert name.endswith('/.gitkeep') or '.example' in name, name
         file = ROOT / name
@@ -190,6 +190,50 @@ def check_business(paths):
           f'{len(protected)} protected, {blobs} historical blobs checked. No remotes.')
 
 
+
+def check_release(paths):
+    release = '5f2cb1c2a68aa4d976c5de561b89bb6b6709c1f5'
+    design = '08ce2665e40bd8f190d5555103f01fad0bbae41f'
+    reviewed = '78fb1f1054d16dc0e4071ef1e5b23f05a72bde9f'
+    fixed = {
+        'v0.2.0': design,
+        'integration/business': reviewed,
+        'main': release,
+        'v1.0.0': release,
+        'v0.1.0': '034df1a421320289bfb5a9e40166a7022c31dfc9',
+        'feature/design-sync': '42df81d9cfdd0b95d9c56d9b50f8315f1acf7ff2',
+        'feature/auth': 'da78bd0b1f7526e3f56dca24994d0aa6f000d1ad',
+        'feature/books': 'ccfd66d3fbba9c5075d81d9f3f96adb9f4e5b434',
+        'feature/readers': '6b0accb8c51d83e060f518c1cb0ffd10ef3e79fd',
+        'feature/loans': '8b2aa0f16ad71af1e96a69054136e6b00ee03ddc',
+        'test/business': 'c6ac82506bdc8f850fe3ebaea3b6d892a3b029e7',
+    }
+    for ref, oid in fixed.items():
+        assert text('rev-parse', ref + '^{commit}') == oid, ref
+    assert text('show', '-s', '--format=%P', release).split() == [design, reviewed]
+    assert text('rev-parse', release + '^{tree}') == text('rev-parse', reviewed + '^{tree}')
+    assert text('branch', '--show-current') in {
+        'integration/release', 'release/database', 'release/distribution', 'docs/course-report',
+        'test/release', 'review/release'}
+    assert not text('remote')
+    git('merge-base', '--is-ancestor', release, 'HEAD')
+    assert text('check-ignore', '--no-index', '--', 'tools/distribution/sentinel.ps1',
+                'delivery/sentinel.zip', 'delivery/probe.pdf', 'release.rar').splitlines() == [
+                    'delivery/sentinel.zip', 'delivery/probe.pdf', 'release.rar']
+    old = set(git('ls-tree', '-r', '--name-only', '-z', release).decode('utf8').split(chr(0))[:-1])
+    assert old <= paths, old - paths
+    protected = [p for p in old if p.startswith(('.vscode/', 'docs/06_testing/evidence/',
+        'docs/06_testing/round', 'docs/06_testing/swarm_', 'database/scripts/04'))
+        or p.endswith(('.pptx', '.png', '.drawio'))]
+    protected += ['main.cpp', 'src/client/health_window.ui', 'tests/health_service_test.cpp',
+                  'tests/migration.ps1', 'CMakePresets.json', 'docs/05_workflows/swarm_board.md']
+    for args in ([], ['--cached']):
+        assert not git('diff', *args, '--name-only', release, '--', *protected)
+    blobs = check_history(design)
+    print(f'Release: main = v1.0.0 = {release}. Both parents, tree, {len(fixed)} refs verified. '
+          f'{len(old)} original paths, {len(set(protected))} protected, {blobs} history blobs. No remotes.')
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('Run without -O to enable assertions')
@@ -197,6 +241,7 @@ if __name__ == '__main__':
     parser.add_argument('--r2a', action='store_true', help='Also check the R2-A review branch and scope')
     parser.add_argument('--r2b', action='store_true', help='Also check the R2-B branch and history')
     parser.add_argument('--business', action='store_true', help='Check business integration and R2-B history')
+    parser.add_argument('--release', action='store_true', help='Check R4 merge and protected R5 inputs')
     args = parser.parse_args()
     files = check_paths()
     if args.r2a:
@@ -205,4 +250,6 @@ if __name__ == '__main__':
         check_auth(files)
     if args.business:
         check_business(files)
+    if args.release:
+        check_release(files)
     print('GIT-01 PASS')

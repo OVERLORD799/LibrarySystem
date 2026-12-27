@@ -139,6 +139,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--compare-local', action='store_true', help='Also require original local R4 artifacts')
     parser.add_argument('--check-index', action='store_true', help='Compare the current staged tree to the R4 file list')
+    parser.add_argument('--check-baseline', action='store_true', help='Reconcile the frozen v1.0.0 tree')
     args = parser.parse_args()
     report = read(TEST / 'swarm_verification.md')
     check_report(report)
@@ -147,6 +148,11 @@ def main():
     check_images(report, args.compare_local)
     if args.compare_local:
         check_original_text()
+    if args.check_baseline:
+        files = subprocess.check_output(['git', '-C', str(ROOT), '-c', 'core.quotepath=false', 'diff',
+                                         '--name-status', 'da78bd0', 'v1.0.0']).decode('utf8').splitlines()
+        assert files == read(ARCHIVE / 'files.txt').splitlines()[1:]
+        print('File list matches the approved v1.0.0:', len(files))
     if args.check_index:
         files = subprocess.check_output(['git', '-C', str(ROOT), '-c', 'core.quotepath=false', 'diff',
                                          '--cached', '--name-status', 'da78bd0']).decode('utf8').splitlines()
