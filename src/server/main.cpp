@@ -21,7 +21,7 @@
 
 namespace {
 using namespace library;
-enum class Mode { serve, probe, admin, reader };
+enum class Mode { serve, checkedServe, probe, admin, reader };
 
 int activate(auth::AuthService& service, Mode mode, const std::string& name) {
     auth::Credentials input;
@@ -56,6 +56,8 @@ int run(int argc, wchar_t* argv[]) {
         const std::wstring_view arg(argv[index]);
         if (arg == L"--config" && index + 1 < argc) {
             configPath = argv[++index];
+        } else if (arg == L"--require-schema" && mode == Mode::serve) {
+            mode = Mode::checkedServe;
         } else if (arg == L"--probe" && mode == Mode::serve) {
             mode = Mode::probe;
         } else if (arg == L"--initialize-admin" && mode == Mode::serve) {
@@ -65,7 +67,7 @@ int run(int argc, wchar_t* argv[]) {
             mode = Mode::reader;
             login = std::filesystem::path(argv[++index]).u8string();
         } else {
-            std::cerr << "Usage: LibraryServer [--config FILE] [--probe | --initialize-admin | "
+            std::cerr << "Usage: LibraryServer [--config FILE] [--require-schema | --probe | --initialize-admin | "
                          "--initialize-reader NAME]\n";
             return 2;
         }
@@ -74,6 +76,10 @@ int run(int argc, wchar_t* argv[]) {
     const auto config = loadConfig(configPath);
     const OdbcHealthStore healthStore(config.database);
     const HealthService health(healthStore);
+    if (mode == Mode::checkedServe && !healthStore.supportsBusiness()) {
+        std::cerr << "Cannot access a compatible application database.\n";
+        return 3;
+    }
     if (mode == Mode::probe) {
         if (health.check() != HealthStatus::ready) {
             std::cerr << "Database check failed.\n";
@@ -88,7 +94,7 @@ int run(int argc, wchar_t* argv[]) {
     const auth::PasswordHasher passwords;
     auth::SessionRegistry sessions;
     auth::AuthService service(store, sessions, passwords);
-    if (mode != Mode::serve) { return activate(service, mode, login); }
+    if (mode == Mode::admin || mode == Mode::reader) { return activate(service, mode, login); }
 
     const HealthHandler healthHandler(health, service);
     const auth::AuthHandler authHandler(service);

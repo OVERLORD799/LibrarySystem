@@ -168,6 +168,15 @@ def main() -> None:
                 raise RuntimeError("Launcher contacted unrelated listener")
         print("PASS PKG-04  Occupied port rejected, unrelated socket neither contacted nor stopped")
 
+        # QA-A04. A reachable SQL database is not necessarily an application installation.
+        settings(db="master")
+        invoke(start, 6)
+        require(not listeners(port), "Unrelated schema accepted as a business database")
+        probe_result = subprocess.run([installed / "server/LibraryServer.exe", "--config", config, "--probe"],
+                                      capture_output=True, timeout=15, **options)
+        require(probe_result.returncode == 0 and b"master" in probe_result.stdout,
+                "Generic probe must remain available on a reachable database")
+        print("PASS QA-A04  Accessible, incompatible DB rejected for deployment, standalone probe remains valid")
         settings(db="LibrarySystem_NotPresent_" + uuid.uuid4().hex)
         invoke(start, 6)
         require(not listeners(port), "Wrong database left a listener")

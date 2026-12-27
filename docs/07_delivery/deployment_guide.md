@@ -5,11 +5,11 @@
 建议使用 Windows 11 x64 和本机 SQL Server。安装数据库组件、恢复备份及授权通常需要管理员协助。正常使用时，已有数据库权限的 Windows 用户可直接双击启动。运行包内含客户端、服务端和所需的应用运行库，无需安装开发工具、Qt SDK、Python 或 PowerShell 7。
 
 1. 将整个压缩包解压至本机新目录，保留子目录结构。路径可含中文和空格。不要从压缩文件预览窗口启动。
-2. 安装 [SQL Server 2022 Express](https://www.microsoft.com/en-us/download/details.aspx?id=108838)，优先使用名为 `SQLEXPRESS` 的本机实例和 Windows 身份验证。确认服务 `SQL Server (SQLEXPRESS)` 已运行。已有可用 2022 实例时记下实例名即可。
+2. 安装 [SQL Server 2022 Express](https://www.microsoft.com/en-us/download/details.aspx?id=108838)，自动恢复脚本要求名为 `SQLEXPRESS` 的本机实例和 Windows 身份验证。确认服务 `SQL Server (SQLEXPRESS)` 已运行。脚本只连接本机 SQL Server 2022 Express 的 SQLEXPRESS 命名实例，且按其默认服务身份授予临时副本只读权限。其他实例不能直接运行此脚本。若由数据库管理员在其他本机兼容实例独立完成了安全恢复，请相应调整服务配置。
 3. 从 [Microsoft 下载页](https://learn.microsoft.com/en-us/sql/connect/odbc/download-odbc-driver-for-sql-server?view=sql-server-ver16) 安装 x64 版 **ODBC Driver 18 for SQL Server**。可在“ODBC 数据源（64 位）”的“驱动程序”页核对名称。无需创建 DSN。旧版驱动安装程序若提示缺少运行库，按微软说明安装 [Visual C++ v14 x64 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170)。
-4. 按同批交付的数据库恢复说明将 `LibrarySystem.bak` 恢复到**新库**。默认库名为 `LibrarySystem`。如已有同名库，应另选新名称并调整配置，禁止覆盖原库。确认运行服务的 Windows 用户有访问该库及执行业务所需的读写权限。
+4. 按同批交付的数据库恢复说明将 `LibrarySystem.bak` 恢复到**新库**。默认库名为 `LibrarySystem`。如已有同名库，应另选新名称并调整配置，禁止覆盖原库。如果日常运行程序的 Windows 用户与恢复操作者不同，数据库管理员需先为运行者配置实例登录和目标库用户，授予业务表所需读写及视图查询权限。启动程序无需建库、备份或系统管理员权限。
 5. 打开可运行程序目录，核对 `config/server.json`。首次使用默认实例、库名和端口时无需编辑。启动器不会建库、恢复备份或创建账户。
-6. 双击 **启动程序.bat**。启动器在本机启动服务，检查应用端口和数据库连接，再打开登录窗口。使用随交付单独保管的演示账户材料登录。管理员用于维护图书、读者及查询借阅，普通读者用于选书、借还和查看历史，额度已满的读者用于演示借阅限制。演示口令只在登录窗口输入。
+6. 双击 **启动程序.bat**。启动器在本机启动服务，通过 --require-schema 只读检查目标库版本标记、七张表的业务权限、关键列和库存视图，核对端口和服务响应，再打开登录窗口。使用随交付单独保管的演示账户材料登录。管理员用于维护图书、读者及查询借阅，普通读者用于选书、借还和查看历史，额度已满的读者用于演示借阅限制。演示口令只在登录窗口输入。
 7. 结束时先退出登录并关闭客户端，再双击 **停止服务.bat**。仅关闭客户端会保留本机服务，便于再次打开。移动、删除或替换程序目录前必须先停服。
 
 ## 配置与故障定位
@@ -36,9 +36,9 @@
 | 8 已修改配置 | 先关客户端、停服，再重新启动。即使配置文件遗失，仍可从原目录停止原服务 |
 | 9、10 无法确认归属或客户端仍运行 | 在启动服务的 Windows 登录会话内关闭客户端，从原目录运行停止入口 |
 | 11、12 进程启动失败或操作繁忙 | 等待已有操作结束，检查目录访问和系统运行库。仍失败时执行下面的只读探测 |
-| 能启动但无法登录 | 探测只核对数据库名称和基本查询。请确认恢复的是正确备份，并使用与备份配套的演示账户材料 |
+| 能启动但无法登录 | 启动预检不会验证演示账户。请确认恢复的是正确备份，并使用与备份配套的演示账户材料 |
 
-可在可运行程序目录的 Windows PowerShell 中执行以下只读探测。返回 `ODBC OK` 表示已连接到配置指定的数据库。
+可在可运行程序目录的 Windows PowerShell 中执行以下只读探测。返回 `ODBC OK` 表示已连接到配置指定的数据库。单独的 `--probe` 与匿名健康检查仅执行连通性探测，不能替代启动时的结构与权限检查。
 
 ```powershell
 .\server\LibraryServer.exe --config .\config\server.json --probe

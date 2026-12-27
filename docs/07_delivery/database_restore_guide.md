@@ -2,7 +2,7 @@
 
 ## 1　从课程包恢复
 
-适用于本机 Windows 10 或 11、SQL Server Express 2022 默认命名实例 `.\SQLEXPRESS`、64 位 Windows PowerShell 5.1 或 PowerShell 7。程序另需 64 位 ODBC Driver 18 for SQL Server。先将压缩包完整解压到本地磁盘，关闭准备连接新库的程序。恢复由有权限创建和检查数据库的 Windows 用户执行。启动应用的 Windows 身份也需要访问目标数据库。
+适用于本机 Windows 10 或 11、SQL Server Express 2022 默认命名实例 `.\SQLEXPRESS`、64 位 Windows PowerShell 5.1 或 PowerShell 7。自动脚本只支持该命名实例及默认服务身份。其他实例请由数据库管理员独立安全恢复，再按实际情况修改应用配置。程序另需 64 位 ODBC Driver 18 for SQL Server。先将压缩包完整解压到本地磁盘，关闭准备连接新库的程序。恢复由有权限创建和检查数据库的 Windows 用户执行。启动应用的 Windows 身份也需要访问目标数据库。
 
 1. 进入课程包的 `02_数据库备份` 目录，确认 `LibrarySystem.bak`、`restore.ps1`、`common.ps1`、`media.ps1`、`schema.sql`、`verify.sql` 位于同一目录。原始备份为 5,230,592 字节。
 2. 请在该目录打开 PowerShell，执行下方命令。脚本仅接受尚未使用的库名。若本机已有 `LibrarySystem`，先停下核对来源，保留现有库。可选用第 3 节的独立副本。

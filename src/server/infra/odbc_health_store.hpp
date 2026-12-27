@@ -7,6 +7,7 @@ class OdbcHealthStore final : public IHealthStore {
 public:
     explicit OdbcHealthStore(const DatabaseConfig& config) : config_(config) {}
     bool ping() const override;
+    bool supportsBusiness() const;
 private:
     DatabaseConfig config_;
 };

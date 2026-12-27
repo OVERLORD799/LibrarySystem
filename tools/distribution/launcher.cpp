@@ -29,7 +29,7 @@ const wchar_t* message(Code error) {
     case configuration: return L"无法读取 config\\server.json。请检查文件、JSON 格式、端口及数据库设置。";
     case driver: return L"未找到 64 位 ODBC Driver 18 for SQL Server，请安装后重试。";
     case occupied: return L"端口已被占用。本程序不会接管已有监听，请修改 config\\server.json 中的 http.port。";
-    case unavailable: return L"数据库连接失败。请检查 SQL Server 服务、实例名、数据库名和当前 Windows 用户的权限。";
+    case unavailable: return L"数据库尚未就绪。请检查 SQL Server 服务、实例名、库名、是否已恢复匹配版本的备份和当前 Windows 用户的读写权限。";
     case incomplete: return L"程序或依赖不完整，请将整个程序目录重新解压到新位置。";
     case changed: return L"配置已改变。请先退出客户端、运行“停止服务”，再重新启动。";
     case ownership: return L"无法确认进程归属，已取消操作。请从原目录、原 Windows 用户会话重试。";
@@ -284,12 +284,16 @@ Code run(bool stopping, bool serverOnly, bool quiet) {
     if (startServer) {
         listening(config.port, 0);
         if (!fs::is_regular_file(root / L"server/libsodium.dll")) { throw incomplete; }
-        server = launch(key + L".server", serverExe, L"--config \"" + file.native() + L"\"", settings);
+        server = launch(key + L".server", serverExe, L"--require-schema --config \"" + file.native() + L"\"", settings);
     }
     try {
-        const auto deadline = GetTickCount64() + 6000;
+        // Startup now includes one ODBC connection and one read-only statement before listen().
+        const auto deadline = GetTickCount64() + 6000 + 2000ULL * config.database.timeoutSeconds;
         while (!listening(config.port, server.pid)) {
-            if (GetTickCount64() >= deadline || WaitForSingleObject(server.process.get(), 75) != WAIT_TIMEOUT) {
+            if (GetTickCount64() >= deadline) { throw startup; }
+            if (WaitForSingleObject(server.process.get(), 75) != WAIT_TIMEOUT) {
+                DWORD code = 0;
+                if (GetExitCodeProcess(server.process.get(), &code) && code == 3) { throw unavailable; }
                 throw startup;
             }
         }
