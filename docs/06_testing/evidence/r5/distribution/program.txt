@@ -1,0 +1,84 @@
+R5 Agent-2, program-only dry run. This is not the final course archive or its integrity manifest.
+Native server and client business code 5f2cb1c2a68aa4d976c5de561b89bb6b6709c1f5.
+Launcher and test scripts match 8dd3469a7204a7a9b374ab6eeb26b597fb82b45c.
+Windows PowerShell 5.1.26100.10248, Python 3.14.6, Qt 6.12.1 MSVC x64.
+Only anonymous read-only health probes on LibrarySystem_Dev, no writes and no user credential input.
+Original DIST-01 observed under Windows PowerShell -File with optional -DepsDirectory omitted:
+Join-Path : Cannot bind argument to parameter 'Path' because it is an empty string.
+Location: tools/distribution/build_program.ps1 at 16b4f8d, line 6. Fixed by moving defaults into the script body.
+Reproduction with both optional paths omitted and all lifecycle checks:
+python -X utf8 tools/distribution/test_program.py "build/r5/程序 版本04" --build build/r5/msvc-x64 --work build/r5/测试04
+Log completed 2026-12-27T12:25:58+00:00. Selected raw output follows.
+
+Direct dependencies: Qt6Core Qt6Gui Qt6Network Qt6Svg Qt6Widgets
+All dependencies   : Qt6Core Qt6Gui Qt6Network Qt6Svg Qt6Widgets
+To be deployed     : Qt6Core Qt6Gui Qt6Network Qt6Svg Qt6Widgets
+qwindows.dll (31 import entries) OK
+vcruntime140_1.dll (5 import entries) OK
+vcruntime140.dll (6 import entries) OK
+msvcp140.dll (14 import entries) OK
+qsvg.dll (8 import entries) OK
+qsvgicon.dll (8 import entries) OK
+Qt6Widgets.dll (15 import entries) OK
+msvcp140_1.dll (5 import entries) OK
+Qt6Svg.dll (9 import entries) OK
+Qt6Network.dll (17 import entries) OK
+Qt6Gui.dll (24 import entries) OK
+msvcp140_2.dll (10 import entries) OK
+Qt6Core.dll (31 import entries) OK
+LibraryClient.exe (16 import entries) OK
+libsodium.dll (7 import entries) OK
+vcruntime140.dll (6 import entries) OK
+LibraryServer.exe (16 import entries) OK
+vcruntime140_1.dll (5 import entries) OK
+msvcp140.dll (14 import entries) OK
+LibraryLauncher.exe (8 import entries) OK
+MSVC x64 release CRT 14.52.37025
+Program assembled: 33 files, 88928123 bytes.
+PASS DIST-01 Windows PowerShell -File default paths and rejection of an existing target
+PASS PKG-01  ZIP CRC and SHA-256 equality for 33 files under Chinese + space path
+PASS PKG-02  Missing file, invalid JSON, integer range, wrong driver label and conflicting flags
+PASS PKG-03  Missing libsodium fails before startup
+PASS PKG-04  Occupied port rejected, unrelated socket neither contacted nor stopped
+PASS PKG-05  Invalid database and unavailable local SQL instance, failed startup rolled back
+PASS PKG-06  Manually launched same-path server preserved and still healthy
+PASS PKG-07  Simultaneous and repeated launch reuse one healthy PID, Windows-only PATH
+PASS PKG-08  A second installation cannot stop or claim the first
+PASS PKG-09  Changed configuration requires restart, missing config permits stop, second stop is safe
+PASS PKG-10  Recovery, loopback health, shutdown and unchanged original deployment
+
+SHA-256, original program folder from the above run. Each file checked for local user and workspace paths
+in UTF-8 and UTF-16LE. Upstream release DLLs retain their original vendor build metadata.
+3bc33eed194f27889a75e9d17e3c3c52d48688fdac5ced0482d2948f1873b85d  client/iconengines/qsvgicon.dll
+5a62f7d1cc6bd439ecb76819d34997123be035d75468210930c90c19f362126b  client/imageformats/qsvg.dll
+64780ecaf56780db09368551eb394720ad8e872f3848e9f6f93202a90d5fd2ab  client/LibraryClient.exe
+59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685  client/msvcp140.dll
+1c6522f4d005539109aa040f063659704bfda94a224142f50942573cfbcf7ec9  client/msvcp140_1.dll
+56318c983acc3914f8523be61f6b1f1c91e6c1ae4b6c531169882aa59baaec6b  client/msvcp140_2.dll
+e6c4a38afdee49baffd207ccd7001bd409141f2c61a3798720350630ae5400ee  client/platforms/qwindows.dll
+e6047c864b52bc6648ecd2c44629751a10c148b05f743d425f97fb6305cc9640  client/qt.conf
+3b803976495efa3f9e53b95d1dbdeec78504d6a6c9136665f119f8c6f37602a2  client/Qt6Core.dll
+b78e2fd6e66abe4965cec8fe5d70b386aa5e54fc703b248176bc153d8b6c947f  client/Qt6Gui.dll
+33a483d772f327303c6992da5c4e6fa36d77f4f72e1d144ba1388e5fa07b2dcf  client/Qt6Network.dll
+8fb5c2f56d3d181ebda9b46713cbfcd2391d283755644155db2bbbed4e6375b5  client/Qt6Svg.dll
+6bad5cb160b00467e2e41f30312509bc148dae259cbf4d7050ed62464f899aa9  client/Qt6Widgets.dll
+eb1ee979bf02324712346e5bdbfc59c785388bc50d18cc2688aae4b0734915a0  client/vcruntime140.dll
+a14b4a42a2c6df04d6d53a8340816023d953406f7f3d94996c7cab30c414ff63  client/vcruntime140_1.dll
+aa07e1619a95af5b6028f57dba2e53d1d7ab179bbb3bc4ad4ab74ba418bd1a8f  config/server.json
+8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903  licenses/GPL-3.0-only.txt
+4b45cbe16d7b71b89ae6127e26e0d90a029198ca5e958ad8e3d0b8bbed364d8b  licenses/httplib.LICENSE
+46a65cffd1ea955132d95a8dd921640714a8d6b537d2e4e482d31145ae95b603  licenses/json.LICENSE
+da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768  licenses/LGPL-3.0-only.txt
+508a76d186356c0dd807a670ef510964f8724557024796a2c426c6c0e19ab683  licenses/libsodium-1.0.23.LICENSE
+c1bc9c9c333d924316d3b994c19c34e933add707034c9fa7843cceadc175b760  licenses/Qt-Notices.txt
+cd837bb9fd631e20439a04eaa0c2f252f19ad92fdf5adf10229d0fbc2fab2d53  licenses/qt-source/qtbase-everywhere-src-6.12.1.tar.xz
+6a7157a9a0556a129ae6582c7fbe57a0d6c0b83083cfcbd38d5d4a93b30c46e1  licenses/qt-source/qtsvg-everywhere-src-6.12.1.tar.xz
+cd5e5c3b56f88446a8f2af73e7fc6240354e5daad85a84e208f89f4c7fb2c659  scripts/LibraryLauncher.exe
+69d36556469be835ee91d3df830f4929dd2ce429faea48c3605355ddb7adb260  server/LibraryServer.exe
+5e861c04254bb60aa8d99cee03348bf35d7b8d184cb9417bd88b6dc746e21b1e  server/libsodium.dll
+59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685  server/msvcp140.dll
+eb1ee979bf02324712346e5bdbfc59c785388bc50d18cc2688aae4b0734915a0  server/vcruntime140.dll
+a14b4a42a2c6df04d6d53a8340816023d953406f7f3d94996c7cab30c414ff63  server/vcruntime140_1.dll
+fa96fa1ff41cc8f22602a5a6597e8cbdcea71b8f6108fb51d15a1c6f3a4df19b  停止服务.bat
+604cdec91a1de80c60a898fbf5ea0293e95a158169b45f27dec6488a10b031d4  启动程序.bat
+a05a65867553da767026027c8ff95d6ce37b358dd91685a03da45c749882f52f  第三方软件许可.txt
