@@ -176,8 +176,15 @@ def exercise(run):
         choices = dict(bookGroup=prefix+"103", readerGroup=prefix+"103",
                        booksTotal=int(run.sql("SELECT COUNT(*) FROM dbo.BookCategories")),
                        readersTotal=int(run.sql("SELECT COUNT(*) FROM dbo.ReaderCategories")))
+        # Each editor selects the last temporary option and cancels. Check both the reopened
+        # form and the exact SQL bindings so a stale UI cannot conceal an unintended update.
+        bindings = """SELECT 'B',BookID,BookCategoryID FROM dbo.Books
+                     UNION ALL SELECT 'R',ReaderID,ReaderCategoryID FROM dbo.Readers ORDER BY 1,2"""
+        before = run.sql(bindings)
+        require(bool(before), "missing category bindings")
         driver(run, "dropdowns", inputs=choices)
-        run.passed("all pages compared to SQL totals, books=%d readers=%d" %
+        require(run.sql(bindings) == before, "cancelled editor changed category binding")
+        run.passed("all pages and unchanged SQL bindings, books=%d readers=%d" %
                    (choices["booksTotal"], choices["readersTotal"]))
     finally:
         run.sql(f"""BEGIN TRANSACTION;

@@ -588,6 +588,28 @@ void Driver::dropdowns(QWidget* work) {
         log("PASS " + name + " full result=" + QString::number(choices));
     };
     auto* page = go(work, 2);
+    auto inspectEditor = [&](QWidget* list, const QString& edit, const QString& field, const QString& combo,
+                             const QString& choice, const QString& key) {
+        auto* table = ready(list);
+        require(table->rowCount() && table->item(0, 0), "empty edit fixture");
+        const auto first = table->item(0, 0)->text();
+        select(list, first);
+        press(list, edit);
+        auto* editor = dialog(field);
+        auto* selectBox = control<QComboBox>(editor, combo);
+        const auto original = selectBox->currentData().toInt();
+        require(original > 0, "missing original category");
+        allRows(editor, combo, choice, key);
+        require(selectBox->currentData().toInt() != original, "unchanged editor category");
+        dismiss(editor);
+        select(list, first);
+        press(list, edit);
+        editor = dialog(field);
+        require(control<QComboBox>(editor, combo)->currentData().toInt() == original, "discarded category saved");
+        dismiss(editor);
+        log("PASS " + edit + " full options and unchanged selection after cancel");
+    };
+    inspectEditor(page, "editBook", "bookTitle", "bookCategory", category, "booksTotal");
     allRows(page, "bookCategoryFilter", category, "booksTotal");
     ready(page);
     press(page, "addBook");
@@ -595,6 +617,7 @@ void Driver::dropdowns(QWidget* work) {
     allRows(form, "bookCategory", category, "booksTotal");
     dismiss(form);
     page = go(work, 4);
+    inspectEditor(page, "editReader", "readerNumber", "readerCategory", group, "readersTotal");
     allRows(page, "categoryFilter", group, "readersTotal");
     ready(page);
     press(page, "addReader");
