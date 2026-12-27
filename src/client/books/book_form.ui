@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>BookForm</class>
+ <widget class="QDialog" name="BookForm">
+  <property name="minimumSize"><size><width>430</width><height>0</height></size></property>
+  <layout class="QVBoxLayout" name="layout">
+   <property name="leftMargin"><number>24</number></property>
+   <property name="rightMargin"><number>24</number></property>
+   <property name="topMargin"><number>22</number></property>
+   <property name="bottomMargin"><number>20</number></property>
+   <property name="spacing"><number>14</number></property>
+   <item><widget class="QLabel" name="heading">
+    <property name="textFormat"><enum>Qt::PlainText</enum></property>
+   </widget></item>
+   <item><widget class="QLabel" name="hint">
+    <property name="wordWrap"><bool>true</bool></property>
+    <property name="textFormat"><enum>Qt::PlainText</enum></property>
+   </widget></item>
+   <item><widget class="QWidget" name="editor" native="true">
+    <layout class="QVBoxLayout" name="fields">
+     <property name="leftMargin"><number>0</number></property>
+     <property name="rightMargin"><number>0</number></property>
+     <property name="topMargin"><number>0</number></property>
+     <property name="bottomMargin"><number>0</number></property>
+     <property name="spacing"><number>10</number></property>
+    </layout>
+   </widget></item>
+   <item><widget class="QLabel" name="bookMessage">
+    <property name="wordWrap"><bool>true</bool></property>
+    <property name="textFormat"><enum>Qt::PlainText</enum></property>
+   </widget></item>
+   <item><layout class="QHBoxLayout" name="buttons">
+    <item><widget class="QPushButton" name="retryCategories">
+     <property name="text"><string>重试加载类别</string></property>
+     <property name="autoDefault"><bool>false</bool></property>
+    </widget></item>
+    <item><spacer name="gap"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>8</width><height>1</height></size></property></spacer></item>
+    <item><widget class="QPushButton" name="cancelBookForm">
+     <property name="text"><string>取消</string></property>
+     <property name="autoDefault"><bool>false</bool></property>
+    </widget></item>
+    <item><widget class="QPushButton" name="saveBookForm">
+     <property name="text"><string>保存</string></property>
+     <property name="default"><bool>true</bool></property>
+    </widget></item>
+   </layout></item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
