@@ -90,7 +90,8 @@ def source(snapshot):
 
 def expected(args):
     content = source(args.commit)
-    verify = json.loads((ROOT / "docs/06_testing/evidence/r5/report/report_audit.json").read_text("utf-8-sig"))
+    audit_path = "docs/06_testing/evidence/r5/report/report_audit.json"
+    verify = json.loads(subprocess.check_output(["git", "show", args.commit + ":" + audit_path], cwd=ROOT))
     for ext in ("pdf", "docx"):
         name = TITLE + "." + ext
         data = (args.report / name).read_bytes()
@@ -137,7 +138,22 @@ def check_entry(name, data):
                 "Review sensitive material in " + name)
 
 
+def named_archive(args):
+    if not args.member_file:
+        return None
+    require(args.member_file.is_file() and args.member_file.name.endswith(".local.json"),
+            "Select the local, untracked course profile")
+    fields = json.loads(args.member_file.read_text(encoding="utf-8-sig"))
+    components = [fields["class_name"], fields["student_id"], fields["name"], "组"]
+    require(all(isinstance(s, str) and re.fullmatch(r"[A-Za-z0-9\u3400-\u9fff ·.（）()\-]{1,42}", s)
+                and s == s.strip(" .") for s in components) and fields["student_id"].isdigit(),
+            "Invalid class, student number or member name")
+    return args.dest / ("_".join(components) + ".zip")
+
+
 def build(args, content):
+    named = named_archive(args)
+    require(named is None or not named.exists(), "An archive already exists under the course name")
     folder = args.dest / NAME
     archive = folder.with_suffix(".zip")
     require(not folder.exists() and not archive.exists(), "Choose an unused output location")
@@ -152,6 +168,12 @@ def build(args, content):
             info.external_attr = 0o100644 << 16
             z.writestr(info, data, compress_type=ZIP_STORED if name.endswith(".xz") else ZIP_DEFLATED,
                        compresslevel=6)
+    if named:
+        try:
+            with named.open("xb") as out:
+                out.write(archive.read_bytes())
+        except OSError:
+            raise ValueError("Cannot create the separate course archive") from None
 
 
 def verify(args, content):
@@ -172,6 +194,11 @@ def verify(args, content):
             require(files(root) == set(content) and all((root / n).read_bytes() == b for n, b in content.items()),
                     "Extracted contents differ from the snapshot")
             print("PASS fresh extraction, every file compared byte-for-byte")
+    named = named_archive(args)
+    if named:
+        require(named.is_file() and named.read_bytes() == archive.read_bytes(),
+                "Course ZIP differs from the tested package")
+        print("PASS matching single-member course filename and ZIP contents, private fields withheld")
     print("PASS allowlist, configuration, no developer profiles, DOCX XML, original report and backup hashes")
     print("PASS ZIP CRC, unique names, full contents and manifest", len(content), "files",
           sum(map(len, content.values())), "uncompressed bytes")
@@ -187,6 +214,7 @@ if __name__ == "__main__":
         cli.add_argument("--" + flag, type=Path, required=True)
     cli.add_argument("--commit", required=True)
     cli.add_argument("--extract", type=Path)
+    cli.add_argument("--member-file", type=Path, help="Optional private profile for the separate course ZIP")
     cli.add_argument("--verify-only", action="store_true")
     options = cli.parse_args()
     items = expected(options)
