@@ -108,7 +108,7 @@ SQL 语句使用参数占位符，按类型绑定整数、宽字符串和时间�
 
 **25. 凭据如何保存和迁移？**
 
-[密码模块](../../src/server/auth/password_hasher.cpp)通过 libsodium 生成带独立盐和成本的 Argon2id 编码。登录时验证编码。正式备份包含虚构账户的认证数据，演示卡离线交接。恢复机无需原开发用户的 DPAPI 文件。见[演示账户生成](../../tools/release_database/credentials.ps1)。
+[密码模块](../../src/server/auth/password_hasher.cpp)通过 libsodium 生成带独立盐和成本的 Argon2id 编码。登录时验证编码。正式备份包含虚构账户的认证数据，登录所用的三个演示账户见课程材料根目录 `00_演示账户及密码.txt`。它们只用于本次离线演示。恢复机无需原开发用户的 DPAPI 文件。见[演示账户生成](../../tools/release_database/credentials.ps1)。
 
 **26. Token 的生命周期是什么？**
 

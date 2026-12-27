@@ -1,7 +1,11 @@
 #requires -Version 7.0
-# Check the exact archive without printing secrets or writing a second cleartext copy.
-[CmdletBinding()]
-param([Parameter(Mandatory)][string]$Archive,[string]$Python='python')
+# Never put private values on a command line or in a verification log.
+[CmdletBinding(DefaultParameterSetName='Archive')]
+param(
+    [Parameter(Mandatory,ParameterSetName='Archive')][string]$Archive,
+    [Parameter(Mandatory,ParameterSetName='Candidate')][string]$Candidate,
+    [string]$Python='python'
+)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 . (Join-Path $root 'tools/release_database/credentials.ps1')
@@ -20,9 +24,11 @@ try {
     $demos=Get-LibraryDemoAccounts $protected
     $lines=[IO.File]::ReadAllLines($card,[Text.Encoding]::UTF8)
     if ($lines.Length -ne 5) {throw 'Invalid demonstration card'}
-    foreach ($name in $demos.Keys) {
+    if ($demos.Count -ne 3) {throw 'Unexpected demonstration accounts'}
+    foreach ($name in 'librarian','20260001','20260002') {
         $entry=$demos[$name].GetNetworkCredential().Password
-        if (@($lines | Where-Object {$_.StartsWith("$name / ") -and $_.EndsWith(" / $entry")}).Count -ne 1) {
+        if (@($lines | Where-Object {$_.StartsWith("$name / ",[StringComparison]::Ordinal) -and
+            $_.EndsWith(" / $entry",[StringComparison]::Ordinal)}).Count -ne 1) {
             throw 'Demonstration card is not paired with the sealed credentials'
         }
         $private.Add($entry)
@@ -36,7 +42,14 @@ try {
         }
     }
     $exe=(Get-Command $Python -CommandType Application | Select-Object -First 1).Source
-    $arguments=@('-I','-B',(Join-Path $PSScriptRoot 'release_privacy.py'),(Resolve-Path -LiteralPath $Archive).Path)
+    if ($PSCmdlet.ParameterSetName -eq 'Candidate') {
+        $scriptFile='check_course_access.py'
+        $target=$Candidate
+    } else {
+        $scriptFile='release_privacy.py'
+        $target=$Archive
+    }
+    $arguments=@('-I','-B',(Join-Path $PSScriptRoot $scriptFile),(Resolve-Path -LiteralPath $target).Path)
     $code=Invoke-LibraryPrivateProcess $exe $arguments (ConvertTo-Json -InputObject $private.ToArray() -Compress)
     if ($code -ne 0) {throw 'Private value comparison failed'}
     Write-Output 'PASS two owner-only ACLs, demonstration card pairs with all three sealed course accounts'

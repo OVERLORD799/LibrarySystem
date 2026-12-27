@@ -1,6 +1,12 @@
 # 项目进度与阶段记录
 
-**R5 · 本机发布候选待最后审查。** [交付报告](../06_testing/round5_verification.md) · [发布看板](release_swarm_board.md) · [清单和指纹](../07_delivery/release_manifest.md)
+**R5.1 · 演示账户交付待复核。** [十五项验收](../06_testing/round5_1_verification.md) · [当前目录清单](../07_delivery/release_manifest.md)
+
+## R5.1 · 2026-12-27
+
+- 更新实名候选目录的两份文本、使用说明首页和 SHA-256 清单，三个演示身份均已在既有恢复库完成登录、查询和注销。保留原始 R5 ZIP、报告、备份和程序。本轮未制作压缩包。
+
+**以下保留 R5 初次验收时的结果。** [交付报告](../06_testing/round5_verification.md) · [发布看板](release_swarm_board.md) · [清单和指纹](../07_delivery/release_manifest.md)
 
 ## R5 · 2026-12-27
 

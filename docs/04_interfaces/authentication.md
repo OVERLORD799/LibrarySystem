@@ -9,7 +9,7 @@ R2-B 建立、R4 沿用的认证机制对应 FR-001、FR-007、FR-008、BR-001�
 - [AuthService.initializePreset / initializeSample](../../src/server/auth/auth_service.cpp) 校验资格、启用状态及摘要空值，事务外计算密码哈希。[SqlAuthStore](../../src/server/auth/sql_auth_store.cpp) 在 READ COMMITTED 单连接事务内绑定摘要和 ID，再次限定环境、身份、未启用和无摘要。采用 UPDLOCK、HOLDLOCK，以受影响行数为依据。只允许一行成功，未提交时由 RAII 尝试回滚。
 - 本机退出码 0 表示确认已提交，2 表示未能读取有效输入、参数或启动错误，5 表示未写入，常见于重复或并发激活，6 表示拒绝或数据库失败。7 表示提交结果未知，保留原私有凭据，先查账户状态并用原凭据验证，禁止直接重置。每个账户各一笔事务。
 
-正式库不开放样例激活。受控[首次安装](../../tools/release_database/install.ps1)在落库前用相同成本的 libsodium Argon2id 处理独立的随机演示密码，凭据与 Dev、测试环境隔离，Windows 集成身份负责连接数据库。程序通过备份中的编码验证演示账户，教师无需任何开发者私有文件。三份演示口令用单独的离线卡交接，不进入 ZIP 或版本库。[新库并发与重放记录](../06_testing/evidence/r5/fresh.txt)和[恢复后登录](../06_testing/evidence/r5/database/service.txt)分别取证。
+正式库不开放样例激活。受控[首次安装](../../tools/release_database/install.ps1)在落库前用相同成本的 libsodium Argon2id 处理独立的随机演示密码，凭据与 Dev、测试环境隔离，Windows 集成身份负责连接数据库。程序通过备份中的编码验证演示账户，教师无需任何开发者私有文件。R5.1 允许三个虚构演示账户的密码仅出现在[交付清单](../07_delivery/release_manifest.md)指定的两份根目录文本和使用说明首页，限离线课程评阅。私有源卡、DPAPI 文件留在制作机，凭据不进 Git、配置或日志。[新库并发与重放记录](../06_testing/evidence/r5/fresh.txt)和[恢复后登录](../06_testing/evidence/r5/database/service.txt)分别取证。
 
 ## 2. 验证密码
 

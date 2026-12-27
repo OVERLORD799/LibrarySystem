@@ -2,20 +2,20 @@
 
 山东大学《数据库应用技术》课程大作业。教材第 10 章仅作参考，项目范围以[课程考核说明](数据库应用技术大作业考核说明%281%29.pptx)为准。
 
-**R5 · 课程候选版**　[交付报告与四十项验收](docs/06_testing/round5_verification.md) · [交付清单](docs/07_delivery/release_manifest.md) · [协作看板](docs/05_workflows/release_swarm_board.md) · [审查和复验](docs/06_testing/release_defects.md) · [八分钟演示](docs/07_delivery/demonstration_guide.md)
+**R5.1 · 课程候选目录**　[演示账户与十五项验收](docs/06_testing/round5_1_verification.md) · [R5 交付报告与四十项验收](docs/06_testing/round5_verification.md) · [交付清单](docs/07_delivery/release_manifest.md) · [协作看板](docs/05_workflows/release_swarm_board.md) · [审查和复验](docs/06_testing/release_defects.md) · [八分钟演示](docs/07_delivery/demonstration_guide.md)
 
 ## 运行课程版
 
-本机已核验的交付目录是 `delivery/named/LibrarySystem_R5_Candidate/`。同级单人组命名的 ZIP 与英文名 ZIP 内容相同。`delivery/` 上一层试制版仅用于存档。报告、备份、程序与个人资料均独立于 Git。请从 ZIP 完整解压到**另一个目录**再操作，保留交付原件和原始演示库。
+本机已核验的交付目录是 `delivery/named/LibrarySystem_R5_Candidate/`。请先打开根目录的 **00_演示账户及密码.txt**。三组课程登录资料也在 `请先阅读.txt` 开头和《程序使用说明》首页。请仅向课程评阅人提供，勿投屏、提交到 Git 或写入日志。两份 R5 ZIP 仅供追溯，不含此次更新。运行演示前先把当前目录完整复制到独立位置，保留原件和原始演示库。
 
 1. 准备 Windows x64、SQL Server 2022 Express、ODBC Driver 18 x64。自动恢复限定本机 `.\SQLEXPRESS` 的默认服务身份。日常运行使用有业务库权限的 Windows 账户，不要求开发工具。
-2. 制作机已有 `LibrarySystem`，演示写入请先恢复到未使用的新库。在解压后的 `02_数据库备份` 目录打开 Windows PowerShell，执行下面的命令。首次部署到没有同名库的新电脑，可省略 `-Database` 参数，默认恢复为 `LibrarySystem`。
+2. 制作机已有 `LibrarySystem`，演示写入请先恢复到未使用的新库。在演示副本的 `02_数据库备份` 目录打开 Windows PowerShell，执行下面的命令。首次部署到没有同名库的新电脑，可省略 `-Database` 参数，默认恢复为 `LibrarySystem`。
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\restore_course.ps1 -Database LibrarySystem_R5_QA_Demo01
 ```
 
-3. 在解压副本的 `03_程序/可运行程序/config/server.json` 将 `database.name` 设为刚恢复的数据库名。双击同一程序目录下的 `启动程序.bat`。服务默认只监听 `127.0.0.1:18080`。管理员 `librarian`、可借读者 `20260001`、满额读者 `20260002` 使用独立交接的离线演示卡。切勿把卡与程序一起分发。
+3. 在演示副本的 `03_程序/可运行程序/config/server.json` 将 `database.name` 设为刚恢复的数据库名。双击同一程序目录下的 `启动程序.bat`。服务默认只监听 `127.0.0.1:18080`。建议先用管理员 `librarian` 查看图书和读者，再用 `20260001` 体验借还、`20260002` 验证额度上限。
 4. 退出登录、关闭客户端，再双击 `停止服务.bat`。见[部署指南](docs/07_delivery/deployment_guide.md)、[数据库恢复与故障处理](docs/07_delivery/database_restore_guide.md)、[答辩问题](docs/07_delivery/defense_questions.md)、[源码阅读](docs/07_delivery/source_learning_guide.md)。
 
 ## 本机开发版
@@ -93,7 +93,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\restore_course.ps1 -Da
 | 2. 架构与系统功能设计 | 分层职责、模块边界和方案选择 | 已确定三层职责和四个业务模块 |
 | 3. 数据库、接口与流程设计 | 数据库四部分设计、接口约定和关键事务 | 认证库 38 列，36 项 HTTP 操作和 12 张 Mermaid 图 |
 | 4. 实现与联调 | 业务程序、数据库、连接配置与联调记录 | 36 项 HTTP 操作及两种角色的实际页面，独立验收覆盖 A 至 H |
-| 5. 测试与课程交付 | 验收记录、最终文档、备份恢复验证与提交包 | 30 页正式报告、实备实恢、部署程序与 ZIP 已复验。实际 RAR 和课程提交仍待办理 |
+| 5. 测试与课程交付 | 验收记录、最终文档、备份恢复验证与提交包 | 30 页正式报告、实备实恢、部署程序与 R5.1 目录已复验。实际 RAR 和课程提交仍待办理 |
 
 ## 设计文档索引
 
@@ -125,7 +125,9 @@ python -B tests/check_git.py --release
 python -B tests/check_release.py
 ```
 
+当前目录和历史 ZIP 的校验入口分开，见[清单及复验命令](docs/07_delivery/release_manifest.md)。
+
 ## 提交前复核
 
 1. 负责人在 `integration/release` 审查[技术验收](docs/06_testing/round5_verification.md)、[独立评分风险](docs/06_testing/course_scoring_review.md)、报告第 1、3 页和[原 80 项用例补证表](docs/06_testing/release_cases.md)。`main` 保留本地 `v1.0.0`，不推送。
-2. 本机没有可用 RAR 创建工具。取得工具后，按单人组规则制作真正的 RAR，重新解压对照清单，单独交接演示卡。请核实本学期提交时间和渠道，PPT 第 8 页的截止时间未注明年份。未代发邮件或提交。
+2. 本机没有可用 RAR 创建工具。取得工具后，从已核验的 R5.1 目录按单人组规则制作真正的 RAR，重新解压并按新版目录核验。请核实本学期提交时间和渠道，PPT 第 8 页的截止时间未注明年份。未代发邮件或提交。

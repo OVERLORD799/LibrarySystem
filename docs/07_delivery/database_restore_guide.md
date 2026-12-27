@@ -28,7 +28,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\restore_course.ps1 -Da
 
 初始可借 50 册。《呐喊》三册均可借，《围城》两册均借出。备份制作时一笔在借已逾期。程序按当前 UTC 计算逾期，未来恢复时逾期数可能发生变化。归还和撤销后历史仍会保留。
 
-服务端外部 JSON 的 `database.server` 填本机实例，`database.name` 与实际恢复的库名一致。默认目标为 `LibrarySystem`。先启动服务端，再用客户端登录。独立交接的离线演示卡提供三个账户的密码。
+服务端外部 JSON 的 `database.server` 填本机实例，`database.name` 与实际恢复的库名一致。默认目标为 `LibrarySystem`。先启动服务端，再用客户端登录。在根目录 `00_演示账户及密码.txt` 查看三个账户。`请先阅读.txt` 开头和《程序使用说明》首页也有同一组登录资料。
 
 | 登录名 | 用途 |
 | --- | --- |
@@ -36,7 +36,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\restore_course.ps1 -Da
 | 20260001 | 普通读者，初始在借 0 册，上限 5 册，借期 30 天 |
 | 20260002 | 满额读者，初始在借 3 册，上限 3 册，借期 14 天 |
 
-程序通过恢复库中的 Argon2id 编码验证密码。教师在其他 Windows 账户下恢复后使用同一演示卡即可，无需开发者的凭据文件。不要在此库运行开发账户初始化。请单独交接演示卡，避免将其压入课程包或存入源代码仓库。
+程序通过恢复库中的 Argon2id 编码验证密码。教师在其他 Windows 账户下恢复后使用同一演示卡即可，无需开发者的凭据文件。不要在此库运行开发账户初始化。仅供课程离线演示。请勿把口令写入配置、源码或日志。
 
 ## 3　独立复验与故障处理
 
@@ -51,7 +51,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\restore_course.ps1 -Da
 | SQL 版本或文件不匹配 | 核实为 2022 Express 及该课程单一完整备份。旧版本无法直接恢复该备份 |
 | 结构或业务检查失败 | 保留新库和备份，记录错误编号。只有初始未写入的演示数据符合脚本的严格行数要求 |
 | 恢复成功却无法启动 | 检查 ODBC Driver 18、服务端配置的实例与库名、运行账户的数据库权限及回环端口 |
-| 登录失败 | 确认使用对应备份的演示卡，并检查服务端是否指向了开发库或其他副本 |
+| 登录失败 | 确认从本批 `00_演示账户及密码.txt` 复制密码，未带入空格或换行，并检查服务端是否指向了开发库或其他副本 |
 
 ## 4　制作方复现
 
@@ -64,6 +64,6 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\release_database
 
 安装器检查新库名与私有文件，先用项目锁定的 libsodium 产生各自独立的随机凭据及 Argon2id 编码，三份演示凭据仅在本机以当前用户 DPAPI 加密保存。用新建库的 GUID 绑定当前 SQL 会话，单个外层事务内执行 `01_schema.sql` 和 `06_course.sql`，预置管理员并激活，建立读者和账户，写入演示数据，复核后提交。结构标记为 `round2b`，发布标记为 `course-r5`。开发和测试初始化入口继续限制原有样例身份。建库本身在事务外，失败时须保留可能已创建的库和私有文件，由负责人核实。脚本不会自动删除、重建或覆盖。
 
-制作方按需在受控环境运行 `export_card.ps1 -CredentialFile .\secrets\r5_demo.dpapi -ExportPrivateCard`。新建的 `secrets/r5_demo_card.secret` 仅当前用户可读，含三份演示明文，仅限受控离线交接。重复导出会停止。其他读者的随机凭据不留存。每次全新制作的随机盐、密码、时间和备份校验值均不同，应使用本次生成的备份、校验值和演示卡配套验证。
+制作方按需在受控环境运行 `export_card.ps1 -CredentialFile .\secrets\r5_demo.dpapi -ExportPrivateCard`。新建的 `secrets/r5_demo_card.secret` 仅当前用户可读。R5.1 直接读取已有的私有源卡，按[清单](release_manifest.md)生成三份含演示口令的交付文档。源卡本身和 DPAPI 文件留在制作机。重复导出会停止。其他读者的随机凭据不留存。每次全新制作的随机盐、密码、时间和备份校验值均不同，应使用本次生成的备份、校验值和演示卡配套验证。
 
 备份为单一 `FULL`、`COPY_ONLY`、`CHECKSUM`，兼容级别 160。逻辑数据文件 `LibrarySystem` 与日志文件 `LibrarySystem_log` 初始各 8 MiB。该格式包含数据库里演示账户的密码编码，以及 SQL Server 原生的实例名与执行登录名元数据。不要修改二进制内容。仅将完整备份交给获授权的课程评阅人。

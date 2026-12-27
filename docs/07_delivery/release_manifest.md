@@ -1,6 +1,31 @@
 # LibrarySystem 课程交付物清单
 
-**核对日期为 2026 年 12 月 27 日。** 只使用项目根目录下的 `delivery/named/`。同层实名 ZIP 使用单人组课程文件名，另保留一份字节相同的 `LibrarySystem_R5_Candidate.zip` 作为复核入口。解压后的顶层名称为 `LibrarySystem_R5_Candidate`。不要提交两份。上一级试制品及内部测试材料仅供追溯。
+**当前版本为 R5.1，核对日期为 2026 年 12 月 27 日。** 后续归档使用 `delivery/named/LibrarySystem_R5_Candidate/` 整个目录。两份同级 ZIP 是 R5 历史原件，均不包含新版账户说明，勿覆盖到当前目录。仅供授权的课程评阅人离线使用。
+
+## R5.1 当前候选目录
+
+共 **199 个文件、100,571,078 字节**。`SHA256SUMS.txt` 按相对路径列出其余 198 个文件。对照 R5 历史 ZIP，195 个文件的内容不变，包含设计报告两个版本、数据库备份、恢复说明、程序、运行库及全部包内源码。[十五项验收与脱敏预览](../06_testing/round5_1_verification.md)记录验证方法。
+
+| 变化 | 相对路径 | 字节数 | SHA-256 |
+| --- | --- | ---: | --- |
+| 新增 | `00_演示账户及密码.txt` | 1,137 | `0ca8855c3336ae50159b921c8aa5a67044aaa5cb75987bb559be7ea7d9742edc` |
+| 更新 | `请先阅读.txt` | 2,161 | `6845e6d7b3885c37c5f3ff28aa934de7060fe4a4ad7904c4708dd13187a3572a` |
+| 更新 | `03_程序/程序使用说明.pdf` | 603,379 | `c1c3ff72448be5f4cb1440251fc270a87da7f97403921e113f6433fe96ec3f36` |
+| 重算 | `SHA256SUMS.txt` | 23,812 | `aada9486be28871d41323b00fc7c857f4a981461809596c848c465fdfc2dda00` |
+
+仅两份根目录文本和使用说明首页可显示 `librarian`、`20260001`、`20260002` 的对应演示口令，每个位置每组一次。`secrets/r5_demo_card.secret` 仅是制作机输入，源卡、DPAPI 文件及真实开发和测试凭据均不随包交付。请勿将密码复制到 Git、聊天、截图或日志中。
+
+## 当前目录复核
+
+在制作机的工程根目录打开 PowerShell 7。使用本机文档环境中的 Python 3.12、ReportLab 4.4.9、pypdf 6.10.0、pdfplumber 0.11.9、pypdfium2 5.14.0，保留原 Windows 字体和本机受保护凭据。`release_privacy.ps1` 校验目录内容、明文范围和清单。`course_login.py` 从 PDF 原样选取三组登录信息，启动包内服务端，只在已有的 `LibrarySystem_R5_Screenshots` 恢复副本上登录、查询及注销。该命令需要 sqlcmd，前后各核对正式库和恢复库的七表内容。
+
+```powershell
+$docPy = "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
+./tests/release_privacy.ps1 -Candidate delivery/named/LibrarySystem_R5_Candidate -Python $docPy
+& $docPy -I -B tests/course_login.py
+```
+
+[生成脚本](../../tools/course_access.py)从已核验的历史 ZIP 和私有源卡在内存中生成文档。`--apply` 仅接受原封不动的 R5 目录，拒绝覆盖已更新的 R5.1。当前目录已制作完成，日常复核只运行上面的只读检查。制作过程不改账户，不重新导出凭据。
 
 ## 版本和边界
 
@@ -13,9 +38,9 @@
 | 数据库 | SQL Server 2022 Express 16.0.1000.6，兼容级别 160。库 `LibrarySystem`，结构 round2b，演示标记 course-r5 |
 | 运行条件 | 本机 SQL Server、Windows 集成身份与 64 位 ODBC Driver 18。自动恢复限定 `.\SQLEXPRESS` 和默认服务身份。普通运行不需要 SDK |
 
-## 三类材料
+## R5 历史 ZIP 基线
 
-解压共 **198 个文件、100,411,220 字节**，其中 SHA256SUMS.txt 按相对路径记录其余 197 个文件。下面是主要文件的独立摘要，完整目录和两份 ZIP 经逐项比对。
+解压共 **198 个文件、100,411,220 字节**，其中 SHA256SUMS.txt 按相对路径记录其余 197 个文件。以下十项仅用于复验历史 ZIP，其中的旧使用说明和清单摘要不适用于 R5.1。
 
 | 位于顶层的项目 | 文件数 | 核对内容 |
 | --- | ---: | --- |
@@ -39,33 +64,20 @@
 | `03_程序/程序使用说明.pdf` | 445,584 | `a8823e05c40aa6b17ec8d17eae6ce79df1baf51142e26b89015a89ef8b37468f` |
 | `SHA256SUMS.txt` | 23,717 | `eadf09f5d8f5d95d7dc23cfe7b4aba6c8bb604bc8de662c42c0d3e6110b9b1c6` |
 
-## 复核步骤
+## R5 历史验收复核
 
-在原工程根目录执行。第一条只使用 Python 标准库及 Git，检查测试记录和压缩包。第二条读取各工作树的冻结原件、受保护的本地单人组设置，核对发布白名单、实名文件名、目录、两份 ZIP、报告、程序、备份和摘要。默认不要移除 `--verify-only`。如需在原机另行复现，改用尚未存在的 `--dest`，再去掉此开关。新生成的包要重新验证。
+保留[原始交付报告](../06_testing/round5_verification.md)与两份历史 ZIP。以下命令核对压缩包指纹、CRC、原文件清单和历史验收记录，并对历史包继续执行零明文检查。历史 `--extracted` 参数仅适用于原 R5 ZIP 的未修改解压副本。
 
 ```powershell
 python -B tests/check_release.py --archive delivery/named/LibrarySystem_R5_Candidate.zip
-python -X utf8 -B tools/release/package.py --dest delivery/named --backup ../library_system_r5_database/build/r5/backup/LibrarySystem.bak --program build/r5/final_program --manuals build/r5/manuals --report ../library_system_r5_report/build/r5/release04/pass2 --member-file build/r5/member.local.json --commit e8edf55f2fe26f214fa16db9bbdfc20078289738 --verify-only
+./tests/release_privacy.ps1 -Archive delivery/named/LibrarySystem_R5_Candidate.zip -Python $docPy
 ```
 
-采用带 pypdf 的 Python 和 PowerShell 7 时，可运行下列检查。隐私脚本只向子进程的私有输入管道交接需要比对的值。数据库检查还要求本机制作用过的隔离数据库及 msdb 历史。它在独立激活演练库中验证四次受保护的脚本重放，显式回滚。正式库与恢复库仅检查。
-
-```powershell
-./tests/release_privacy.ps1 -Archive delivery/named/LibrarySystem_R5_Candidate.zip -Python python
-./tests/release_postflight.ps1
-```
-
-- [源码构建与部署](deployment_guide.md) · [数据库与演示卡](database_restore_guide.md) · [报告生成](../../tools/course_report/README.md) · [打包工具](../../tools/release/package.py) · [两份手册生成](../../tools/release/manuals.py)
+- [源码构建与部署](deployment_guide.md) · [数据库与演示卡](database_restore_guide.md) · [报告生成](../../tools/course_report/README.md) · [R5 打包工具](../../tools/release/package.py) · [R5 原始手册生成](../../tools/release/manuals.py)
 - [解压、口令检查、部署和实窗](../06_testing/evidence/r5/candidate.txt) · [源码重建](../06_testing/evidence/r5/rebuild.txt) · [恢复复核](../06_testing/evidence/r5/recovery.txt) · [独立审计](../06_testing/evidence/r5/qa/named/results.md)
 
 ## 单独保管与最终归档
 
 1. 源库、八个恢复副本、开发库、分支、构建缓存、评分及调试记录保留在制作环境。包中只有一份正式备份。数据库备份头含 SQL Server 写入的实例名称与 Windows 登录身份，演示账户含必要的密码验证信息。正式报告及压缩包名含获准使用的单人组信息。仅向获授权的课程评阅人交付。
-2. 离线卡 `secrets/r5_demo_card.secret` 含演示口令，单独交接。不要将卡、DPAPI 文件或本机的私有分组资料放入压缩包。原厂 Qt 二进制中有供应商构建标记，已对照 SDK 逐字节核对。
-3. 本机未找到可创建 RAR 的程序。课程最终归档需用真正的 RAR 工具压缩已核验的顶层目录，沿用单人组文件名。不要改 ZIP 扩展名。另行解压后逐项核对本表清单和 SHA256SUMS.txt，重算新压缩包摘要，再由负责人确认提交时间和接收方式。尚未向外发送。
-
-从 ZIP 或后续的 RAR 解压至全新目录后，可用以下命令将全部 198 个文件直接与原已验证的 ZIP 对照。将 `--extracted` 后的路径换成实际解压目录。不要先编辑其中的配置。这里验证文件集合和字节内容，RAR 格式本身仍需用归档工具核对。
-
-```powershell
-python -B tests/check_release.py --archive delivery/named/LibrarySystem_R5_Candidate.zip --extracted delivery/named/LibrarySystem_R5_Candidate
-```
+2. 本轮仅更新候选目录，未制作 RAR。负责人复核后，用真正的 RAR 工具将整个 R5.1 顶层目录按单人组命名规则归档。保留原扩展名和目录结构，不把外层的历史 ZIP 或制作机的私有输入打包。
+3. 将新归档解压到空目录。把上述 `-Candidate` 参数换成解压出的顶层目录后重新校验 199 个文件，另用归档工具测试 RAR 并记录压缩包摘要。在复验前不要编辑副本的程序配置。未发送或提交作业。

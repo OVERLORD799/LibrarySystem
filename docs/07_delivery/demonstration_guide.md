@@ -4,7 +4,7 @@
 
 ## 打开程序前
 
-按[恢复说明](database_restore_guide.md)在本机选择一个未使用的演示库名，例如 `LibrarySystem_R5_QA_Demo01`。修改解压副本的 `可运行程序/config/server.json`，确认数据库名指向这个副本。不要把验证过程中的数据写到制作方的正式库。确认[启动和停止入口](deployment_guide.md)均可用，演示卡另行保管，避免投影密码、私人路径和数据库连接明细。
+按[恢复说明](database_restore_guide.md)在本机选择一个未使用的演示库名，例如 `LibrarySystem_R5_QA_Demo01`。修改解压副本的 `可运行程序/config/server.json`，确认数据库名指向这个副本。不要把验证过程中的数据写到制作方的正式库。确认[启动和停止入口](deployment_guide.md)均可用。请在投影前查看根目录 `00_演示账户及密码.txt`，关掉两份账户文本和《程序使用说明》首页，避免投影密码、私人路径和数据库连接明细。
 
 ## 推荐现场顺序
 

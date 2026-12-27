@@ -1,0 +1,69 @@
+R5.1  本地复验摘录  2026-12-27
+基础提交 f6ad12c，目标 delivery/named/LibrarySystem_R5_Candidate/
+只保存测试汇总，明文密码、会话令牌和原始响应均不记录。
+
+[Windows 原生多行文本控件，依次为请先阅读和独立账户文件]
+PASS hidden Windows EDIT, 640x320, Microsoft YaHei 16px, lines 1-13 visible without wrapping, last baseline area at y=252px
+PASS hidden Windows EDIT, 640x320, Microsoft YaHei 16px, lines 1-13 visible without wrapping, last baseline area at y=252px
+
+[Poppler 逐页渲染，原图仅在内存中处理]
+PASS Poppler 144 dpi, 3 pages, glyphs present within password cells, pages 2 and 3 pixel-identical to R5
+PASS masked flat RGB preview saved after all three password areas were replaced in memory
+
+[PyMuPDF 按单元格选取文字与历史 ZIP 比对]
+PASS PyMuPDF row librarian one password run, one exact selection, bounds 132.0 12.0 pt
+PASS PyMuPDF row 20260001 one password run, one exact selection, bounds 132.0 12.0 pt
+PASS PyMuPDF row 20260002 one password run, one exact selection, bounds 132.0 12.0 pt
+PASS 2 R5 ZIPs, 198 entries each, CRC and original SHA-256 identical
+
+[tests/release/check_final.py 的 inspect_artifacts，实际候选目录]
+PASS packaged source files agree with revision after newline normalization: e8edf55f 151
+PASS readable PDFs: report 30, database 2, user guide 3 pages
+PASS 8/8 vendor Qt DLLs agree byte-for-byte with local SDK
+PASS targeted path and credential checks on 196 entries; 10 upstream Qt build path markers
+Checked 4 NUL-terminated PEM parser labels in byte-identical Qt6Network SDK library
+Backup and two upstream Qt source archives covered by file integrity check, separate from text scans
+
+[tests/course_login.py，现有恢复库及包内服务端]
+PASS existing LibrarySystem_R5_Screenshots full restore, 7 tables match LibrarySystem
+PASS librarian ADMIN login=200 read=200 borrowed=6 logout=200 revoked=401
+PASS 20260001 READER login=200 read=200 borrowed=0 logout=200 revoked=401
+PASS 20260002 READER login=200 read=200 borrowed=3 logout=200 revoked=401
+PASS isolated server stopped, 14 table fingerprints unchanged, no business writes
+
+[tests/release_privacy.ps1 -Candidate，限定例外]
+PASS 199 files, 198 SHA-256 entries, 195 original files identical, 3 changed and 1 added
+PASS two UTF-8 BOM texts, all accounts within 13 lines, PDF page 1, 6 exact untrimmed cells
+PASS 199 files, 14 XML parts, 35 PDF pages, 9 approved occurrences, no others
+PASS 18 development/test credentials excluded, 3 course values restricted to three exact locations
+PASS 7 in-memory negative probes rejected
+PASS working files, index, R5.1 Git objects and verification outputs contain no known credentials
+PASS two owner-only ACLs, demonstration card pairs with all three sealed course accounts
+
+[tests/release_privacy.ps1 -Archive，历史 ZIP 不允许明文]
+PASS ZIP members=198, XML parts=14, PDF pages=35, matches=0
+PASS no reused demonstration credentials, compared 3 course and 18 development/test values
+PASS two owner-only ACLs, demonstration card pairs with all three sealed course accounts
+
+[tests/check_release.py --archive，复核历史取证记录]
+R4 ledger unchanged, R5 outcomes {'PASS': 78, 'PARTIAL': 1, 'NOT RUN': 1}, 40 acceptance rows, 8 fixes
+6 isolated HTTP suites, 72 groups, 1227 requests, A-H and first-use tests matched
+23 independent cases, 36 successful routes, 140 requests, 6 GUI/SQL snapshots
+8 restores, 7 tables, 6 CTest runs, report 30 pages / 20 figures / 21 tables / 13 original Qt captures
+Verified archive SHA-256 and CRC for 198 entries, 197 file hashes
+R5 evidence cross-check PASS
+
+[tests/check_design.py --database LibrarySystem --fixture delivery --compare-database LibrarySystem_R5_Screenshots]
+DDL / ER / dictionary: 38 columns, 6 NO ACTION relationships
+DB-12: LibrarySystem metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Course data: {'Accounts': 11, 'BookCategories': 8, 'BookCopies': 56, 'Books': 24, 'Loans': 13, 'ReaderCategories': 3, 'Readers': 10} matched all reader accounts and physical copy states
+DB-12: LibrarySystem_R5_Screenshots metadata {'C': 15, 'D': 5, 'F': 6, 'PK': 7, 'TR': 1, 'U': 7, 'UQ': 4, 'V': 1} indexes 20 filtered 4
+Course data: {'Accounts': 11, 'BookCategories': 8, 'BookCopies': 56, 'Books': 24, 'Loans': 13, 'ReaderCategories': 3, 'Readers': 10} matched all reader accounts and physical copy states
+DB-12: the two databases have matching definitions: {'columns': 38, 'constraints': 20, 'index parts': 33, 'foreign keys': 6, 'modules': 2}
+Decisions: 22 P1=10. Trace links: 261 cases: {'PASS': 75, 'NOT RUN': 4, 'PARTIAL': 1}
+DOC-01: 48 Markdown files, 2133 local links/images, 31 unique requirements, 3 draw.io pages (XML/references)
+
+[历史证据、忽略规则和其他保护项]
+PASS 99 historical R5 evidence files, original acceptance and review records, application, DB and R5 packaging sources unchanged
+PASS no delivery or private source tracked, all four output paths and two private inputs ignored
+PASS 15 distinct R5.1 acceptance entries, AC-01 through AC-15
