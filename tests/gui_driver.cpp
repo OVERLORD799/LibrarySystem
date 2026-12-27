@@ -144,13 +144,20 @@ void Driver::fit(QWidget* w) {
     }
 }
 void Driver::capture(QWidget* w, const QString& name) {
+    // Finish processing queued input before checking privacy, then grab without yielding.
+    QTest::qWait(80);
+    if (w == login_) {
+        const auto identity = name_->text();
+        require(identity.isEmpty() || (name != "login" &&
+                (identity == "demo.admin" || identity == "0001" || identity == "读者乙")),
+                "unexpected account input before capture");
+    }
     require(password_->text().isEmpty(), "never capture a secret");
     for (auto* line : w->findChildren<QLineEdit*>()) {
         if (line->objectName() == "initialPassword" || line->echoMode() != QLineEdit::Normal) {
             require(line->text().isEmpty(), "credential field must be empty before capture");
         }
     }
-    QTest::qWait(80);
     const auto picture = w->grab();
     require(!picture.isNull() && picture.save(output_.filePath(name + ".png")), "capture failed");
     log("PNG " + name + QString(" %1x%2").arg(picture.width()).arg(picture.height()));
@@ -238,6 +245,7 @@ void Driver::formChecks() {
     require(login_->focusWidget() == password_, "tab to password");
     QTest::keyClick(password_, Qt::Key_Tab);
     require(login_->focusWidget() == submit_, "tab to submit");
+    require(name_->text().isEmpty() && password_->text().isEmpty(), "empty login fields required");
     click(submit_);
     expectMessage("请输入账号");
     log("PASS empty user");
@@ -303,6 +311,20 @@ int Driver::run() {
             }
         }
         require(glyphs == sample.text().size(), "Chinese glyph count");
+        if (mode_ == "capture_guard") {
+            require(name_->text().isEmpty(), "expected clean launch");
+            QTimer::singleShot(0, name_, [this] { enter(name_, "unexpected-input"); });
+            bool rejected = false;
+            try { capture(login_, "login"); }
+            catch (const std::runtime_error& failure) {
+                if (QString::fromLatin1(failure.what()) != "unexpected account input before capture") { throw; }
+                rejected = true;
+            }
+            require(rejected && name_->text() == "unexpected-input" && !output_.exists("login.png"),
+                    "nonempty login snapshot was not blocked");
+            log("PASS capture_guard");
+            return 0;
+        }
         capture(login_, "login");
         formChecks();
         if (mode_ == "transitions") {

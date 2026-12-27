@@ -82,6 +82,7 @@ def exercise_gui(run, *, shutdown_only=False):
     run.start()
     if shutdown_only:
         return
+    driver(run, "capture_guard")
     driver(run, "flow")
     for resolution in ((1366, 768), (1920, 1080)):
         for scale in (1.0, 1.25, 1.5):
