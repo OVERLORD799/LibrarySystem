@@ -1,0 +1,164 @@
+[auth/Release/http/4fbf4425e5/server_1.txt]
+Listening on http://127.0.0.1:58348/api/health
+HTTP GET /api/health 200
+HTTP GET /api/health 200
+HTTP GET /api/health 200
+HTTP GET /api/health 200
+HTTP GET /api/health 400
+HTTP GET /api/health 413
+HTTP GET /api/health 413
+HTTP GET /api/health 401
+HTTP GET /api/health 401
+HTTP GET /api/health 401
+HTTP GET /api/health 401
+HTTP GET /api/health 401
+ODBC op=2 SQLSTATE=HYT00 native=0
+HTTP GET /api/health 503
+HTTP GET /api/health 401
+HTTP GET /api/health 200
+
+[auth/Release/http/4fbf4425e5/server_2.txt]
+Listening on http://127.0.0.1:58348/api/health
+HTTP GET /api/health 200
+HTTP GET /api/health 401
+
+[auth/Release/http/4fbf4425e5/server_3.txt]
+Listening on http://127.0.0.1:58348/api/health
+ODBC op=1 SQLSTATE=28000 native=18456
+ODBC op=1 SQLSTATE=42000 native=4060
+HTTP GET /api/health 503
+ODBC op=1 SQLSTATE=28000 native=18456
+ODBC op=1 SQLSTATE=42000 native=4060
+HTTP GET /api/health 503
+ODBC op=1 SQLSTATE=28000 native=18456
+ODBC op=1 SQLSTATE=42000 native=4060
+
+[auth/Release/http/4fbf4425e5/server_4.txt]
+Clock mode 1
+Clock mode 2
+Clock mode 3
+Clock mode 0
+Clock mode 1
+Clock mode 2
+Clock mode 3
+Clock mode 7
+
+[auth/Release/http/4fbf4425e5/server_5.txt]
+Listening on http://127.0.0.1:58348/api/health
+HTTP GET /api/health 200
+
+[Books/Release/http_2f7607fb19/server_1.txt]
+Listening on http://127.0.0.1:53542/api/health
+HTTP GET /api/health 200
+ODBC op=2 SQLSTATE=23000 native=2627
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=23000 native=2627
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=23000 native=2601
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=23000 native=547
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=23000 native=547
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=23000 native=2601
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=23000 native=547
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=23000 native=547
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=42000 native=51634
+ODBC op=2 SQLSTATE=23000 native=547
+ODBC op=2 SQLSTATE=01000 native=3621
+
+[BusinessE2E/Release/http_3eb0cc259b/server_1.txt]
+Listening on http://127.0.0.1:54417/api/health
+HTTP GET /api/health 200
+ODBC op=2 SQLSTATE=23000 native=2627
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=23000 native=547
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=23000 native=547
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=23000 native=547
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=23000 native=547
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=23000 native=2601
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=HYT00 native=0
+
+[BusinessE2E/Release/http_3eb0cc259b/server_2.txt]
+Listening on http://127.0.0.1:54417/api/health
+ODBC op=1 SQLSTATE=28000 native=18456
+ODBC op=1 SQLSTATE=42000 native=4060
+HTTP GET /api/health 503
+ODBC op=1 SQLSTATE=28000 native=18456
+ODBC op=1 SQLSTATE=42000 native=4060
+HTTP GET /api/health 503
+ODBC op=1 SQLSTATE=28000 native=18456
+ODBC op=1 SQLSTATE=42000 native=4060
+
+[BusinessE2E/Release/http_3eb0cc259b/server_3.txt]
+Listening on http://127.0.0.1:54417/api/health
+HTTP GET /api/health 200
+
+[BusinessE2E/Release/review_6d24b15025/server_1.txt]
+Listening on http://127.0.0.1:64088/api/health
+HTTP GET /api/health 200
+HTTP GET /api/health 400
+HTTP GET /api/health 400
+HTTP GET /api/health 413
+HTTP GET /api/health 400
+HTTP GET /api/health 400
+HTTP GET /api/health 413
+HTTP GET /api/health 415
+ODBC op=2 SQLSTATE=23000 native=2627
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=23000 native=2627
+ODBC op=2 SQLSTATE=01000 native=3621
+
+[Loans/Release/http_5186df4817/server_1.txt]
+Listening on http://127.0.0.1:63453/api/health
+HTTP GET /api/health 200
+ODBC op=2 SQLSTATE=42000 native=51601
+ODBC op=2 SQLSTATE=42000 native=51602
+ODBC op=2 SQLSTATE=42000 native=51603
+
+[Loans/Release/http_5186df4817/server_2.txt]
+Loan UTC ms 1700000000123
+Loan UTC ms 1700000000123
+Loan UTC ms 1700001000123
+Loan UTC ms 1700001599123
+Loan UTC ms 1700002000123
+Loan UTC ms 1700002600123
+Loan UTC ms 1700003000123
+Loan UTC ms 1700003600124
+Loan UTC ms 1700004000123
+Loan UTC ms 1700004600122
+Loan UTC ms 1700004600124
+Loan UTC ms 1700005000123
+Loan UTC ms 1702597000122
+Loan UTC ms 1702597000123
+Loan UTC ms 1702597000124
+
+[Readers/Release/http_32e89e0486/server_1.txt]
+Listening on http://127.0.0.1:64503/api/health
+HTTP GET /api/health 200
+ODBC op=2 SQLSTATE=23000 native=2627
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=23000 native=2627
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=42000 native=51611
+ODBC op=2 SQLSTATE=23000 native=2627
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=23000 native=2627
+ODBC op=2 SQLSTATE=01000 native=3621
+ODBC op=2 SQLSTATE=23000 native=2627
+ODBC op=2 SQLSTATE=01000 native=3621
+HTTP GET /api/health 200
+HTTP GET /api/health 200
+HTTP GET /api/health 401
+HTTP GET /api/health 401
+ODBC op=2 SQLSTATE=42000 native=51613
+HTTP GET /api/health 200
+HTTP GET /api/health 200

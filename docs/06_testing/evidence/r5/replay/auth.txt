@@ -1,0 +1,24 @@
+Artifacts build/verification/swarm/auth/Release/http/4fbf4425e5
+NOT RUN local account activation/replay. Synthetic isolated identities already provisioned.
+PASS LibrarySystem_Test_R2B_Regression_R5Auth ADMIN=1 READER=2 disabled=2 hashes=3 length=98
+PASS API-03/07 login, account, authenticated health, logout and old token for all 3 identities
+PASS 400 invalid JSON, empty/type/Unicode limits, duplicate/extra identity and 415 MIME checks
+PASS API-04 disabled/unknown/wrong password identical; exact spaces and Unicode
+PASS API-06 missing, invalid, duplicate and unknown bearer rejected
+PASS Content-Length 16383/16384 accepted, all three reject 16385
+PASS chunked 16383/16384 accepted, all three reject 16385
+PASS early 413, no registration, catalog and bulk require a session
+PASS P2-02 login uniqueness and both rows rollback
+PASS API-05 observed and unobserved disable/enable invalidates all prior tokens
+PASS P2-02 rename and restore preserve password and ReaderID, revoke both generations
+PASS IT-12 observed ODBC lock timeout, protected 503, concurrent logout 200/401/401, no revival
+PASS 10 distinct logins serial ms=[425.1, 406.7, 380.5, 376.6, 372.0, 379.0] median=379.8 parallel4 ms=[409.2, 416.9, 407.3, 408.8] wall=417.4
+PASS ODBC connections released
+PASS IT-01 restart invalidates previous session
+PASS missing SQL database fails closed
+PASS E2E-H READER absolute expiry, two sessions, health/logout at 7199999/7200000/7200001 ms
+PASS test clock +7199999/+7200000/+7200001 ms, controlled 500
+PASS LibrarySystem_Test_R2B_Regression_R5Auth ADMIN=1 READER=2 disabled=2 hashes=3 length=98
+PASS unchanged loans, copies and inventory
+PASS sanitized server and test logs
+PASS groups=21 requests=160 checked=18 response schemas

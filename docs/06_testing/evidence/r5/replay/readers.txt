@@ -1,0 +1,16 @@
+Artifacts build/verification/swarm/Readers/Release/http_32e89e0486
+R5Readers R5Readers:7
+PASS RDR-01 all ten operations deny anonymous / reader sessions before accessing the target
+PASS RDR-02 rule type/range, UTF-16, whitespace, duplicate keys, media, payload and paging boundaries
+PASS RDR-03 category creation, rename, duplicate, missing, rules 1/32767, paging and SQL readback
+PASS RDR-04 untrusted fields, type, length, target and login conflicts before password derivation
+PASS RDR-05 injected SQL 51611 after both inserts, HTTP 500 and both rows absent
+PASS RDR-06 simultaneous registration requests for one number, one 201 / one 409, SQL 1:1
+PASS RDR-07 bound READER, untrimmed password, category reference, protected fields, rename rollback
+PASS RDR-08 ordinary edits preserve sessions, inactive can log in, Chinese/literal search and filters
+PASS RDR-09 ID and credential unchanged, old name and all three old sessions revoked, new name works
+PASS RDR-10 SQL 51613 after both deletes, HTTP 500, account/profile restored, session retained
+PASS RDR-11 two HTTP DELETEs observed in SQL LCK wait, 200/404, no orphan, session and login rejected
+PASS RDR-12 BORROWED, solely CANCELLED and solely RETURNED protected; category removal and final SQL links
+PASS groups=12 requests=171 response schemas=61
+Successful operations 13 createReader createReaderCategory deleteReader deleteReaderCategory getHealth getReader getReaderCategory listReaderCategories listReaders login logout updateReader updateReaderCategory
