@@ -1,6 +1,6 @@
 # 数据字典
 
-本表以本轮 SQL Server 测试库元数据核对，覆盖 `dbo` 下七张表的 37 列。PK 为主键，FK 为外键，UQ 为唯一约束。IDENTITY 从 1 开始每次递增 1，允许跳号。nvarchar 的长度单位为 UTF-16 码元，varchar 仅存书号、枚举和编码后的摘要。smallint 取值 1 至 32767，正数为业务要求，存储上限已由 P2-04 确认。服务端还需校验空白字符、长度和格式。
+本表以本轮 SQL Server 测试库元数据核对，覆盖 `dbo` 下七张表的 38 列。R2-A 对照库没有 AccountVersion，共 37 列。PK 为主键，FK 为外键，UQ 为唯一约束。IDENTITY 从 1 开始每次递增 1，允许跳号。nvarchar 的长度单位为 UTF-16 码元，varchar 仅存书号、枚举和编码后的摘要。smallint 取值 1 至 32767，正数为业务要求，存储上限已由 P2-04 确认。服务端还需校验空白字符、长度和格式。
 
 ## 1. BookCategories · 图书类别
 
@@ -56,8 +56,9 @@
 | LoginName | nvarchar(64) | 否 | — | UQ，统一登录名，非空白。新读者默认取建档时的 ReaderNumber，保留旧库登录名 |
 | RoleCode | varchar(6) | 否 | — | ADMIN 必须无 ReaderID，READER 必须绑定 ReaderID |
 | ReaderID | int | 是 | — | FK → Readers.ReaderID，非 NULL 唯一。每位读者在提交时必须有且仅有一个 READER 账户 |
-| PasswordHash | varchar(255) | 是 | — | 仅存编码后的口令加盐验证摘要（含算法、参数及盐）。启用时必填，样例账户均禁用且为 NULL，不经 API 返回 |
+| PasswordHash | varchar(255) | 是 | — | 仅存编码后的口令加盐验证摘要（含算法、参数及盐）。启用时必填，未激活账户禁用且为 NULL，开发与集成样例中各有三份 Argon2id 编码，不经 API 返回 |
 | IsEnabled | bit | 否 | 0 | 0 禁用，1 可登录。默认禁用。业务建档成功且已设置合法摘要才显式启用 |
+| AccountVersion | rowversion | 否 | SQL Server 自动生成 | 8 字节不透明版本，账户任何更新均变动。仅在服务端比对，不是时间，不经 API 返回 |
 
 ## 7. Loans · 借阅记录
 

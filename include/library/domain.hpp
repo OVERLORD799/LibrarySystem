@@ -21,7 +21,9 @@ enum class ErrorCode {
     invalidArgument, unauthenticated, forbidden, notFound, duplicate, inUse,
     readerInactive, noAvailableCopy, loanNotActive, cancellationWindowExpired,
     duplicateLoginName, borrowLimitReached, invalidBatch, batchSizeExceeded, payloadTooLarge,
-    unsupportedMediaType, internalError, databaseUnavailable, commitUnknown
+    unsupportedMediaType, internalError, databaseUnavailable, commitUnknown,
+    // 仅在业务层区分原因，对外均映射为同一 UNAUTHENTICATED。
+    badCredentials, accountDisabled
 };
 struct BatchIssue {
     int recordNumber;  // 请求中从 1 起的逻辑记录序号，不计算表头。

@@ -6,7 +6,7 @@ namespace {
 // 两条查询共用同一投影，条件只能从程序内的常量选择。绑定读者不存在时拒绝建立身份。
 constexpr wchar_t projection[] = LR"(
     SELECT a.AccountID,a.LoginName,a.RoleCode,r.ReaderID,a.IsEnabled,a.PasswordHash,
-           CONVERT(varchar(18),a.AccountVersion,1)
+           CONVERT(varchar(18),CONVERT(binary(8),a.AccountVersion),1)
     FROM dbo.Accounts AS a
     LEFT JOIN dbo.Readers AS r ON a.ReaderID=r.ReaderID
     WHERE )";

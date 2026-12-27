@@ -59,7 +59,7 @@ Connection::Connection(const DatabaseConfig& config) : timeout_(config.timeoutSe
     connection_.check(SQLSetConnectAttrW(connection_.get(), SQL_ATTR_LOGIN_TIMEOUT,
                                           attribute(timeout_), 0));
     auto settings = L"Driver={" + config.driver + L"};Server=" + config.server + L";Database="
-        + config.name + L";Trusted_Connection=Yes;Encrypt=Yes;TrustServerCertificate="
+        + config.name + L";APP=LibrarySystem.Server;Trusted_Connection=Yes;Encrypt=Yes;TrustServerCertificate="
         + (config.trustServerCertificate ? L"Yes;" : L"No;");
     connection_.check(SQLDriverConnectW(connection_.get(), nullptr, settings.data(), SQL_NTS,
                                          nullptr, 0, nullptr, SQL_DRIVER_NOPROMPT));

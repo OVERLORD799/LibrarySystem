@@ -44,7 +44,7 @@ BEGIN TRY
         (3,N'R003',N'测试读者丙'),(4,N'R004',N'测试读者丁');
     -- 仅测试关系，禁止假哈希。正常业务由 auth 处理初始密码，再原子写两表。
     INSERT dbo.Accounts (LoginName,RoleCode,ReaderID)
-        SELECT ReaderNumber,'READER',ReaderID FROM dbo.Readers;
+        SELECT ReaderNumber,'READER',ReaderID FROM dbo.Readers ORDER BY ReaderID;
 
     -- 虚构的借出时规则。LoanID 1 的读者后来改为本科生。时间为 UTC。
     INSERT dbo.Loans (ReaderID,CopyID,LoanStatus,BorrowedAt,ReturnedAt,CancelledAt,

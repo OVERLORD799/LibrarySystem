@@ -1,9 +1,23 @@
 -- 只读检查。可在 SSMS 中选择测试数据库后执行，也可使用 sqlcmd -b -f 65001。
 SET NOCOUNT ON;
-IF DB_NAME() NOT LIKE N'LibrarySystem[_]Test[_]%' OR NOT EXISTS (
-    SELECT 1 FROM sys.extended_properties WHERE class=0 AND name=N'LibrarySystemSchema'
-        AND CONVERT(nvarchar(32), value)=N'round2a')
+DECLARE @schema nvarchar(32)=(SELECT CONVERT(nvarchar(32),value)
+    FROM sys.extended_properties WHERE class=0 AND name=N'LibrarySystemSchema');
+DECLARE @fixture nvarchar(32)=(SELECT CONVERT(nvarchar(32),value)
+    FROM sys.extended_properties WHERE class=0 AND name=N'LibrarySystemFixture');
+IF DB_NAME() IN (N'LibrarySystem_Dev',N'LibrarySystem_Test_Integration')
+BEGIN
+    IF ISNULL(@schema,N'')<>N'round2b' OR ISNULL(@fixture,N'')<>
+       CASE DB_NAME() WHEN N'LibrarySystem_Dev' THEN N'round2b-dev' ELSE N'round2b-integration' END
+       OR ISNULL(COL_LENGTH(N'dbo.Accounts',N'AccountVersion'),0)<>8
+       THROW 51005, N'开发或集成库的认证结构不匹配。', 1;
+END
+ELSE IF DB_NAME() NOT LIKE N'LibrarySystem[_]Test[_]%' OR ISNULL(@schema,N'')<>N'round2a'
     THROW 51005, N'请核对测试库名称及架构版本。', 1;
+
+-- 历史差异只汇总。禁止依靠此只读检查修复旧资料或披露凭据。
+SELECT COUNT(*) AS LoginNumberDifferences FROM dbo.Accounts a
+    JOIN dbo.Readers r ON a.ReaderID=r.ReaderID
+    WHERE CONVERT(varbinary(128),a.LoginName)<>CONVERT(varbinary(128),r.ReaderNumber);
 
 DECLARE @counts TABLE (TableName sysname, NumRows int);
 INSERT @counts
