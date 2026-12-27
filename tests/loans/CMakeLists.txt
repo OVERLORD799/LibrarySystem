@@ -1,0 +1,11 @@
+if(TARGET loans_service)
+    add_executable(loan_service_test loan_service_test.cpp)
+    target_link_libraries(loan_service_test PRIVATE loans_service)
+    foreach(group IN ITEMS permissions borrow closing recovery)
+        add_test(NAME loans_${group} COMMAND loan_service_test ${group})
+    endforeach()
+
+    add_executable(loan_clock_server loan_clock_server.cpp)
+    target_link_libraries(loan_clock_server PRIVATE loans_http loans_store server_http auth_store server_infra)
+    library_deploy_sodium(loan_clock_server)
+endif()
