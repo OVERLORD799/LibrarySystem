@@ -9,6 +9,8 @@ import stat
 import tempfile
 from zipfile import ZipFile
 
+from member_checks import confirm_alias, load_member
+
 ROOT = Path(__file__).resolve().parents[2]
 NAME = 'LibrarySystem_R5_Candidate'
 PROGRAM = '03_程序/可运行程序'
@@ -23,6 +25,7 @@ def main():
     cli = argparse.ArgumentParser()
     cli.add_argument('archive', type=Path)
     cli.add_argument('expected')
+    cli.add_argument('--member-file',type=Path)
     cli.add_argument('--run', required=True, help='New ignored run name')
     args = cli.parse_args()
     require(re.fullmatch('[a-z0-9_]{1,30}',args.run), 'Bad run name')
@@ -30,6 +33,11 @@ def main():
     record.mkdir(parents=True,exist_ok=False)
     digest = sha256(args.archive.read_bytes()).hexdigest()
     require(digest == args.expected.lower(), 'Unapproved candidate')
+    target = 'LibrarySystem_R5_QA_Final'
+    if args.member_file:
+        confirm_alias(args.archive,load_member(args.member_file))
+        target = 'LibrarySystem_R5_QA_Named'
+        print('PASS named alias matches standard ZIP')
     print('ZIP SHA256', digest, 'bytes',args.archive.stat().st_size)
     tmp = Path(tempfile.mkdtemp(prefix='书库 QA ')).resolve()
     require(not tmp.is_relative_to(ROOT) and not tmp.is_relative_to(args.archive.resolve().parents[1]),
@@ -64,13 +72,13 @@ def main():
     data = json.loads(settings.read_text('utf-8-sig'))
     require(data['database']['name']=='LibrarySystem' and data['database']['server']==r'.\SQLEXPRESS' and
             data['database']['trustedConnection'] is True,'Wrong default candidate')
-    data['database']['name']='LibrarySystem_R5_QA_Final'
+    data['database']['name']=target
     with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as s:
         s.bind(('127.0.0.1',0))
         data['http']['port']=s.getsockname()[1]
     settings.write_text(json.dumps(data),encoding='utf-8')
     (record/'external.txt').write_text(str(tmp), encoding='utf-8')
-    print('PASS only the desktop copy reconfigured: DB=LibrarySystem_R5_QA_Final, loopback port', data['http']['port'])
+    print(f'PASS only the desktop copy reconfigured: DB={target}, loopback port', data['http']['port'])
 
 
 if __name__ == '__main__':

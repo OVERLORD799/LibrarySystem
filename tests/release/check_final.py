@@ -1,6 +1,8 @@
 """Post-run checks for the exact external extraction, using only the dedicated QA restore."""
 import argparse
+import json
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 import re
 import subprocess
@@ -9,18 +11,23 @@ from zipfile import ZipFile
 import pymupdf
 
 from audit_evidence import read, require
+from member_checks import BASELINE, check_delta, load_member
 from extract import NAME, PROGRAM, ROOT
 
 
-def inspect_artifacts(folder, project):
+def inspect_artifacts(folder, project, revision):
     source = folder / '03_程序/项目源代码'
     files = [p.relative_to(source) for p in source.rglob('*') if p.is_file() and p.name != '源代码构建说明.txt']
-    for rel in files:
-        require(read(source / rel)==read(project / rel),'Source mismatch')
-    for root in ('src','include'):
-        require(all(p.relative_to(project) in files for p in (project / root).rglob('*')
-                    if p.is_file() and p.name!='.gitkeep'), 'Incomplete application source')
-    print('PASS packaged source files agree with integration tree after newline normalization:',len(files))
+    content = subprocess.check_output(['git','archive','--format=zip',revision,'--',
+                                       *[f.as_posix() for f in files],'src','include'],cwd=project)
+    with ZipFile(BytesIO(content)) as committed:
+        for rel in files:
+            expected = committed.read(rel.as_posix()).decode('utf-8-sig').replace('\r\n','\n')
+            require(read(source / rel)==expected,'Source mismatch')
+        require(all(Path(n) in files for n in committed.namelist()
+                    if n.startswith(('src/','include/')) and not n.endswith(('/','.gitkeep'))),
+                'Incomplete application source')
+    print('PASS packaged source files agree with revision after newline normalization:',revision[:8],len(files))
     for rel,n in [('01_设计文档/图书管理系统设计及开发.pdf',30),('02_数据库备份/数据库恢复说明.pdf',2),
                   ('03_程序/程序使用说明.pdf',3)]:
         with pymupdf.open(folder / rel) as pdf:
@@ -69,8 +76,7 @@ def inspect_artifacts(folder, project):
     print('Backup and two upstream Qt source archives covered by file integrity check, separate from text scans')
 
 
-def check_restored(original, log):
-    db='LibrarySystem_R5_QA_Final'
+def check_restored(original, log, db):
     restore = read(log)
     digest = sha256((original/'02_数据库备份/LibrarySystem.bak').read_bytes()).hexdigest()
     for marker in [digest,'RESTORE DATABASE ['+db+'] WITH MOVE, CHECKSUM, RECOVERY PASS',
@@ -107,7 +113,7 @@ def check_restored(original, log):
                          '-h','-1','-W','-Q',query],check=True,capture_output=True,timeout=12)
     cells=proc.stdout.decode('ascii').split()
     require(cells[0]==db and list(map(int,cells[1:]))==[10,27,61,5,13,14,20,6,9,5,55,0,0,0,0,1],
-            'Expected one UI run followed by one API run on a clean QA_Final restore')
+            'Expected one UI run followed by one API run on a clean designated restore')
     print('PASS final rows BookCategories/Books/BookCopies/ReaderCategories/Readers/Accounts/Loans='+
           '/'.join(cells[1:8]))
     print('PASS final borrowed/returned/cancelled/available='+'/'.join(cells[8:12]))
@@ -117,6 +123,7 @@ def check_restored(original, log):
 if __name__=='__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--project',type=Path,required=True)
+    parser.add_argument('--member-file',type=Path)
     parser.add_argument('--run',required=True)
     parser.add_argument('--restore-log',type=Path,required=True)
     args=parser.parse_args()
@@ -128,6 +135,18 @@ if __name__=='__main__':
     for copy in [original,desktop]:
         changed = [name for name,digest in manifest.items() if sha256((copy/name).read_bytes()).hexdigest()!=digest]
         require(changed==([] if copy==original else [PROGRAM+'/config/server.json']), 'Unexpected file change')
+    settings = json.loads(read(desktop/PROGRAM/'config/server.json'))
+    original_settings = json.loads(read(original/PROGRAM/'config/server.json'))
+    target='LibrarySystem_R5_QA_Named' if args.member_file else 'LibrarySystem_R5_QA_Final'
+    require(original_settings['database']['name']=='LibrarySystem' and settings['database']['name']==target
+            and 0<settings['http']['port']<65536,'Unexpected original or staged database')
+    original_settings['database']['name']=target
+    original_settings['http']['port']=settings['http']['port']
+    require(settings==original_settings, 'Configuration changed outside database or port')
     print('PASS all original payloads unchanged, only database/port configuration copy differs')
-    inspect_artifacts(original,args.project)
-    check_restored(original,args.restore_log)
+    inspect_artifacts(original,args.project,'HEAD' if args.member_file else BASELINE)
+    if args.member_file:
+        check_delta(args.project,args.project/'delivery/named'/(NAME+'.zip'),original/'01_设计文档',
+                    original/'02_数据库备份/LibrarySystem.bak',load_member(args.member_file),
+                    args.project/'docs/06_testing/evidence/r5/qa/final/extract.txt')
+    check_restored(original,args.restore_log,target)

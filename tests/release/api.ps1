@@ -4,7 +4,7 @@
 param(
     [Parameter(Mandatory)][string]$Program,
     [Parameter(Mandatory)][string]$Project,
-    [ValidateSet('LibrarySystem_R5_QA','LibrarySystem_R5_QA_Final')][string]$Database='LibrarySystem_R5_QA',
+    [ValidateSet('LibrarySystem_R5_QA','LibrarySystem_R5_QA_Final','LibrarySystem_R5_QA_Named')][string]$Database='LibrarySystem_R5_QA',
     [string]$DbTools
 )
 $ErrorActionPreference='Stop'
