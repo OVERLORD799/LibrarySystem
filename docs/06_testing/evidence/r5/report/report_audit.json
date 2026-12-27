@@ -2,7 +2,11 @@
   "checks": {
     "original_screens": 13,
     "word_refs": 41,
-    "fields": 139
+    "fields": 139,
+    "group_verified": true,
+    "group_size": 1,
+    "identity_locations_verified": true,
+    "member_glyphs_verified": true
   },
   "local_pdf_links": 98,
   "trace": [
@@ -10,7 +14,7 @@
       "page": 1,
       "figures": [],
       "tables": [],
-      "bottom_pt": 681.1
+      "bottom_pt": 683.4
     },
     {
       "page": 2,
@@ -24,7 +28,7 @@
       "tables": [
         1
       ],
-      "bottom_pt": 585.3
+      "bottom_pt": 586.7
     },
     {
       "page": 4,
@@ -257,8 +261,8 @@
       "bottom_pt": 669.3
     }
   ],
-  "docx_sha256": "308d5a13d82395afc8e0828179a95062ef9bb0f193f461ad0a317b5bcf8fb44f",
-  "pdf_sha256": "e3a77a917c19e657a117b38df50f35694da32ca7f5355b63f3718b6688c41a06",
+  "docx_sha256": "3056143386eef46cca3d4448ce067d4cfc0d9008214138fc47b495e96a5f97ea",
+  "pdf_sha256": "c6d0a19dc61cb9e7922226e1d172ffdc91998c3d9f8c87030ced802093b39e12",
   "rendered_pages": 30,
   "screens_sha256": {
     "login": "b3bbf2151d45c453d8f2370b7d2a4ccb92ef9bb424b7050cd87e1cb9c7a3d2f9",
@@ -277,5 +281,9 @@
   },
   "schema_sha256": "318c3e6a1f657e188059ca7cd6348f609300bb5db94b30c51512ef83ae9bb470",
   "headings": 56,
-  "toc_entries": 28
+  "toc_entries": 28,
+  "changed_pages_from_placeholder": [
+    1,
+    3
+  ]
 }

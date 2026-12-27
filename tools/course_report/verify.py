@@ -10,10 +10,11 @@ from zipfile import ZipFile
 from docx import Document
 from docx.oxml.ns import qn
 from lxml import etree
+from PIL import Image
 from pypdf import PdfReader
 import pdfplumber
 
-from build import data_from_database, digest, ROOT, SCREENS
+from build import data_from_database, digest, read_team, ROOT, SCREENS
 from layout import BODY, TITLE
 from schema import SCHEMA
 
@@ -167,7 +168,88 @@ def check_pdf(path, meta):
     return body, annotations
 
 
-def audit(folder, screens, db, render):
+def verify_group(docx, pdf, team, meta, folder):
+    """Compare local identifiers in memory. Never add them to diagnostics or the manifest."""
+    if meta["team_missing"]:
+        check(team is None, "unexpected placeholders")
+        return {"group_verified": False}
+    check(team is not None, "Supply the local team file for this personalized report")
+    group = read_team(team)
+    doc = Document(docx)
+    members = group["members"]
+    fields = ("name", "id", "work", "rank")
+    rows = [tuple(m[k] for k in fields) for m in members]
+    check(rows == [tuple(c.text for c in row.cells) for row in doc.tables[0].rows[1:]], "group table mismatch")
+    private = [group["class"], *(m[k] for m in members for k in ("name", "id"))]
+    cover = [compact("班级" + group["class"]), compact("小组成员" + "、".join(m["name"] for m in members)),
+             compact("学号" + "、".join(m["id"] for m in members)), compact(group["date"])]
+    check([compact(p.text) for p in doc.paragraphs[3:7]] == cover, "cover contents mismatch")
+    with ZipFile(docx) as z:
+        content = z.read("word/document.xml").decode("utf8")
+        check(not any(w in content for w in ("待补充", "待负责人", "表中占位行不代表小组人数", "按实际分工补充")), "placeholder")
+        for name in z.namelist():
+            if name != "word/document.xml" and name.endswith((".xml", ".rels")):
+                raw = z.read(name).decode("utf-8")
+                check(not any(v in raw for v in private), "personal value outside document body")
+    with pdfplumber.open(pdf) as file:
+        check(not any(v in str(file.metadata) for v in private), "PDF metadata contains personal data")
+        cover_page, group_page = file.pages[0], file.pages[2]
+        lines = [compact(s) for s in cover_page.extract_text().splitlines()]
+        check(lines[-4:] == cover, "rendered cover mismatch")
+        text = compact(group_page.extract_text())
+        check(all(compact(v) in text for v in private), "missing group value")
+        check(len(members) != 1 or "单人组" in text, "missing single-member statement")
+        # Check the printed body of the first table column by column, including any line wraps.
+        rules = sorted(v["top"] for v in group_page.lines if v["width"] > 455 and v["height"] < 1)
+        check(len(rules) == 3, "first table must use three rules")
+        x = 23
+        for j, width in enumerate((30, 38, 66, 30)):
+            left, right = (x * 72 / 25.4, (x + width) * 72 / 25.4)
+            column = group_page.crop((left, rules[1], right, rules[2]))
+            check(compact(column.extract_text() or "") == compact("".join(row[j] for row in rows)),
+                  "printed group column mismatch")
+            x += width
+        for page in file.pages[1:]:
+            if page.page_number != 3:
+                value = compact(page.extract_text() or "")
+                check(not any(compact(v) in value for v in private), "identity outside cover or group page")
+    for file in folder.glob("*.json"):
+        check(not any(v in file.read_text(encoding="utf8") for v in private), "unsafe audit metadata")
+    return {"group_verified": True, "group_size": len(members), "identity_locations_verified": True}
+
+
+def check_rendered_member(pdf, images, path):
+    """Review the pixels of the single-member fields locally. No excerpts are exported."""
+    group = read_team(path)
+    if len(group["members"]) != 1:
+        return
+    person = group["members"][0]
+    with pdfplumber.open(pdf) as file:
+        for i in (1, 3):
+            page = file.pages[i-1]
+            expected = [group["class"], person["name"], person["id"]]
+            if i == 1:
+                expected.append(group["date"])
+            lines = page.extract_text_lines()
+            with Image.open(images / f"page-{i:02}.png") as raster:
+                pixels = raster.convert("L")
+                for value in expected:
+                    value = compact(value)
+                    matches = [line for line in lines if value in compact(line["text"])]
+                    check(len(matches) == 1, "member field absent, split or ambiguous")
+                    line = matches[0]
+                    if i == 1:
+                        check(abs((line["x0"] + line["x1"] - page.width) / 2) < 1.4, "cover alignment")
+                    chars = [c for c in line["chars"] if c["text"].strip()]
+                    text = "".join(c["text"] for c in chars)
+                    start = text.find(value)
+                    check(start >= 0, "glyph order")
+                    for char in chars[start:start+len(value)]:
+                        bbox = tuple(round(char[k] * 96 / 72) for k in ("x0", "top", "x1", "bottom"))
+                        check(pixels.crop(bbox).getextrema()[0] < 172, "unpainted group glyph")
+
+
+def audit(folder, screens, db, render, team=None):
     meta = json.loads((folder / "manifest.json").read_text(encoding="utf8"))
     check(not meta["inspection"], "Unrefreshed draft")
     check(meta["metadata_sha256"] == digest(db / "schema.json"), "SQL schema hash")
@@ -176,17 +258,21 @@ def audit(folder, screens, db, render):
     check(meta["docx_sha256"] == digest(docx) and meta["pdf_sha256"] == digest(pdf), "hash mismatch")
     checks = word(docx, meta, screens)
     trace, links = check_pdf(pdf, meta)
+    checks.update(verify_group(docx, pdf, team, meta, folder))
     out = {"checks": checks, "local_pdf_links": links, "trace": trace,
            "docx_sha256": digest(docx), "pdf_sha256": digest(pdf)}
-    print(f"PASS pages={len(trace)} headings={len(meta['outline'])} figures={len(meta['figures'])} "
-          f"tables={len(meta['tables'])} local_pdf_links={links} {checks}")
     if render:
         images = folder / "rendered"
         images.mkdir(exist_ok=True)
         subprocess.run(["pdftoppm", "-r", "96", "-png", str(pdf), str(images / "page")], check=True)
         check(len(list(images.glob("page-*.png"))) == len(trace), "render count")
         out["rendered_pages"] = len(trace)
+        if team and checks.get("group_size") == 1:
+            check_rendered_member(pdf, images, team)
+            checks["member_glyphs_verified"] = True
     (folder / "audit.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+    print(f"PASS pages={len(trace)} headings={len(meta['outline'])} figures={len(meta['figures'])} "
+          f"tables={len(meta['tables'])} local_pdf_links={links} {checks}")
 
 
 if __name__ == "__main__":
@@ -195,5 +281,6 @@ if __name__ == "__main__":
     parser.add_argument("--db", type=Path, default=ROOT / "docs/06_testing/evidence/r5/database")
     parser.add_argument("--screens", type=Path, required=True)
     parser.add_argument("--render", action="store_true")
+    parser.add_argument("--team", type=Path)
     opts = parser.parse_args()
-    audit(opts.folder, opts.screens, opts.db, opts.render)
+    audit(opts.folder, opts.screens, opts.db, opts.render, opts.team)
