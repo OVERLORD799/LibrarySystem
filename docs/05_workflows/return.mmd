@@ -1,0 +1,23 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Segoe UI, sans-serif","fontSize":"16px","primaryColor":"#EAF1FC","primaryTextColor":"#17324D","primaryBorderColor":"#53759A","lineColor":"#506B82","secondaryColor":"#DBF3E9","tertiaryColor":"#FFF3D9","edgeLabelBackground":"#FFFFFF","actorBkg":"#EAF1FC","actorBorder":"#53759A","actorTextColor":"#17324D","signalColor":"#17324D","signalTextColor":"#17324D","noteBkgColor":"#FFF3D9","noteBorderColor":"#B17A25","noteTextColor":"#684211"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":32,"wrappingWidth":400,"padding":12}}}%%
+flowchart TB
+    Start["读者提交归还请求"] --> Owner{"有效读者身份？"}
+    Owner -->|否| Deny["拒绝代办"]
+    Owner -->|是| Lock["同一事务先锁读者<br/>再按本人及记录编号锁定借阅"]
+    Lock --> Active{"本人记录仍在借？"}
+    Active -->|否| Abort["回滚，保持原状态"]
+    Active -->|是| Update["条件更新为已归还<br/>写入可信归还时间"]
+    Update -->|命中一条| Release["按原副本编号释放占用"]
+    Update -->|失败| Abort
+    Release -->|未释放一册| Abort
+    Release -->|释放一册| Done["确认提交后刷新记录和库存"]
+    class Start primary
+    class Owner,Active check
+    class Lock,Update,Release action
+    class Deny,Abort stop
+    class Done success
+    classDef primary fill:#17324D,stroke:#17324D,color:#FFFFFF,font-weight:bold
+    classDef action fill:#EAF1FC,stroke:#5879A4,color:#193D65
+    classDef check fill:#FFF3D9,stroke:#B17A25,color:#684211
+    classDef success fill:#D9F4EA,stroke:#197969,color:#094F45
+    classDef stop fill:#FFF0EB,stroke:#B4543A,color:#832C1F
+    linkStyle default stroke:#5B7287,stroke-width:1.6px

@@ -56,6 +56,10 @@ BEGIN TRY
     CREATE TABLE dbo.ReaderCategories (
         ReaderCategoryID int IDENTITY(1,1) NOT NULL CONSTRAINT PK_ReaderCategories PRIMARY KEY,
         CategoryName nvarchar(60) NOT NULL CONSTRAINT UQ_ReaderCategories_Name UNIQUE,
+        MaxBorrowCount smallint NOT NULL,
+        BorrowPeriodDays smallint NOT NULL,
+        CONSTRAINT CK_ReaderCategories_Max CHECK (MaxBorrowCount > 0),
+        CONSTRAINT CK_ReaderCategories_Period CHECK (BorrowPeriodDays > 0),
         CONSTRAINT CK_ReaderCategories_Name CHECK (LEN(TRIM(CategoryName)) > 0)
     );
 
@@ -99,6 +103,15 @@ BEGIN TRY
         BorrowedAt datetime2(3) NOT NULL CONSTRAINT DF_Loans_BorrowedAt DEFAULT (SYSUTCDATETIME()),
         ReturnedAt datetime2(3) NULL,
         CancelledAt datetime2(3) NULL,
+        DueAt datetime2(3) NOT NULL,
+        ReaderCategorySnapshot nvarchar(60) NOT NULL,
+        BorrowPeriodDaysSnapshot smallint NOT NULL,
+        CONSTRAINT CK_Loans_Terms CHECK (BorrowPeriodDaysSnapshot > 0
+            AND LEN(TRIM(ReaderCategorySnapshot)) > 0),
+        CONSTRAINT CK_Loans_Due CHECK (DATEDIFF_BIG(millisecond, BorrowedAt, DueAt)
+            = CONVERT(bigint, BorrowPeriodDaysSnapshot) * 86400000),
+        CONSTRAINT CK_Loans_CancelWindow CHECK (CancelledAt IS NULL OR
+            DATEDIFF_BIG(millisecond, BorrowedAt, CancelledAt) BETWEEN 0 AND 600000),
         CONSTRAINT FK_Loans_Reader FOREIGN KEY (ReaderID)
             REFERENCES dbo.Readers(ReaderID) ON DELETE NO ACTION,
         CONSTRAINT FK_Loans_Copy FOREIGN KEY (CopyID)
@@ -112,6 +125,7 @@ BEGIN TRY
              AND CancelledAt >= BorrowedAt AND ReturnedAt IS NULL))
     );
     CREATE UNIQUE INDEX UX_Loans_ActiveCopy ON dbo.Loans(CopyID) WHERE LoanStatus = 'BORROWED';
+    CREATE INDEX IX_Loans_ActiveReader ON dbo.Loans(ReaderID) WHERE LoanStatus = 'BORROWED';
     CREATE INDEX IX_Loans_Reader_History ON dbo.Loans(ReaderID, LoanID DESC)
         INCLUDE (CopyID, LoanStatus, BorrowedAt, ReturnedAt, CancelledAt);
     CREATE INDEX IX_Loans_Copy_History ON dbo.Loans(CopyID, LoanID DESC)
@@ -125,7 +139,22 @@ BEGIN TRY
         LEFT JOIN dbo.BookCopies AS c ON c.BookID = b.BookID
         GROUP BY b.BookID;');
 
-    EXEC sys.sp_addextendedproperty @name=N'LibrarySystemSchema', @value=N'round1';
+    -- 对直接 SQL 写入同样保护历史。多行 UPDATE 任一不合法则整句失败。
+    EXEC(N'CREATE TRIGGER dbo.TR_Loans_PreserveHistory ON dbo.Loans
+        AFTER UPDATE, DELETE AS
+    BEGIN
+        SET NOCOUNT ON;
+        IF EXISTS (
+            SELECT 1 FROM deleted d LEFT JOIN inserted i ON i.LoanID=d.LoanID
+            WHERE i.LoanID IS NULL OR d.LoanStatus<>''BORROWED''
+               OR i.LoanStatus NOT IN (''RETURNED'',''CANCELLED'')
+               OR i.ReaderID<>d.ReaderID OR i.CopyID<>d.CopyID OR i.BorrowedAt<>d.BorrowedAt
+               OR i.DueAt<>d.DueAt OR i.BorrowPeriodDaysSnapshot<>d.BorrowPeriodDaysSnapshot
+               OR CONVERT(varbinary(120),i.ReaderCategorySnapshot)<>CONVERT(varbinary(120),d.ReaderCategorySnapshot)
+        ) THROW 51012, ''Loan history and original terms cannot be changed or deleted.'', 1;
+    END;');
+
+    EXEC sys.sp_addextendedproperty @name=N'LibrarySystemSchema', @value=N'round2a';
     COMMIT TRANSACTION;
 END TRY
 BEGIN CATCH

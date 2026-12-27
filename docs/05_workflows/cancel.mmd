@@ -1,0 +1,25 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Segoe UI, sans-serif","fontSize":"16px","primaryColor":"#EAF1FC","primaryTextColor":"#17324D","primaryBorderColor":"#53759A","lineColor":"#506B82","secondaryColor":"#DBF3E9","tertiaryColor":"#FFF3D9","edgeLabelBackground":"#FFFFFF","actorBkg":"#EAF1FC","actorBorder":"#53759A","actorTextColor":"#17324D","signalColor":"#17324D","signalTextColor":"#17324D","noteBkgColor":"#FFF3D9","noteBorderColor":"#B17A25","noteTextColor":"#684211"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":32,"wrappingWidth":400,"padding":12}}}%%
+flowchart TB
+    Start["读者申请撤销误借"] --> Identity{"有效读者身份？"}
+    Identity -->|否| Deny["拒绝代办"]
+    Identity -->|是| Lock["同一事务先锁读者<br/>再锁本人记录，读取可信 UTC"]
+    Lock --> Active{"本人记录仍在借？"}
+    Active -->|否| Abort["回滚，保持记录和副本"]
+    Active -->|是| Time{"借出时间差<br/>在 0 至 10 分钟？"}
+    Time -->|超时| Late["回滚，提示只能正常归还"]
+    Time -->|含第 10 分钟| Update["按身份、状态和时间条件更新<br/>写入已撤销和撤销时间"]
+    Update -->|命中一条| Release["释放原副本，保留原记录"]
+    Update -->|失败| Abort
+    Release -->|失败| Abort
+    Release -->|释放一册| Done["确认提交，默认列表隐藏此项"]
+    class Start primary
+    class Identity,Active,Time check
+    class Lock,Update,Release action
+    class Deny,Abort,Late stop
+    class Done success
+    classDef primary fill:#17324D,stroke:#17324D,color:#FFFFFF,font-weight:bold
+    classDef action fill:#EAF1FC,stroke:#5879A4,color:#193D65
+    classDef check fill:#FFF3D9,stroke:#B17A25,color:#684211
+    classDef success fill:#D9F4EA,stroke:#197969,color:#094F45
+    classDef stop fill:#FFF0EB,stroke:#B4543A,color:#832C1F
+    linkStyle default stroke:#5B7287,stroke-width:1.6px

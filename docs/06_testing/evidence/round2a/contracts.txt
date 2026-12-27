@@ -1,0 +1,43 @@
+LibrarySystem R2-A · 接口基线对比、示例和响应、Mermaid 解析与实际 SVG 渲染
+本机 2026-12-26，UTC+08:00。按下列文件名汇集实际控制台输出，省略本机绝对路径、主机名及行尾空格。
+
+--- api-r1.log ---
+R1 exact route + permission set matched, implemented: ['getHealth']
+OpenAPI 3.1: 18 paths, 35 operations, 31 schemas, 338 parameter/body examples validated
+Six invalid request/response examples rejected by schema
+Debug HTTP 200 captured body valid
+Debug HTTP 503 captured body valid
+Release HTTP 200 captured body valid
+Release HTTP 503 captured body valid
+
+--- api.log ---
+R2-A exact route + permission set matched, implemented: ['getHealth']
+OpenAPI 3.1: 19 paths, 36 operations, 37 schemas, 371 parameter/body examples validated
+Six invalid request/response examples rejected by schema
+Delta R1 -> R2-A added [('post', '/api/copies/batch')] removed []
+Direct changes 28 addCopies,borrowBook,cancelLoan,createBook,createBookCategory,createReader,createReaderCategory,deleteBook,deleteBookCategory,deleteCopy,deleteReader,deleteReaderCategory,getAnyLoan,getMyLoan,getReader,getReaderCategory,listAllLoans,listMyLoans,listReaderCategories,listReaders,login,logout,returnLoan,updateBook,updateBookCategory,updateCopy,updateReader,updateReaderCategory
+With shared definitions 34 unchanged ['getHealth']
+Sample invariants: fixed 2h session, preview totals, ordered distinct committed copies
+P1: 31 additional negative checks, ISBN variants, UTC terms, SQL/C++ fields and errors matched
+API-02: 1000 records, UTF-8=318030, escaped=558030, budget=655360 bytes
+Debug HTTP 200 captured body valid
+Debug HTTP 503 captured body valid
+Release HTTP 200 captured body valid
+Release HTTP 503 captured body valid
+
+--- render.log ---
+Mermaid Preview 2.2.2
+Headless Chrome 159.0.8154.113
+01_requirements\function_structure.mmd parse OK renderSuccess 1237x600 node overlaps 0 label overflows 0
+02_architecture\layers.mmd parse OK renderSuccess 676x856 node overlaps 0 label overflows 0
+02_architecture\p018_modules.mmd parse OK renderSuccess 891x725 node overlaps 0 label overflows 0
+03_database\er_diagram.mmd parse OK renderSuccess 916x1474 node overlaps 0 label overflows 0
+05_workflows\auth_sequence.mmd parse OK renderSuccess 1369x1334 node overlaps 0 label overflows 0
+05_workflows\borrow.mmd parse OK renderSuccess 583x1540 node overlaps 0 label overflows 0
+05_workflows\cancel.mmd parse OK renderSuccess 674x1444 node overlaps 0 label overflows 0
+05_workflows\copy_batch.mmd parse OK renderSuccess 710x1240 node overlaps 0 label overflows 0
+05_workflows\loan_state.mmd parse OK renderSuccess 808x388 node overlaps 0 label overflows 0
+05_workflows\reader_account.mmd parse OK renderSuccess 742x1104 node overlaps 0 label overflows 0
+05_workflows\return.mmd parse OK renderSuccess 481x1144 node overlaps 0 label overflows 0
+05_workflows\session_state.mmd parse OK renderSuccess 1012x419 node overlaps 0 label overflows 0
+DOC-02 PASS: 12 SVGs

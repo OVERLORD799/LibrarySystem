@@ -2,7 +2,7 @@
 
 所有命令在项目根目录使用 PowerShell 7 执行。示例采用 Visual Studio Build Tools 2026 的 MSVC x64。构建目录、工具缓存和本机配置均由 Git 忽略。预设见 [CMakePresets.json](../../CMakePresets.json)。
 
-## 1. 本轮实测版本
+## 1. 本机工具链与回归环境
 
 | 组件 | 版本与用途 |
 | --- | --- |
@@ -14,6 +14,7 @@
 | SQL Server Express 2022 | 16.0.1000.6 x64，实例 `.\SQLEXPRESS`，SSMS 22.13.2 |
 | ODBC | ODBC Driver 18 for SQL Server 18.7.1.1 x64，Windows 集成身份 |
 | VS Code / Git / PowerShell | 1.151.1 / 2.56.1.windows.2 / 7.7.0，使用 CMake Tools 或命令行 |
+| 专用验证工具 | Python 3.14.6，sqlcmd 16.0.1000.6，Node 24.18.0，Playwright 1.62.1，Chrome 159.0.8154.113，Mermaid Preview 2.2.2 |
 
 ### 定位现有工具
 
@@ -68,14 +69,31 @@ VS Code 中保留原有“生成活动文件”任务。该任务仅用于单文
 
 ## 3. 测试数据库
 
-**本机已建 LibrarySystem_Test_R1，直接进入第 4 节。** 仅在新环境或确需额外隔离库时使用[初始化脚本](../../tools/new_test_database.ps1)。它要求本机实例允许当前 Windows 身份创建数据库。遇到同名库直接退出，不覆盖、不重建、不删除。自定义新库名须以 LibrarySystem_Test_ 开头，随后同步修改本地配置中的 database.name。
+**本机已完成新装和迁移演练，已有环境直接使用下面的只读复核。** 配置默认指向 LibrarySystem_Test_R2A。LibrarySystem_Test_R1 保留原版，不在那里测试写入。新装库的 seed 是首次导入，after 是双连接测试后的状态，migration 是在新库从 R1 样例升级。三个库可各自只读复核。
 
 ```powershell
-./tools/new_test_database.ps1 -Database LibrarySystem_Test_R1
-sqlcmd -S '.\SQLEXPRESS' -E -C -b -f 65001 -d LibrarySystem_Test_R1 -i database/scripts/03_verify.sql
+$env:PYTHONUTF8 = '1'
+sqlcmd -S '.\SQLEXPRESS' -E -C -b -f 65001 -d LibrarySystem_Test_R2A -i database/scripts/03_verify.sql
+python tests/check_design.py --stage R1 --database LibrarySystem_Test_R1 --fixture seed
+python tests/check_design.py --database LibrarySystem_Test_R2A --fixture after --compare-database LibrarySystem_Test_R2A_Migration
+python tests/check_design.py --database LibrarySystem_Test_R2A_Migration --fixture migration
 ```
 
-SQL 文件均为 UTF-8。SSMS 中先选中正确数据库，再执行只读校验脚本。勿对其他库手动重放建表或导入脚本。示例中的全部账户均禁用，仅用于验证表关系。
+仅在**没有同名库的新环境**按下列顺序复现。当前 Windows 身份需有本机建库权限，数据库测试需能观察 SQL 锁等待。遇同名、部分初始化或测试中断应保留现场并检查，禁止删除或覆盖。使用新名称时同时更新命令和本机私有配置，演练库必须保留名称前缀。
+
+```powershell
+./tools/new_test_database.ps1 -Database LibrarySystem_Test_R2A
+python tests/check_design.py --database LibrarySystem_Test_R2A --fixture seed
+./tests/database.ps1 -Database LibrarySystem_Test_R2A
+python tests/check_design.py --database LibrarySystem_Test_R2A --fixture after
+./tests/migration.ps1 -Database LibrarySystem_Test_R2A_Migration
+python tests/check_design.py --database LibrarySystem_Test_R2A_Migration --fixture migration
+```
+
+- [新装](../../tools/new_test_database.ps1)按结构、禁用管理员预置、可选测试数据分步执行。该测试脚本包含全部三步。凭据初始化未实现，没有可登录的样例账户。
+- [事务测试](../../tests/database.ps1)只用于配置未改且无其他写入者的专用样例库。观察锁需 VIEW SERVER PERFORMANCE STATE 或相应权限。失败分支回滚，每次成功竞争会增加两条已归还历史并保留，IDENTITY 可能跳号。
+- [演练](../../tests/migration.ps1)只从本地 v0.1.0 标签重建隔离库，用模拟台账验证升级和拒绝路径，不读取或修改现存 R1 数据。其他场景见[升级限制](../03_database/physical_design.md)。
+- [只读核验](../../tests/check_design.py)只需 Python 标准库，传 --database 时另需 sqlcmd。不传该参数可以离线核对文档、矩阵和定义。历史阶段以本地标签为依据，无需切换分支。新环境无原 R1 库时使用 `python tests/check_design.py --stage R1`。
 
 ## 4. 本机启动与配置
 
@@ -96,27 +114,35 @@ Invoke-RestMethod -NoProxy -Uri http://127.0.0.1:18080/api/health
 
 退出客户端关闭窗口，服务端在所在终端按 Ctrl+C 结束。命令行 --probe 成功退出为 0，配置错误为 2，探测失败为 3，监听失败为 4。Qt 的 --smoke-test 退出码 0 表示成功，3 表示 503，4 表示服务不可达或协议异常，5 表示窗口或截图验证失败。
 
-## 5. 集成验证与可选契约校验
+## 5. 集成、契约与文档回归
 
 ```powershell
 ./tests/smoke.ps1 -Configuration Debug
 ./tests/smoke.ps1 -Configuration Release -UseBundledDefaults
-./tests/database.ps1 -Database LibrarySystem_Test_R1
-python tests/check_design.py --database LibrarySystem_Test_R1
+python tests/check_design.py
+python tests/check_git.py --r2a
 ```
 
-[进程联调](../../tests/smoke.ps1)默认使用临时回环端口，UseBundledDefaults 在正常场景使用默认端口 18080，需提前关闭自己手动运行的服务。无效库名模拟数据库不可用，不停止 SQL 服务。脚本只结束自己启动的进程。测试生成的配置、响应和窗口截图位于 `build/verification`。
+[进程联调](../../tests/smoke.ps1)默认使用临时回环端口。UseBundledDefaults 在正常场景检查输出配置与模板一致并使用默认端口 18080，需先关闭手动运行的服务。模拟不存在的数据库以验证 503，无需停止 SQL 服务。脚本只结束自己启动的进程。配置、响应和截图保存在 `build/verification/round2a`，不覆盖 R1 证据。CMake 每次构建服务端目标时按内容同步示例，私有配置须另存并显式指定。
 
-[数据库测试](../../tests/database.ps1)仅在未被业务使用的原始种子库执行，确保没有其他写入者。测试账户需能观察锁等待，涉及 VIEW SERVER PERFORMANCE STATE 权限。负例在事务中回滚，真实竞争用例仅清理本次插入的已归还测试行，标识列可能跳号。若断言中断，应检查现状，不可用删除数据库的方式重试。
-
-[文档检查](../../tests/check_design.py)仅用 Python 标准库，省略 --database 时不访问 SQL Server。指定测试库后还会调用本机 sqlcmd，核对字段类型、长度、空值规则、ER 关系和删除策略。
-
-以下工具只用于检查 OpenAPI，不参与 CMake、客户端或服务端运行。本机已在受忽略的目录中安装。首次复现可执行第一行，再在同一终端运行后续命令。
+以下可选验证工具不链接到客户端或服务端。本机已有被忽略的 Python 工具目录。仅新环境缺包时按固定版本准备，现有环境从 PYTHONPATH 行开始。
 
 ```powershell
 python -m pip install --target build/verification/openapi_tool --only-binary=:all: openapi-spec-validator==0.7.2 PyYAML==6.0.3 jsonschema==4.25.1
 $env:PYTHONPATH = (Resolve-Path build/verification/openapi_tool).Path
-python tests/verify_openapi.py --responses build/verification/Debug build/verification/Release
+python tests/verify_openapi.py --stage R1
+python tests/verify_openapi.py --compare-stage R1 --responses build/verification/round2a/Debug build/verification/round2a/Release
 ```
 
-没有生成联调报文时可省略 --responses，只检查规范、示例与跨文件引用。详细结果见[第一轮验证报告](../06_testing/round1_verification.md)。
+没有联调报文时可省略 --responses，此时不检查真实响应。测试脚本使用 Python 断言，不加 -O。--compare-stage R1 会分别比较操作本身及展开共享定义后的差异。历史与当前阶段由[基线清单](../../tests/baselines.json)区分。
+
+## 6. 图形复核
+
+[渲染脚本](../../tests/render_diagrams.cjs)使用本机已安装的 Mermaid Preview 扩展、Node、Playwright 和 Chrome，无须向外部服务提交图。若 Node 已能解析 playwright，直接运行脚本。以下 NODE_PATH 是本机现有依赖目录的示例，其他环境按实际路径设置。扩展默认从用户目录 .vscode/extensions/vstirbu.vscode-mermaid-preview-2.2.2 读取，可用 MERMAID_PREVIEW_DIR 指定兼容的扩展目录。
+
+```powershell
+$env:NODE_PATH = "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\node_modules"
+node tests/render_diagrams.cjs
+```
+
+默认仅在 `build/verification/round2a/diagrams` 生成 SVG 和 PNG，逐张验证解析与绘制事件，检查节点和文字边界。R2-A 编制报告时加 --publish 才更新六张正式图片。后续版本应另存证据，保留本轮记录。draw.io 采用 XML 结构检查，图面调整仍需人工打开复核。参见[R2-A 验证](../06_testing/round2a_verification.md)和[R1 原始验证](../06_testing/round1_verification.md)。

@@ -8,6 +8,13 @@ struct BookInput {
     std::optional<std::string> publisher, isbn;
 };
 struct CopyBatch { int quantity; std::string shelfLocation; };
+struct CopyBatchItem { Id bookId; int quantity; std::string shelfLocation; int sourceLine; };
+struct CopyBatchRequest {
+    static constexpr int maxCopies = 1000;
+    bool previewOnly;
+    std::vector<CopyBatchItem> items;
+};
+struct BatchPreview { int recordCount, totalCopies; };
 struct NewBook { BookInput book; std::optional<CopyBatch> initialCopies; };
 struct Book {
     Id bookId;
@@ -16,6 +23,7 @@ struct Book {
     int totalCopies, availableCopies;
 };
 struct Copy { Id copyId, bookId; std::string shelfLocation; bool isBorrowed; };
+using BatchOutcome = std::variant<BatchPreview, std::vector<Copy>>;
 struct BookQuery { ListQuery list; std::optional<Id> bookCategoryId; bool availableOnly = false; };
 struct CopyQuery { PageRequest paging; Id bookId; std::optional<bool> isBorrowed; };
 
@@ -34,7 +42,8 @@ public:
     virtual Result<Done> deleteBook(Id bookId) = 0;
     virtual Result<Page<Copy>> copies(const CopyQuery&) = 0;
     virtual Result<Copy> copy(Id copyId) = 0;
-    virtual Result<std::vector<Copy>> insertCopies(Id bookId, const CopyBatch&) = 0;
+    // GUI 与 CSV 共用。预览无写入，提交时在一个事务内重新校验全部书目。
+    virtual Result<BatchOutcome> processBatch(const CopyBatchRequest&) = 0;
     virtual Result<Copy> moveCopy(Id copyId, const std::string& shelfLocation) = 0;
     virtual Result<Done> deleteUnusedCopy(Id copyId) = 0;
 };
@@ -55,6 +64,7 @@ public:
     Result<Page<Copy>> listCopies(const Principal&, const CopyQuery&);
     Result<Copy> getCopy(const Principal&, Id copyId);
     Result<std::vector<Copy>> addCopies(const Principal&, Id bookId, const CopyBatch&);
+    Result<BatchOutcome> batchCopies(const Principal&, const CopyBatchRequest&);
     Result<Copy> updateCopy(const Principal&, Id copyId, const std::string& shelfLocation);
     Result<Done> deleteCopy(const Principal&, Id copyId);
 private:

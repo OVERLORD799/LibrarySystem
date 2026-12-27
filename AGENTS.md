@@ -1,25 +1,24 @@
 # LibrarySystem 协作规范
 
-本项目服务于山东大学《数据库应用技术》课程。交付目标为设计文档、可恢复的数据库完整备份和可运行的图书管理程序。
+交付目标是山东大学《数据库应用技术》课程的设计文档、可恢复的完整数据库备份和可运行程序。当前为 **R2-A 设计同步，等待独立审查**。唯一已实现的 HTTP 操作为 `GET /api/health`。
 
 ## 开始任务
 
-1. 在当前项目根目录检查 Git 状态，阅读 [README](README.md)、[需求规格](docs/01_requirements/requirements.md)、[追踪矩阵](docs/01_requirements/traceability_matrix.md)和任务涉及的已有设计。按需求编号确认范围，保留用户已有文件和未提交改动。
-2. 课程范围以[考核说明](数据库应用技术大作业考核说明%281%29.pptx)为依据。教材第 10 章仅供参考。分别记录课程原文、项目决策、业务推导和可选扩展。遇到歧义，写清影响及待确认事项。
-3. 已授权第一轮工程建设，包括数据库设计与脚本、独立测试库、接口契约、双进程骨架和最小联调。完成后等待负责人评审，不批量实现业务功能，不删除或覆盖已有数据库，本轮不执行 Git 提交或推送。
+1. 在项目根目录查看 `git status -sb`、分支、历史和实际差异。保护未提交修改、原始 PPT、VS Code 任务、练习 main.cpp 和各阶段原始证据。先读 [README](README.md)、[进度](docs/05_workflows/progress.md)、[决策](docs/02_architecture/design_decisions.md)、[需求](docs/01_requirements/requirements.md)、[矩阵](docs/01_requirements/traceability_matrix.md)及对应的设计、代码和测试。
+2. 课程原文以[考核说明](数据库应用技术大作业考核说明%281%29.pptx)为准，教材第十章只供参考。按编号区分课程要求、业务推导、项目扩展和建议。P1-01 到 P1-10 已批准，不能重新列为待定。新增建议标 PROPOSED。
+3. 本轮仅授权设计、独立 SQL 演练、接口声明、必要兼容调整与验证、R1 本地基线及 R2-A 功能分支提交。按[本地工作流](docs/05_workflows/git_workflow.md)执行。禁止擅自合并、推送、配置远程、删除文件或覆盖已有库。每轮报告后停止，待负责人审查并明确授权下一轮。勿自动进入 R2-B。
 
-## 开发与文档
+## 开发与变更
 
-- 使用 Windows 11、C++17、MSVC x64、VS Code 和 CMake。Qt 6 Widgets / Network 客户端只通过 HTTP/1.1 和 JSON 访问 cpp-httplib 服务端。服务端使用 nlohmann/json，默认仅监听 127.0.0.1，从外部文件读取 ODBC Driver 18 连接配置，优先 Windows 身份验证连接 SQL Server Express 2022。
-- 先读[三层约定](docs/02_architecture/p017_layers.md)及[模块边界](docs/02_architecture/p018_modules.md)。四个业务模块按需设置 Handler、Service、Store 抽象和 SqlStore，通过构造函数注入。Handler 不直连数据库，业务层不含 HTTP 或 ODBC 类型。infra 仅提供基础设施，不允许模块循环依赖。
-- 借阅只允许读者本人操作，管理员只能查阅。借书、归还、逻辑撤销各自用同一连接完成事务，关联实际 CopyID。不可自行指定撤销时限。
-- 先遵守已确认的模块边界与接口约定。调整公共接口前，说明受影响的调用方、兼容性、文档和测试范围。不得自行扩大任务或引入第三方依赖。
-- 目录和文件使用英文，普通文件名用小写下划线，保留 `README.md`、`AGENTS.md` 等约定名称。后续 C++ 变量用英文小驼峰，名称反映类型和用途，布尔量优先用 `is`、`has` 或 `can`，避免无含义缩写。
-- 中文文档用 UTF-8 Markdown，依次存入 `docs/` 下的 `01_requirements`、`02_architecture`、`03_database`、`04_interfaces`、`05_workflows`、`06_testing`。功能图用纯 Mermaid 源码、英文节点 ID 和中文标签，保存为 `.mmd`。
-- 需求编号保持稳定。实现或变更功能时，同步更新相关设计、图、追踪矩阵及测试记录。未知文件与测试编号保留 `TBD`。
-- [数据库脚本](database/scripts/)与[数据字典](docs/03_database/data_dictionary.md)同步维护。公开接口以 [OpenAPI](docs/04_interfaces/openapi.yaml) 为准，修改时同步[模块契约](docs/04_interfaces/module_interfaces.md)、示例、错误码和调用方。
-- 真实连接配置只保留在本机。不得提交密码、令牌、含凭据的连接串、数据库文件或真实备份。示例先脱敏，再检查实际变更清单。
+- 沿用 Windows、C++17、MSVC x64、VS Code、CMake 和 Git。Qt Widgets、Designer .ui 及 Network 客户端只通过本机 HTTP/1.1 与 JSON 访问 cpp-httplib 和 nlohmann/json 服务端。默认监听 127.0.0.1。外部配置、Windows 集成身份和 ODBC Driver 18 连接 SQL Server Express 2022。
+- 遵守[三层约定](docs/02_architecture/p017_layers.md)与[模块边界](docs/02_architecture/p018_modules.md)。Handler 调 Service，Service 构造注入 Store 抽象，SqlStore 实现。业务层不依赖 Qt、HTTP、JSON、SQL、连接串或 ODBC 句柄。禁止循环依赖、擅自扩大范围和新增依赖。
+- auth 处理预置身份、凭据和固定两小时会话。readers 管理类别规则、资料与原子开户，books 维护书目、可空唯一 ISBN 和统一副本批次，loans 负责本人借还撤销及管理员只读查询。health 仅探测连接，infra 提供配置与数据访问设施。
+- 借书按读者加锁，保存实际 CopyID、类别与期限快照、DueAt。本人在借记录可在借出后 10 分钟内含边界逻辑撤销。历史不物删。开户、删除读者与账户、借还撤销、最多 1000 册的副本批次分别采用同连接原子事务。见[物理设计](docs/03_database/physical_design.md)。
+- 公共接口变更先写明调用方、兼容性、需求与测试影响，再同步 [OpenAPI](docs/04_interfaces/openapi.yaml)、[错误码](docs/04_interfaces/error_codes.md)、[C++ 契约](docs/04_interfaces/module_interfaces.md)、示例和实现状态。新增阶段先评审[基线清单](tests/baselines.json)，保留历史断言。
+- 数据变更同时更新[脚本](database/scripts/)、[字典](docs/03_database/data_dictionary.md)、ER、版本标识、迁移、样例和回滚验证。新装与升级分开，写测试仅用已核实的独立库。没有历史依据时停止迁移，不补造快照。
+- 目录和普通文件用英文小写下划线，保留标准文件名。C++ 变量用英文小驼峰，名称反映类型和用途，布尔量优先 is、has、can。中文文档用 UTF-8 Markdown，按 docs/01 至 06 现有分类归档。Mermaid 用英文 ID、中文标签，.mmd 不加围栏。
+- 真实配置、密码、摘要、令牌、含凭据连接串、备份与依赖缓存不进 Git 或普通日志。配置示例和验证材料须脱敏。
 
 ## 结束任务
 
-检查文件差异、相关需求与链接。图有改动时验证实际渲染，代码有改动时按[开发环境说明](docs/05_workflows/development_environment.md)运行相应构建、CTest 或联调测试。数据库写测试只在独立测试库执行。每次交付列出修改清单、验证方法、结果、未验证项及待决问题。只有具备通过证据的功能才可标为完成。
+保持需求编号稳定，同步图、矩阵、[用例](docs/06_testing/test_cases.md)和进度。按[环境说明](docs/05_workflows/development_environment.md)执行适用的编译、CTest、接口、SQL、联调、图形渲染和链接检查，检查差异与待提交路径。禁止伪造成功返回、将设计标为实现或把未跑的用例记作通过。交付文件清单、命令、结果、证据、未验证项与待决问题，保留原阶段报告。

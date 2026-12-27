@@ -1,9 +1,9 @@
 #requires -Version 7.0
-# Run only on the isolated round-one seed database with no other writers.
+# Run only on the isolated current tagged seed database with no other writers.
 [CmdletBinding()]
 param(
     [ValidatePattern('^LibrarySystem_Test_[a-zA-Z0-9_]{1,64}$')]
-    [string]$Database = 'LibrarySystem_Test_R1',
+    [string]$Database = 'LibrarySystem_Test_R2A',
     [ValidatePattern('^\.\\[A-Za-z0-9_]+$')]
     [string]$Server = '.\SQLEXPRESS'
 )
@@ -19,6 +19,43 @@ function Invoke-ScalarTest($Connection, [string]$Query, $Transaction = $null) {
         $command.Transaction = $Transaction
         return $command.ExecuteScalar()
     } finally { $command.Dispose() }
+}
+function New-BorrowTest([int]$Reader, [int]$Book, [string]$ExpectedConflict = '') {
+    # 与物理设计相同的锁顺序。测试专用的固定 UTC，由测试脚本绑定。
+    $begin = if ($ExpectedConflict) { 'BEGIN TRANSACTION;' } else { '' }
+    $finish = if ($ExpectedConflict) {
+        "ROLLBACK TRANSACTION; IF @reason<>'$ExpectedConflict' THROW 51122,'Wrong conflict',1;"
+    } else { '' }
+    return @"
+$begin
+DECLARE @reader int=$Reader,@book int=$Book,@category int,@days int,@cap int,@name nvarchar(60),
+        @at datetime2(3)='$testTime',@loan int=0,@reason varchar(16)='NONE';
+SELECT @category=ReaderCategoryID FROM dbo.Readers WITH (UPDLOCK,HOLDLOCK,INDEX(PK_Readers))
+    WHERE ReaderID=@reader AND IsActive=1;
+IF @category IS NULL THROW 51121,'Missing active test reader',1;
+SELECT @cap=MaxBorrowCount,@days=BorrowPeriodDays,@name=CategoryName
+    FROM dbo.ReaderCategories WITH (HOLDLOCK) WHERE ReaderCategoryID=@category;
+IF (SELECT COUNT(*) FROM dbo.Loans WHERE ReaderID=@reader AND LoanStatus='BORROWED')>=@cap
+    SET @reason='LIMIT';
+ELSE
+BEGIN
+    DECLARE @chosen TABLE(CopyID int);
+    ;WITH candidate AS (
+        SELECT TOP (1) CopyID,IsBorrowed FROM dbo.BookCopies WITH (UPDLOCK,ROWLOCK)
+        WHERE BookID=@book AND IsBorrowed=0 ORDER BY CopyID
+    )
+    UPDATE candidate SET IsBorrowed=1 OUTPUT inserted.CopyID INTO @chosen;
+    IF NOT EXISTS (SELECT 1 FROM @chosen) SET @reason='COPY';
+    ELSE
+    BEGIN
+        INSERT dbo.Loans(ReaderID,CopyID,BorrowedAt,DueAt,ReaderCategorySnapshot,BorrowPeriodDaysSnapshot)
+           SELECT @reader,CopyID,@at,DATEADD(day,@days,@at),@name,@days FROM @chosen;
+        SET @loan=CONVERT(int,SCOPE_IDENTITY());
+    END;
+END;
+$finish
+SELECT @loan;
+"@
 }
 function Test-LockRace([string]$Winner, [string]$Contender, [string]$CaseName) {
     $txn = $a.BeginTransaction([Data.IsolationLevel]::ReadCommitted)
@@ -48,7 +85,7 @@ function Test-LockRace([string]$Winner, [string]$Contender, [string]$CaseName) {
         $txn.Commit()
         $lost = Receive-Job -Job $job -Wait -ErrorAction Stop
         if ($null -eq $lost -or $lost -ne 0) { throw "$CaseName second update unexpectedly won" }
-        Write-Host "$CaseName PASS: SQL sessions $sessionA / $sessionB, observed LCK wait, first=1 second=0"
+        Write-Information "$CaseName PASS: SQL sessions $sessionA / $sessionB, observed LCK wait, first=1 second=0" -InformationAction Continue
         return [int]$won
     } finally {
         if ($txn.Connection) { $txn.Rollback() }
@@ -62,45 +99,65 @@ try {
     $b.Open()
     $sessionA = Invoke-ScalarTest $a 'SET NOCOUNT ON; SET XACT_ABORT ON; SET ARITHABORT ON; SELECT @@SPID'
     $sessionB = Invoke-ScalarTest $b 'SET NOCOUNT ON; SET XACT_ABORT ON; SET ARITHABORT ON; SELECT @@SPID'
-    $guard = @'
+    $manifest = Get-Content (Join-Path $PSScriptRoot 'baselines.json') -Raw | ConvertFrom-Json -AsHashtable
+    $stage=$manifest.stages[$manifest.current]
+    $guard = @"
 SELECT CASE WHEN EXISTS (SELECT 1 FROM sys.extended_properties
-    WHERE class=0 AND name=N'LibrarySystemSchema' AND CONVERT(nvarchar(32), value)=N'round1')
-    AND (SELECT COUNT(*) FROM dbo.Loans)=4 AND (SELECT COUNT(*) FROM dbo.BookCopies)=6
+    WHERE class=0 AND name=N'LibrarySystemSchema' AND CONVERT(nvarchar(32),value)=N'$($stage.schema)')
+    AND EXISTS (SELECT 1 FROM sys.extended_properties
+    WHERE class=0 AND name=N'LibrarySystemFixture' AND CONVERT(nvarchar(32),value)=N'$($stage.fixture)')
     AND EXISTS (SELECT 1 FROM dbo.BookCopies WHERE CopyID=6 AND BookID=3 AND IsBorrowed=0)
+    AND NOT EXISTS (SELECT 1 FROM dbo.Accounts WHERE IsEnabled=1 OR PasswordHash IS NOT NULL)
+    AND NOT EXISTS (SELECT 1 FROM dbo.Loans WHERE LoanID>$($stage.seed.Loans) AND
+        (LoanStatus<>'RETURNED' OR NOT ((ReaderID=2 AND CopyID=6) OR (ReaderID=4 AND CopyID=1))))
     AND HAS_PERMS_BY_NAME(NULL,NULL,'VIEW SERVER PERFORMANCE STATE')=1
     THEN 1 ELSE 0 END
-'@
+"@
     if ($sessionA -eq $sessionB -or (Invoke-ScalarTest $a $guard) -ne 1) {
         throw 'Use an isolated seed database and a login that can observe the lock test.'
     }
-    $constraintSql = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'sql_constraints.sql') -Raw -Encoding utf8
-    if ((Invoke-ScalarTest $a $constraintSql) -ne 'PASS') { throw 'SQL assertions failed' }
-    Write-Output 'DB-02 PASS: 12 invalid writes, inventory, batch copies, lookup, cancellation and rollback'
-
-    # Test-only SQL: the first request updates the only available copy. The other request has to wait.
-    $allocate = @'
-DECLARE @chosen TABLE(CopyID int);
-;WITH candidate AS (
-    SELECT TOP (1) CopyID, IsBorrowed FROM dbo.BookCopies WITH (UPDLOCK,ROWLOCK)
-    WHERE BookID=3 AND IsBorrowed=0 ORDER BY CopyID
-)
-UPDATE candidate SET IsBorrowed=1 OUTPUT inserted.CopyID INTO @chosen;
-'@
-    $first = $allocate + " INSERT dbo.Loans(ReaderID,CopyID) OUTPUT inserted.LoanID SELECT 1,CopyID FROM @chosen;"
-    $second = "BEGIN TRANSACTION; " + $allocate + " INSERT dbo.Loans(ReaderID,CopyID) SELECT 2,CopyID FROM @chosen;
-        DECLARE @result int=@@ROWCOUNT;
-        ROLLBACK TRANSACTION; SELECT @result;"
-    $testLoan = Test-LockRace $first $second 'DB-03 last copy'
-    if ($testLoan -le 4 -or (Invoke-ScalarTest $a "SELECT COUNT(*) FROM dbo.Loans
-        WHERE CopyID=6 AND LoanStatus='BORROWED' AND LoanID=$testLoan AND ReaderID=1") -ne 1) {
-        throw 'Wrong copy allocation'
+    foreach ($table in $stage.seed.Keys) {
+        $predicate = if ($table -eq 'Loans') { "WHERE LoanID<=$($stage.seed.Loans)" } else { '' }
+        if ((Invoke-ScalarTest $a "SELECT COUNT(*) FROM dbo.[$table] $predicate") -ne $stage.seed[$table]) {
+            throw "Seed mismatch: $table"
+        }
     }
-    $guardedClose = "WHERE LoanID=$testLoan AND ReaderID=1 AND LoanStatus='BORROWED'"
-    $returnSql = "UPDATE dbo.Loans SET LoanStatus='RETURNED',ReturnedAt=SYSUTCDATETIME() $guardedClose;
-        IF @@ROWCOUNT <> 1 THROW 51120, 'Return failed', 1;
-        UPDATE dbo.BookCopies SET IsBorrowed=0 WHERE CopyID=6 AND IsBorrowed=1; SELECT @@ROWCOUNT;"
-    $cancel = "BEGIN TRANSACTION;
-        UPDATE dbo.Loans SET LoanStatus='CANCELLED',CancelledAt=SYSUTCDATETIME() $guardedClose;
+    $adminSql=Get-Content (Join-Path $PSScriptRoot '../database/scripts/01a_admin.sql') -Raw -Encoding utf8
+    $adminId=Invoke-ScalarTest $a "SELECT AccountID FROM dbo.Accounts WHERE RoleCode='ADMIN'"
+    [void](Invoke-ScalarTest $a $adminSql)
+    if (!$adminId -or (Invoke-ScalarTest $a "SELECT COUNT(*) FROM dbo.Accounts WHERE RoleCode='ADMIN'") -ne 1 -or
+        (Invoke-ScalarTest $a "SELECT AccountID FROM dbo.Accounts WHERE RoleCode='ADMIN'") -ne $adminId) {
+        throw 'Repeated preset changed the account'
+    }
+    Write-Output 'DB-07 PASS: seed projections, disabled accounts, repeated preset preserves admin ID'
+    $constraintSql = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'sql_constraints.sql') -Raw -Encoding utf8
+    if ((Invoke-ScalarTest $a $constraintSql) -ne "PASS:$($stage.invalidWrites)") { throw 'SQL assertions failed' }
+    Write-Output "DB-02 PASS: $($stage.invalidWrites) invalid writes, inventory, categories, FK rollback"
+    Write-Output 'DB-08/09 PASS: UTC 599000/600000/600001 ms, immutable terms, live joins, overdue and limit'
+    Write-Output 'DB-10/11 PASS: duplicate login rolls back reader, 1000 copies, failed second row rolls back batch'
+
+    # 重跑时保留已归还测试历史，固定时钟逐次向后推进，不依赖机器日期。
+    $testTime=Invoke-ScalarTest $a "SELECT CONVERT(varchar(23),DATEADD(minute,2,
+        ISNULL(MAX(BorrowedAt),CAST('2026-11-14T00:00:00' AS datetime2(3)))),126)
+        FROM dbo.Loans WHERE LoanID>$($stage.seed.Loans)"
+    $before=Invoke-ScalarTest $a 'SELECT COUNT(*) FROM dbo.Loans'
+    if ((Invoke-ScalarTest $a (New-BorrowTest 1 3 'LIMIT')) -ne 0) { throw 'Limit ignored' }
+    $testLoan = Test-LockRace (New-BorrowTest 2 3) (New-BorrowTest 3 3 'COPY') 'DB-03 last copy'
+    if ($testLoan -le $stage.seed.Loans -or (Invoke-ScalarTest $a "SELECT COUNT(*) FROM dbo.Loans
+        WHERE CopyID=6 AND LoanStatus='BORROWED' AND LoanID=$testLoan AND ReaderID=2
+        AND BorrowPeriodDaysSnapshot=60 AND ReaderCategorySnapshot=N'研究生'") -ne 1) {
+        throw 'Wrong copy allocation or snapshot'
+    }
+    $locked = "DECLARE @reader int,@copy int,@at datetime2(3)=DATEADD(second,30,CAST('$testTime' AS datetime2(3)));
+        SELECT @reader=ReaderID FROM dbo.Readers WITH (UPDLOCK,HOLDLOCK,INDEX(PK_Readers)) WHERE ReaderID=2;
+        SELECT @copy=CopyID FROM dbo.Loans WITH (UPDLOCK,HOLDLOCK) WHERE LoanID=$testLoan AND ReaderID=@reader;"
+    $guardedClose = "WHERE LoanID=$testLoan AND ReaderID=@reader AND LoanStatus='BORROWED'"
+    $returnSql = "$locked UPDATE dbo.Loans SET LoanStatus='RETURNED',ReturnedAt=@at $guardedClose;
+        IF @@ROWCOUNT <> 1 THROW 51120,'Return failed',1;
+        UPDATE dbo.BookCopies SET IsBorrowed=0 WHERE CopyID=@copy AND IsBorrowed=1; SELECT @@ROWCOUNT;"
+    $cancel = "BEGIN TRANSACTION; $locked
+        UPDATE dbo.Loans SET LoanStatus='CANCELLED',CancelledAt=@at $guardedClose
+           AND @at BETWEEN BorrowedAt AND DATEADD(minute,10,BorrowedAt);
         DECLARE @result int=@@ROWCOUNT; ROLLBACK TRANSACTION; SELECT @result;"
     [void](Test-LockRace $returnSql $cancel 'DB-04 return vs cancel')
     if ((Invoke-ScalarTest $a "SELECT COUNT(*) FROM dbo.Loans l JOIN dbo.BookCopies c ON c.CopyID=l.CopyID
@@ -108,12 +165,21 @@ UPDATE candidate SET IsBorrowed=1 OUTPUT inserted.CopyID INTO @chosen;
         throw 'Unexpected final loan state'
     }
 
-    # Only clean up the temporary returned fixture created in this test. Never delete a seed loan.
-    # A reader cancellation in the API is always a logical update.
-    if ((Invoke-ScalarTest $a "DELETE dbo.Loans WHERE LoanID=$testLoan AND ReaderID=1 AND CopyID=6
-        AND LoanStatus='RETURNED' AND LoanID>4; SELECT @@ROWCOUNT") -ne 1) { throw 'Fixture cleanup failed' }
-    if ((Invoke-ScalarTest $a $guard) -ne 1) { throw 'Fixture state mismatch' }
-    Write-Output 'Fixture restored: 4 seed loans, copy 6 available. Identity gaps are expected.'
+    $quotaLoan=Test-LockRace (New-BorrowTest 4 1) (New-BorrowTest 4 2 'LIMIT') 'DB-05 same reader, different books'
+    if ((Invoke-ScalarTest $a "SELECT COUNT(*) FROM dbo.Loans WHERE ReaderID=4 AND LoanStatus='BORROWED'") -ne 1 -or
+        (Invoke-ScalarTest $a 'SELECT AvailableCopies FROM dbo.BookInventory WHERE BookID=2') -ne 2) {
+        throw 'Reader cap overrun or unrelated inventory changed'
+    }
+    $closeQuota = "BEGIN TRANSACTION;
+        UPDATE dbo.Loans SET LoanStatus='RETURNED',ReturnedAt=DATEADD(second,30,BorrowedAt)
+        WHERE LoanID=$quotaLoan AND ReaderID=4 AND CopyID=1 AND LoanStatus='BORROWED' AND BorrowPeriodDaysSnapshot=7;
+        IF @@ROWCOUNT<>1 THROW 51123,'Wrong visitor loan',1;
+        UPDATE dbo.BookCopies SET IsBorrowed=0 WHERE CopyID=1 AND IsBorrowed=1;
+        IF @@ROWCOUNT<>1 THROW 51124,'Wrong visitor copy',1;
+        COMMIT TRANSACTION; SELECT COUNT(*) FROM dbo.Loans;"
+    $after=Invoke-ScalarTest $a $closeQuota
+    if ($after -ne $before+2 -or (Invoke-ScalarTest $a $guard) -ne 1) { throw 'Final state mismatch' }
+    Write-Output "Test UTC $testTime, loans $before -> $after, both new fixtures returned and preserved. No history removed."
 } finally {
     $a.Dispose()
     $b.Dispose()

@@ -5,11 +5,23 @@
 namespace library::loans {
 enum class LoanStatus { borrowed, returned, cancelled };
 enum class CloseAction { returnBook, cancel };
+inline constexpr auto cancellationWindow = std::chrono::minutes{10};
+struct ReaderRule {
+    bool isActive;
+    std::string currentReaderCategoryName;
+    std::int16_t maxBorrowCount, borrowPeriodDays;
+};
+struct LoanTerms {
+    Instant borrowedAt, dueAt;
+    std::string readerCategorySnapshot;
+    std::int16_t borrowPeriodDaysSnapshot;
+};
 struct Loan {
     Id loanId, readerId, bookId, copyId;
-    std::string readerNumber, displayName, readerCategoryName, title, bookCategoryName;
+    std::string readerNumber, displayName, currentReaderCategoryName, title, bookCategoryName;
     LoanStatus status;
-    Instant borrowedAt;
+    LoanTerms terms;
+    bool isOverdue;  // 查询时计算，终态永为 false。
     std::optional<Instant> returnedAt, cancelledAt;
 };
 struct Filters {
@@ -24,11 +36,14 @@ struct AdminQuery { Filters filters; std::optional<Id> readerId; };
 class ILoanTransaction {
 public:
     virtual ~ILoanTransaction() = default;
-    virtual Result<bool> readerIsActive(Id readerId) = 0;
+    // 所有借阅写路径先锁定同一 ReaderID。资格、额度只限制借出。
+    virtual Result<ReaderRule> lockReaderRule(Id readerId) = 0;
+    virtual Result<int> countBorrowed(Id readerId) = 0;
+    virtual Result<Instant> trustedUtcNow() = 0;
     virtual Result<Id> claimOneCopy(Id bookId) = 0;
-    virtual Result<Loan> insertLoan(Id readerId, Id copyId) = 0;
+    virtual Result<Loan> insertLoan(Id readerId, Id copyId, const LoanTerms&) = 0;
     virtual Result<Loan> lockOwnLoan(Id readerId, Id loanId) = 0;
-    virtual Result<Loan> closeIfBorrowed(Id readerId, Id loanId, CloseAction action) = 0;
+    virtual Result<Loan> closeIfBorrowed(Id readerId, Id loanId, CloseAction action, Instant now) = 0;
     virtual Result<int> releaseIfOccupied(Id copyId) = 0;
     virtual Result<Done> commit() = 0;
     virtual void rollback() noexcept = 0;

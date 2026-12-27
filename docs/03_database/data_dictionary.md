@@ -1,6 +1,6 @@
 # 数据字典
 
-本表以本轮 SQL Server 测试库元数据核对，覆盖 `dbo` 下七张表的 32 列。PK 为主键，FK 为外键，UQ 为唯一约束。IDENTITY 从 1 开始每次递增 1，允许跳号。nvarchar 的长度单位为 UTF-16 码元，varchar 仅存书号、枚举和编码后的摘要。服务端还需校验空白字符、长度和格式。
+本表以本轮 SQL Server 测试库元数据核对，覆盖 `dbo` 下七张表的 37 列。PK 为主键，FK 为外键，UQ 为唯一约束。IDENTITY 从 1 开始每次递增 1，允许跳号。nvarchar 的长度单位为 UTF-16 码元，varchar 仅存书号、枚举和编码后的摘要。smallint 取值 1 至 32767，正数为业务要求，存储上限为 PROPOSED 工程选择。服务端还需校验空白字符、长度和格式。
 
 ## 1. BookCategories · 图书类别
 
@@ -18,7 +18,7 @@
 | Title | nvarchar(200) | 否 | — | 书名，去除两端空格后非空 |
 | Author | nvarchar(120) | 否 | — | 署名，去除两端空格后非空 |
 | Publisher | nvarchar(120) | 是 | — | 出版社，未知用 NULL，非空值不可全为空格 |
-| ISBN | varchar(13) | 是 | — | 不含分隔符的 10 位或 13 位书号，非 NULL 唯一。10 位尾位可为 X，只校验格式 |
+| ISBN | varchar(13) | 是 | — | 输入空串或纯空白先规范为 NULL。其余为不含分隔符的 10 位或 13 位书号，非 NULL 唯一。10 位尾位可为 X，只校验格式 |
 
 ## 3. BookCopies · 馆藏副本
 
@@ -35,6 +35,8 @@
 | --- | --- | --- | --- | --- |
 | ReaderCategoryID | int | 否 | IDENTITY(1,1) | PK，读者类别标识 |
 | CategoryName | nvarchar(60) | 否 | — | UQ，类别名称，去除两端空格后非空 |
+| MaxBorrowCount | smallint | 否 | — | 当前最多同时在借册数，大于 0。只计 BORROWED |
+| BorrowPeriodDays | smallint | 否 | — | 当前借期天数，大于 0。新借时复制到借期快照 |
 
 ## 5. Readers · 读者资料
 
@@ -51,11 +53,11 @@
 | 字段 | SQL 类型 | 允许 NULL | 默认或生成方式 | 含义与约束 |
 | --- | --- | --- | --- | --- |
 | AccountID | int | 否 | IDENTITY(1,1) | PK，登录账户标识 |
-| LoginName | nvarchar(64) | 否 | — | UQ，统一登录名，非空白 |
+| LoginName | nvarchar(64) | 否 | — | UQ，统一登录名，非空白。新读者默认取建档时的 ReaderNumber，保留旧库登录名 |
 | RoleCode | varchar(6) | 否 | — | ADMIN 必须无 ReaderID，READER 必须绑定 ReaderID |
-| ReaderID | int | 是 | — | FK → Readers.ReaderID，非 NULL 唯一 |
-| PasswordHash | varchar(255) | 是 | — | 仅存编码后的口令验证摘要。启用时必填，样例账户均禁用且为 NULL，不经 API 返回 |
-| IsEnabled | bit | 否 | 0 | 0 禁用，1 可登录。新账户默认禁用 |
+| ReaderID | int | 是 | — | FK → Readers.ReaderID，非 NULL 唯一。每位读者在提交时必须有且仅有一个 READER 账户 |
+| PasswordHash | varchar(255) | 是 | — | 仅存编码后的口令加盐验证摘要（含算法、参数及盐）。启用时必填，样例账户均禁用且为 NULL，不经 API 返回 |
+| IsEnabled | bit | 否 | 0 | 0 禁用，1 可登录。默认禁用。业务建档成功且已设置合法摘要才显式启用 |
 
 ## 7. Loans · 借阅记录
 
@@ -67,7 +69,10 @@
 | LoanStatus | varchar(9) | 否 | 'BORROWED' | BORROWED 在借、RETURNED 已归还、CANCELLED 已撤销 |
 | BorrowedAt | datetime2(3) | 否 | SYSUTCDATETIME() | 借出时间，UTC |
 | ReturnedAt | datetime2(3) | 是 | — | 仅已归还时必填，时间不得早于 BorrowedAt |
-| CancelledAt | datetime2(3) | 是 | — | 仅已撤销时必填，时间不得早于 BorrowedAt |
+| CancelledAt | datetime2(3) | 是 | — | 仅已撤销时必填，时间差须在 0 至 600000 毫秒内，含两端 |
+| DueAt | datetime2(3) | 否 | — | UTC，固定为 BorrowedAt 加本次借期快照天数，时间差按毫秒精确校验 |
+| ReaderCategorySnapshot | nvarchar(60) | 否 | — | 借出时读者类别名称，非空白，历史列使用它 |
+| BorrowPeriodDaysSnapshot | smallint | 否 | — | 借出时的类别借期，单位天，大于 0。借出后仅可读 |
 
 ## 8. BookInventory · 动态库存视图
 
@@ -78,3 +83,16 @@
 | AvailableCopies | int | 对 IsBorrowed 为 0 的副本计数 |
 
 视图不可用于手工写入库存。跨表一致性、外键与索引见[逻辑设计](logical_design.md)及[物理设计](physical_design.md)。脚本见[建表](../../database/scripts/01_schema.sql)、[导入样例](../../database/scripts/02_seed.sql)和[只读验证](../../database/scripts/03_verify.sql)。
+
+## 9. 读模型与历史显示
+
+| 来源 | C++ 与 JSON | 展示语义 |
+| --- | --- | --- |
+| ReaderCategories.CategoryName 经当前 Readers.ReaderCategoryID 关联 | currentReaderCategoryName | 当前读者类别，供资料页和历史对照 |
+| Loans.ReaderCategorySnapshot | readerCategorySnapshot | 借阅列表的“借出时读者类别” |
+| Loans.BorrowPeriodDaysSnapshot | borrowPeriodDaysSnapshot | 借出时借期（天），不重新套用现行规则 |
+| Loans.DueAt | dueAt | 当次应还时刻，UTC 输出，界面按本地时区展示 |
+| 查询时在借且可信 UTC 严格大于 DueAt | isOverdue | 逾期提示。恰好到期、已归还、已撤销均为 false，不持久化 |
+| Books.Title、BookCategories.CategoryName、Readers.DisplayName | title、bookCategoryName、displayName | 动态显示当前书名、图书类别、姓名 |
+
+借出时三个固定值、借出时间及主体由历史保护触发器禁止改写。SQL 投影见[只读检查](../../database/scripts/03_verify.sql)。账户字段 IsEnabled 决定认证有效性，资料字段 IsActive 只限制新增借阅。两小时会话仅在进程内。

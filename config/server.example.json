@@ -5,7 +5,7 @@
   "database": {
     "driver": "ODBC Driver 18 for SQL Server",
     "server": ".\\SQLEXPRESS",
-    "name": "LibrarySystem_Test_R1",
+    "name": "LibrarySystem_Test_R2A",
     "trustedConnection": true,
     "encrypt": true,
     "trustServerCertificate": true,

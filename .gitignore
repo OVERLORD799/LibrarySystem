@@ -45,3 +45,19 @@ Desktop.ini
 *.trn
 /database/backups/*
 !/database/backups/.gitkeep
+
+# 本地临时文件、敏感材料与编辑器备份
+*.tmp
+*.temp
+*.log
+*.part
+*.swp
+*~
+*.local.json
+*.private.json
+*.pem
+*.key
+*.pfx
+*.p12
+*.secret
+/secrets/

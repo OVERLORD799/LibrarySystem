@@ -6,7 +6,7 @@
 
 [domain.hpp](../../include/library/domain.hpp) 只使用标准库。Id 是正的 int32，Instant 表示 UTC 毫秒时刻。string 存 UTF-8，数据层调用 ODBC 宽字符函数前转为 UTF-16。PageRequest 默认从第 1 页取 20 项，Page 包含分页条件、总数和当前项。列表为空也是有效结果。
 
-`Result<T>` 是 `std::variant<T, Failure>`，无数据的成功为 Done。单条目标不存在返回 notFound。服务层返回可识别的 ErrorCode，Handler 按[错误表](error_codes.md)映射。接口层不得把异常原文或 SQL 消息写入 JSON。服务端将内部嵌套的 BookInput、ReaderInput、PageRequest 展开为 OpenAPI 字段，用模块上下文把 Category.categoryId 映射成 bookCategoryId 或 readerCategoryId。
+`Result<T>` 是 `std::variant<T, Failure>`，无数据的成功为 Done。单条目标不存在返回 notFound。服务层返回可识别的 ErrorCode，Handler 按[错误表](error_codes.md)映射。接口层不得把异常原文或 SQL 消息写入 JSON。服务端将内部嵌套的 BookInput、ReaderInput、PageRequest 展开为 OpenAPI 字段，把图书类别的 Category.categoryId 映射成 bookCategoryId，将 ReaderCategory.rules 展开为 categoryName 和两项规则。Session 展开 principal 并由接口层补 tokenType=Bearer。
 
 每个待实现操作的 operationId 对应一个同名 Service 方法。受保护操作先由接口层通过 AuthService.authenticate 解析令牌，得到 Principal，再由目标 Service 核查角色与数据范围。不得把请求体反序列化为 Principal。Service 不接触 Qt、HTTP、JSON、连接串或 ODBC 句柄。
 
@@ -16,11 +16,11 @@
 | --- | --- | --- | --- |
 | auth | AuthHandler(AuthService&) | AuthService(IAuthStore&, SessionRegistry&) | SqlAuthStore 读取账户及绑定，不负责签发会话 |
 | books | BookHandler(BookService&, AuthService&) | BookService(IBookStore&) | SqlBookStore 维护图书类别、书目和副本位置，读取动态库存 |
-| readers | ReaderHandler(ReaderService&, AuthService&) | ReaderService(IReaderStore&) | SqlReaderStore 维护读者类别与资料，原子清理符合删除条件的读者及其账户 |
+| readers | ReaderHandler(ReaderService&, AuthService&) | ReaderService(IReaderStore&, AuthService&) | SqlReaderStore 维护读者类别与资料，单事务建档开户或清理无历史资料与其账户 |
 | loans | LoanHandler(LoanService&, AuthService&) | LoanService(ILoanStore&) | SqlLoanStore 创建独占的 ILoanTransaction，关联读者、书目和借阅数据 |
 | health（已实现） | HealthHandler(const HealthService&) | HealthService(const IHealthStore&) | OdbcHealthStore 使用只读查询核实数据库可达性 |
 
-启动入口先创建配置和具体 Store，再创建 Service、Handler 并注册路由。持有引用的对象先销毁。业务 Store 可由测试替身替换，无需为每个值对象再建抽象。所有跨表借阅 SQL 收口到借阅数据层的同一事务，借阅业务层无需循环引用图书或读者服务。模块之间不互相调用 HTTP。infra 不依赖业务 Handler。
+读者模块单向依赖 auth。身份只由 auth 验证，业务服务不接收 Token 代替 Principal。启动入口先创建配置和具体 Store，再创建 Service、Handler 并注册路由。持有引用的对象先销毁。业务 Store 可由测试替身替换，无需为每个值对象再建抽象。所有跨表借阅 SQL 收口到借阅数据层的同一事务，借阅业务层无需循环引用图书或读者服务。模块之间不互相调用 HTTP。infra 不依赖业务 Handler。
 
 ## 3. 模块输入和输出
 
@@ -28,20 +28,23 @@
 
 - `login(Credentials) → Result<Session>`。按登录名读取账户，仅有效账户且凭据验证成功时创建会话。ADMIN 无 ReaderID，READER 必须绑定资料。Session 返回身份、令牌和过期时间。无效用户和错误口令统一 unauthenticated。
 - `authenticate(token) → Result<Principal>`。检查会话过期、撤销与账户有效性。读者删除后 findById 不得继续认可原始身份，缓存也须失效。
-- `logout(token) → Result<Done>`。只失效当前会话。会话计划保存在服务端进程内，不写明文口令或登录令牌到数据库。会话策略和账户开通待评审。
+- `logout(token) → Result<Done>`。只失效当前会话。服务端进程内的 SessionRegistry 以互斥锁保护映射，不把密码明文或令牌写入数据库、日志。固定 2 小时，到 expiresAt 即无效，退出、禁用、删除或重启按[认证设计](../05_workflows/business_flows.md)撤销。
+
+- `initializePreset(localInput) → Result<bool>` 仅供未来本机初始化。`enablePresetIfUnset` 以禁用、无摘要且为预置管理员为前提。false 表示未写入，不自动覆盖。`hashInitialPassword` 只输出 PasswordHash，供读者同事务开户使用。`invalidateAccount` 在停删时调用 revokeAccount。二者均为进程内调用，无公共路由。
 
 ### 3.2 books · [图书契约](../../src/server/books/contracts.hpp)
 
 - 类别维护使用分类标识与名称。查询返回 Category 或 Page<Category>。书目查询支持关键字、类别与可借条件，返回 Book，其中包含显示名称与实时库存。
 - `createBook(Principal, NewBook) → Result<Book>`。NewBook 包含书目信息及可选首批副本，调用 insertBookWithCopies 作为一个不可拆分的写用例。`addCopies(Principal, bookId, CopyBatch)` 整批返回新副本，Handler 包装为 CreatedCopies。
 - 副本查询支持按书目和占用状态筛选。updateCopy 只接收位置，不能改动占用标志或所属书目。重复 ISBN 或类别名返回 duplicate，删除受引用对象返回 inUse。
+- `batchCopies(Principal, CopyBatchRequest) → Result<BatchOutcome>`，管理员专用。兼容入口 addCopies 组装单条非预览请求。共用 IBookStore.processBatch，预览返回 BatchPreview，写入返回按输入顺序展开的副本向量。失败可附 BatchIssue 列表，recordNumber 从 1 起，sourceLine 不可信时为空。任何写入失败均不返回部分成功。
 - 读者只读访问用于借阅选书的类别与书目，不进入管理菜单。其余图书操作限定管理员。
 
 ### 3.3 readers · [读者契约](../../src/server/readers/contracts.hpp)
 
-- ReaderQuery 组合分页、关键字、类别和可新增借阅资格。资料返回 ReaderID、ReaderNumber、DisplayName、类别标识与名称、IsActive。类别和资料增删改查均限定管理员。
-- ReaderInput 不含角色或密码。创建资料不自动激活登录账户。IsActive 控制新增借阅，IsEnabled 控制账户登录。二者不可互相替代。
-- `deleteReaderWithAccount(readerId)` 仅处理无借阅历史的对象。核对引用、清理读者账户和移除资料属于一个原子操作，提交后原会话不能继续通过认证。外键冲突时全部回滚。
+- ReaderQuery 组合分页、关键字、类别和可新增借阅资格。资料返回 readerId、readerNumber、displayName、readerCategoryId、currentReaderCategoryName、isActive、loginName。ReaderCategoryInput 维护 categoryName、maxBorrowCount 与 borrowPeriodDays，后两者在窄化为 int16 前先校验 1 至 32767。类别和资料增删改查均限定管理员。
+- `createReader` 接受 ReaderCreate，内含 ReaderInput 与只写 initialPassword。ReaderService 只调用 AuthService 的密码处理，不由 auth 单独插入账户。随后 `insertReaderWithAccount(ReaderInput,PasswordHash)` 固定 READER 身份，按编号命名，同一事务返回含实际登录名的 Reader。唯一冲突全回滚。updateReader 只接受普通资料，PROPOSED 保持原登录名。IsActive 控制新增借阅，IsEnabled 控制账户登录。二者不可互相替代。
+- `deleteReaderWithAccount(readerId)` 仅处理无借阅历史的对象。核对引用、清理读者账户和移除资料属于一个原子操作，成功后仅向服务层返回内部 AccountID，立即使该账户所有会话失效。对外仅返回 Ack。外键冲突时全部回滚。
 
 ### 3.4 loans · [借阅契约](../../src/server/loans/contracts.hpp)
 
@@ -51,13 +54,13 @@
 | listAllLoans / getAnyLoan | Principal 和 AdminQuery 或 LoanID → Page<Loan> 或 Loan | 只允许管理员，允许跨读者筛选和查看历史，无写入口 |
 | borrowBook | Principal 和 BookID → 在借 Loan | 读者本人、资格有效、实际占用一册，并登记同一 CopyID |
 | returnLoan | Principal 和 LoanID → 已归还 Loan | 本人原记录仍在借，写入 ReturnedAt 并释放原册 |
-| cancelLoan | Principal 和 LoanID → 已撤销 Loan | 本人原记录仍在借，符合获批条件，写入 CancelledAt 并释放原册。没有固定时限 |
+| cancelLoan | Principal 和 LoanID → 已撤销 Loan | 本人原记录仍在借，可信 UTC 在借后 0 至 10 分钟内（含），写入 CancelledAt 并释放原册 |
 
 ## 4. 借阅写事务协议
 
 1. 角色不符时直接拒绝。通过后 `ILoanStore::begin()` 返回 `Result<std::unique_ptr<ILoanTransaction>>`，每次事务独立持有一条连接。以下方法均在这一个对象上调用。
-2. 借出时调用 readerIsActive，接着 claimOneCopy 条件抢占。书目不存在为 notFound，无可借为 noAvailableCopy。只用成功返回的实际 CopyID 调用 insertLoan。
-3. 归还或撤销时用 lockOwnLoan 取得并锁定本人记录，校验权限、原状态和适用条件。closeIfBorrowed 再次按本人及在借状态更新。零行更新不能继续释放。用返回的原 CopyID 调用 releaseIfOccupied，影响行数须恰好为 1。
+2. 所有写入先 lockReaderRule 取得当前读者锁。借出检查 isActive，countBorrowed 仅计在借，达到或超过上限返回 borrowLimitReached。再用 claimOneCopy 条件抢占。书目不存在为 notFound，无可借为 noAvailableCopy。以 trustedUtcNow 取得借出时刻，计算 dueAt，构造 LoanTerms 保存 readerCategorySnapshot 及 borrowPeriodDaysSnapshot。insertLoan 只接受会话读者、实际 CopyID 和这些条款。Loan JSON 展开 terms，currentReaderCategoryName 永远是当前类别。isOverdue 是读模型的动态布尔值。
+3. 归还或撤销时用 lockOwnLoan 取得并锁定本人记录，校验权限、原状态和适用条件。锁定后取得可信 UTC，closeIfBorrowed 按本人、在借及动作条件更新，撤销时再次检查同一 now 的闭区间。归还不检查额度。零行更新不能继续释放。用返回的原 CopyID 调用 releaseIfOccupied，影响行数须恰好为 1。
 4. 所有操作成功后 Service 请求 commit，确认成功后才返回结果。明确失败用 rollback，未提交对象销毁时具体实现兜底回滚。连接中断导致提交结果未知时返回 commitUnknown，丢弃该连接并先查询实际结果。
 5. 事务方法不各自打开连接或提前提交，禁止把连接或事务对象保存在跨请求共享状态中。物理实现的条件写和锁策略见[数据库物理设计](../03_database/physical_design.md)。
 

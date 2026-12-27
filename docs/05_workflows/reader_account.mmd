@@ -1,0 +1,24 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Segoe UI, sans-serif","fontSize":"16px","primaryColor":"#EAF1FC","primaryTextColor":"#17324D","primaryBorderColor":"#53759A","lineColor":"#506B82","secondaryColor":"#DBF3E9","tertiaryColor":"#FFF3D9","edgeLabelBackground":"#FFFFFF","actorBkg":"#EAF1FC","actorBorder":"#53759A","actorTextColor":"#17324D","signalColor":"#17324D","signalTextColor":"#17324D","noteBkgColor":"#FFF3D9","noteBorderColor":"#B17A25","noteTextColor":"#684211"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":32,"wrappingWidth":400,"padding":12}}}%%
+flowchart TB
+    Start["管理员提交资料和初始密码"] --> Validate{"身份与输入<br/>有效？"}
+    Validate -->|否| Stop["拒绝，不写库"]
+    Validate -->|是| Hash["认证模块处理加盐密码哈希<br/>服务端确定读者角色与登录名"]
+    Hash -->|失败| Stop
+    Hash -->|成功| Reader["开启事务，核实类别<br/>新增资料并取读者标识"]
+    Reader -->|失败| Roll["回滚整个事务，报告具体冲突"]
+    Reader -->|成功| Account["同连接写入绑定账户<br/>只写哈希，校验登录名唯一"]
+    Account -->|失败| Roll
+    Account -->|成功| Commit["提交一次"]
+    Commit -->|确认成功| Done["返回资料和登录名，隐藏凭据"]
+    Commit -->|结果未知| Recheck["先核对资料和账户，避免重复创建"]
+    class Start primary
+    class Validate check
+    class Hash,Reader,Account,Commit action
+    class Stop,Roll,Recheck stop
+    class Done success
+    classDef primary fill:#17324D,stroke:#17324D,color:#FFFFFF,font-weight:bold
+    classDef action fill:#EAF1FC,stroke:#5879A4,color:#193D65
+    classDef check fill:#FFF3D9,stroke:#B17A25,color:#684211
+    classDef success fill:#D9F4EA,stroke:#197969,color:#094F45
+    classDef stop fill:#FFF0EB,stroke:#B4543A,color:#832C1F
+    linkStyle default stroke:#5B7287,stroke-width:1.6px

@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: LibrarySystem 图书管理系统
-  version: 0.1.0
-  description: 第一轮契约。只有健康检查已实现。登录与业务示例均为设计数据，种子账户默认禁用。时间采用 UTC，客户端只连接本机 HTTP 服务。
+  version: 0.2.0
+  description: R2-A 设计契约。仅 GET /api/health 已实现。其余操作均计划中，示例是独立场景，无可用凭据。日期为 UTC。
 servers:
   - url: http://127.0.0.1:18080
     description: 默认本机服务
@@ -64,12 +64,15 @@ paths:
         - auth
       operationId: login
       summary: 登录
-      description: 公开。角色和读者绑定由服务端取得。管理员 readerId 为 null，读者必须含本人 readerId。示例凭据不可登录。
+      description: 公开。loginName 与 password 仅用于验证。预置管理员需先在本地完成凭据初始化。读者默认用创建时的读者编号登录。服务端确定角色与绑定，签发固定 2 小时的随机令牌，禁用或验证失败统一返回 401。
       x-requirements:
         - FR-001
         - FR-007
         - FR-008
         - BR-001
+        - BR-004
+        - BR-005
+        - BR-006
       x-permission: public
       x-implementation-status: planned
       security: []
@@ -81,7 +84,7 @@ paths:
             schema:
               $ref: '#/components/schemas/LoginRequest'
             example:
-              loginName: demo.reader1
+              loginName: R001
               password: <仅示意>
       responses:
         '200':
@@ -101,22 +104,26 @@ paths:
           $ref: '#/components/responses/InvalidArgument'
         '401':
           $ref: '#/components/responses/Unauthenticated'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/DbUnavailable'
+      x-max-body-bytes: 16384
   /api/auth/logout:
     post:
       tags:
         - auth
       operationId: logout
       summary: 退出登录
-      description: 任一已登录用户。不接收请求体，撤销当前会话。
+      description: 仅当前会话。无请求体，成功后本令牌立即失效，再次使用返回 401。
       x-requirements:
         - FR-001
         - BR-001
+        - BR-006
       x-permission: session
       x-implementation-status: planned
       security:
@@ -135,6 +142,8 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '500':
           $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/DbUnavailable'
   /api/book-categories:
     get:
       tags:
@@ -216,12 +225,15 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/Duplicate'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/DbUnavailableOrCommitUnknown'
+      x-max-body-bytes: 16384
   /api/book-categories/{bookCategoryId}:
     get:
       tags:
@@ -302,20 +314,25 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Duplicate'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/DbUnavailableOrCommitUnknown'
+      x-max-body-bytes: 16384
     delete:
       tags:
         - books
       operationId: deleteBookCategory
       summary: 删除图书类别
-      description: 系统管理员。仍有书目引用时拒绝删除。
+      description: 系统管理员。仍有书目引用时拒绝删除。 关联冲突返回 IN_USE，已归还和已撤销均为历史引用。
       x-requirements:
         - FR-002
+        - BR-003
+        - BR-008
       x-permission: admin
       x-implementation-status: planned
       security:
@@ -401,9 +418,11 @@ paths:
         - books
       operationId: createBook
       summary: 新增书目
-      description: 系统管理员。可选 initialCopies，书目与首批副本在一个事务中创建，省略则初始库存为零。
+      description: 系统管理员。可选 initialCopies，书目与首批副本在一个事务中创建，省略则初始库存为零。 空白 ISBN 按无书号处理，非空重复时返回 DUPLICATE。同版增册走副本接口。
       x-requirements:
         - FR-003
+        - BR-009
+        - BR-011
       x-permission: admin
       x-implementation-status: planned
       security:
@@ -442,7 +461,7 @@ paths:
                 totalCopies: 3
                 availableCopies: 3
         '400':
-          $ref: '#/components/responses/InvalidArgument'
+          $ref: '#/components/responses/BatchInvalid'
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
@@ -451,12 +470,15 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Duplicate'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/DbUnavailableOrCommitUnknown'
+      x-max-body-bytes: 16384
   /api/books/{bookId}:
     get:
       tags:
@@ -507,9 +529,10 @@ paths:
         - books
       operationId: updateBook
       summary: 修改书目
-      description: 系统管理员。完整替换可编辑信息，标识不可变。库存与副本状态不可编辑。
+      description: 系统管理员。完整替换可编辑信息，标识不可变。库存与副本状态不可编辑。 空白 ISBN 按无书号处理，非空重复时返回 DUPLICATE。同版增册走副本接口。
       x-requirements:
         - FR-003
+        - BR-009
       x-permission: admin
       x-implementation-status: planned
       security:
@@ -555,20 +578,25 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Duplicate'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/DbUnavailableOrCommitUnknown'
+      x-max-body-bytes: 16384
     delete:
       tags:
         - books
       operationId: deleteBook
       summary: 删除书目
-      description: 系统管理员。尚有馆藏副本时拒绝删除。
+      description: 系统管理员。尚有馆藏副本时拒绝删除。 关联冲突返回 IN_USE，已归还和已撤销均为历史引用。
       x-requirements:
         - FR-003
+        - BR-003
+        - BR-008
       x-permission: admin
       x-implementation-status: planned
       security:
@@ -649,9 +677,10 @@ paths:
         - books
       operationId: addCopies
       summary: 批量新增副本
-      description: 系统管理员。整批提交，返回所有实际 CopyID。
+      description: 管理员。将路径 bookId、数量和位置转为一条 sourceLine=1 的非预览批次。与跨书目入口共用业务和存储，书目不存在返回 404。
       x-requirements:
         - FR-003
+        - BR-011
       x-permission: admin
       x-implementation-status: planned
       security:
@@ -685,19 +714,22 @@ paths:
                     shelfLocation: A-01
                     isBorrowed: false
         '400':
-          $ref: '#/components/responses/InvalidArgument'
+          $ref: '#/components/responses/BatchInvalid'
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/DbUnavailableOrCommitUnknown'
+      x-max-body-bytes: 16384
   /api/copies/{copyId}:
     get:
       tags:
@@ -779,21 +811,25 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/DbUnavailableOrCommitUnknown'
+      x-max-body-bytes: 16384
     delete:
       tags:
         - books
       operationId: deleteCopy
       summary: 移除副本
-      description: 系统管理员。仅允许移除未占用且没有任何借阅历史的副本。
+      description: 系统管理员。仅允许移除未占用且没有任何借阅历史的副本。 关联冲突返回 IN_USE，已归还和已撤销均为历史引用。
       x-requirements:
         - FR-003
         - BR-003
+        - BR-008
       x-permission: admin
       x-implementation-status: planned
       security:
@@ -829,9 +865,10 @@ paths:
         - readers
       operationId: listReaderCategories
       summary: 读者类别列表
-      description: 系统管理员。按类别名检索，供读者增改下拉列表使用。无匹配时返回空列表。
+      description: 系统管理员。按类别名检索，供读者增改下拉列表使用。无匹配时返回空列表。 类别含最大在借册数与借期天数。
       x-requirements:
         - FR-004
+        - BR-010
       x-permission: admin
       x-implementation-status: planned
       security:
@@ -854,6 +891,8 @@ paths:
                 items:
                   - readerCategoryId: 1
                     categoryName: 本科生
+                    maxBorrowCount: 5
+                    borrowPeriodDays: 30
         '400':
           $ref: '#/components/responses/InvalidArgument'
         '401':
@@ -869,9 +908,10 @@ paths:
         - readers
       operationId: createReaderCategory
       summary: 新增读者类别
-      description: 系统管理员。名称唯一。
+      description: 系统管理员。名称唯一。 类别含最大在借册数与借期天数。
       x-requirements:
         - FR-004
+        - BR-010
       x-permission: admin
       x-implementation-status: planned
       security:
@@ -882,9 +922,11 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CategoryInput'
+              $ref: '#/components/schemas/ReaderCategoryInput'
             example:
               categoryName: 本科生
+              maxBorrowCount: 5
+              borrowPeriodDays: 30
       responses:
         '201':
           description: 新增读者类别成功
@@ -895,6 +937,8 @@ paths:
               example:
                 readerCategoryId: 1
                 categoryName: 本科生
+                maxBorrowCount: 5
+                borrowPeriodDays: 30
         '400':
           $ref: '#/components/responses/InvalidArgument'
         '401':
@@ -903,21 +947,25 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/Duplicate'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/DbUnavailableOrCommitUnknown'
+      x-max-body-bytes: 16384
   /api/reader-categories/{readerCategoryId}:
     get:
       tags:
         - readers
       operationId: getReaderCategory
       summary: 查询读者类别
-      description: 系统管理员。仅按路径标识查询一项。
+      description: 系统管理员。仅按路径标识查询一项。 类别含最大在借册数与借期天数。
       x-requirements:
         - FR-004
+        - BR-010
       x-permission: admin
       x-implementation-status: planned
       security:
@@ -934,6 +982,8 @@ paths:
               example:
                 readerCategoryId: 1
                 categoryName: 本科生
+                maxBorrowCount: 5
+                borrowPeriodDays: 30
         '400':
           $ref: '#/components/responses/InvalidArgument'
         '401':
@@ -951,9 +1001,10 @@ paths:
         - readers
       operationId: updateReaderCategory
       summary: 修改读者类别
-      description: 系统管理员。完整替换可编辑信息，标识不可变。
+      description: 系统管理员。完整替换可编辑信息，标识不可变。 类别含最大在借册数与借期天数。
       x-requirements:
         - FR-004
+        - BR-010
       x-permission: admin
       x-implementation-status: planned
       security:
@@ -965,9 +1016,11 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CategoryInput'
+              $ref: '#/components/schemas/ReaderCategoryInput'
             example:
               categoryName: 本科生
+              maxBorrowCount: 5
+              borrowPeriodDays: 30
       responses:
         '200':
           description: 修改读者类别成功
@@ -978,6 +1031,8 @@ paths:
               example:
                 readerCategoryId: 1
                 categoryName: 本科生
+                maxBorrowCount: 5
+                borrowPeriodDays: 30
         '400':
           $ref: '#/components/responses/InvalidArgument'
         '401':
@@ -988,20 +1043,25 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Duplicate'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/DbUnavailableOrCommitUnknown'
+      x-max-body-bytes: 16384
     delete:
       tags:
         - readers
       operationId: deleteReaderCategory
       summary: 删除读者类别
-      description: 系统管理员。仍有读者引用时拒绝删除。
+      description: 系统管理员。仍有读者引用时拒绝删除。 关联冲突返回 IN_USE，已归还和已撤销均为历史引用。
       x-requirements:
         - FR-004
+        - BR-003
+        - BR-008
       x-permission: admin
       x-implementation-status: planned
       security:
@@ -1037,9 +1097,10 @@ paths:
         - readers
       operationId: listReaders
       summary: 读者资料列表
-      description: 系统管理员。按读者编号或姓名检索，页面显示类别名称。无匹配时返回空列表。
+      description: 系统管理员。按读者编号或姓名检索，页面显示类别名称。无匹配时返回空列表。 返回当前读者类别名与实际登录名，不返回密码或摘要。
       x-requirements:
         - FR-005
+        - BR-005
       x-permission: admin
       x-implementation-status: planned
       security:
@@ -1067,7 +1128,8 @@ paths:
                     displayName: 测试读者甲
                     readerCategoryId: 1
                     isActive: true
-                    categoryName: 本科生
+                    currentReaderCategoryName: 本科生
+                    loginName: R001
         '400':
           $ref: '#/components/responses/InvalidArgument'
         '401':
@@ -1082,10 +1144,13 @@ paths:
       tags:
         - readers
       operationId: createReader
-      summary: 新增读者资料
-      description: 系统管理员。建立资料，不自动授予登录凭据。
+      summary: 创建读者及账户
+      description: 仅管理员。同一事务建立资料与登录账户。初始密码由 auth 处理，服务端取 readerNumber 为登录名，固定 READER。登录名冲突返回 DUPLICATE_LOGIN_NAME，整体回滚。
       x-requirements:
         - FR-005
+        - BR-005
+        - BR-001
+        - BR-003
       x-permission: admin
       x-implementation-status: planned
       security:
@@ -1096,12 +1161,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReaderInput'
+              $ref: '#/components/schemas/ReaderCreate'
             example:
               readerNumber: R001
               displayName: 测试读者甲
               readerCategoryId: 1
               isActive: true
+              initialPassword: <仅示意>
       responses:
         '201':
           description: 新增读者资料成功
@@ -1115,7 +1181,8 @@ paths:
                 displayName: 测试读者甲
                 readerCategoryId: 1
                 isActive: true
-                categoryName: 本科生
+                currentReaderCategoryName: 本科生
+                loginName: R001
         '400':
           $ref: '#/components/responses/InvalidArgument'
         '401':
@@ -1125,22 +1192,26 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Duplicate'
+          $ref: '#/components/responses/ReaderConflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/DbUnavailableOrCommitUnknown'
+      x-max-body-bytes: 16384
   /api/readers/{readerId}:
     get:
       tags:
         - readers
       operationId: getReader
       summary: 查询读者资料
-      description: 系统管理员。仅按路径标识查询一项。
+      description: 系统管理员。仅按路径标识查询一项。 返回当前读者类别名与实际登录名，不返回密码或摘要。
       x-requirements:
         - FR-005
+        - BR-005
       x-permission: admin
       x-implementation-status: planned
       security:
@@ -1160,7 +1231,8 @@ paths:
                 displayName: 测试读者甲
                 readerCategoryId: 1
                 isActive: true
-                categoryName: 本科生
+                currentReaderCategoryName: 本科生
+                loginName: R001
         '400':
           $ref: '#/components/responses/InvalidArgument'
         '401':
@@ -1178,9 +1250,10 @@ paths:
         - readers
       operationId: updateReader
       summary: 修改读者资料
-      description: 系统管理员。完整替换可编辑信息，标识不可变。
+      description: 管理员。完整替换普通资料，不能设置密码或角色。isActive 只控制新增借阅。PROPOSED 改编号保留原登录名，响应返回实际登录名。
       x-requirements:
         - FR-005
+        - BR-005
       x-permission: admin
       x-implementation-status: planned
       security:
@@ -1211,7 +1284,8 @@ paths:
                 displayName: 测试读者甲
                 readerCategoryId: 1
                 isActive: true
-                categoryName: 本科生
+                currentReaderCategoryName: 本科生
+                loginName: R001
         '400':
           $ref: '#/components/responses/InvalidArgument'
         '401':
@@ -1222,20 +1296,26 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Duplicate'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/DbUnavailableOrCommitUnknown'
+      x-max-body-bytes: 16384
     delete:
       tags:
         - readers
       operationId: deleteReader
       summary: 删除读者资料
-      description: 系统管理员。有借阅历史则拒绝，无历史时在同一事务中清理绑定的读者账户并删除资料。
+      description: 系统管理员。有借阅历史则拒绝，无历史时在同一事务中清理绑定的读者账户并删除资料。 关联冲突返回 IN_USE，已归还和已撤销均为历史引用。 成功后立即撤销该账户全部会话。
       x-requirements:
         - FR-005
+        - BR-003
+        - BR-008
+        - BR-006
       x-permission: admin
       x-implementation-status: planned
       security:
@@ -1271,10 +1351,12 @@ paths:
         - loans
       operationId: listMyLoans
       summary: 本人借阅列表
-      description: 读者，仅本人。按会话限定本人。默认隐藏撤销项，可查历史。不允许传 readerId。
+      description: 读者，仅本人。按会话限定本人。默认隐藏撤销项，可查历史。不允许传 readerId。 书名、姓名和图书类别为当前值。历史使用借出时类别、借期快照和固定应还时间，逾期仅作动态标记。 列表示例查询时刻为 2026-11-15T10:00:00.000Z。
       x-requirements:
         - FR-006
         - BR-001
+        - BR-010
+        - BR-012
       x-permission: owner
       x-implementation-status: planned
       security:
@@ -1302,7 +1384,6 @@ paths:
                     readerId: 1
                     readerNumber: R001
                     displayName: 测试读者甲
-                    readerCategoryName: 本科生
                     bookId: 1
                     title: 数据库设计入门
                     bookCategoryName: 计算机
@@ -1311,6 +1392,11 @@ paths:
                     borrowedAt: '2026-10-14T10:00:00.000Z'
                     returnedAt: null
                     cancelledAt: null
+                    currentReaderCategoryName: 研究生
+                    readerCategorySnapshot: 本科生
+                    borrowPeriodDaysSnapshot: 30
+                    dueAt: '2026-11-13T10:00:00.000Z'
+                    isOverdue: true
         '400':
           $ref: '#/components/responses/InvalidArgument'
         '401':
@@ -1326,11 +1412,13 @@ paths:
         - loans
       operationId: borrowBook
       summary: 本人借书
-      description: 读者，仅本人。按 BookID 在同一事务内自动占用可借副本，写入实际 CopyID。禁止指定他人身份。
+      description: 读者，仅本人。按 BookID 在同一事务内自动占用可借副本，写入实际 CopyID。禁止指定他人身份。 书名、姓名和图书类别为当前值。历史使用借出时类别、借期快照和固定应还时间，逾期仅作动态标记。 同一连接先锁定读者及当前规则，仅计 BORROWED。达到或超过上限拒借。成功时按借期计算 dueAt 并保存快照。
       x-requirements:
         - FR-006
         - BR-001
         - BR-003
+        - BR-010
+        - BR-012
       x-permission: owner
       x-implementation-status: planned
       security:
@@ -1356,7 +1444,6 @@ paths:
                 readerId: 1
                 readerNumber: R001
                 displayName: 测试读者甲
-                readerCategoryName: 本科生
                 bookId: 1
                 title: 数据库设计入门
                 bookCategoryName: 计算机
@@ -1365,6 +1452,11 @@ paths:
                 borrowedAt: '2026-10-14T10:00:00.000Z'
                 returnedAt: null
                 cancelledAt: null
+                currentReaderCategoryName: 本科生
+                readerCategorySnapshot: 本科生
+                borrowPeriodDaysSnapshot: 30
+                dueAt: '2026-11-13T10:00:00.000Z'
+                isOverdue: false
         '400':
           $ref: '#/components/responses/InvalidArgument'
         '401':
@@ -1374,23 +1466,28 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/ReaderInactiveOrNoAvailableCopy'
+          $ref: '#/components/responses/BorrowConflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/DbUnavailableOrCommitUnknown'
+      x-max-body-bytes: 16384
   /api/loans/{loanId}:
     get:
       tags:
         - loans
       operationId: getMyLoan
       summary: 本人借阅详情
-      description: 读者，仅本人。本人可查已撤销记录。超出本人范围统一返回 404。
+      description: 读者，仅本人。本人可查已撤销记录。超出本人范围统一返回 404。 书名、姓名和图书类别为当前值。历史使用借出时类别、借期快照和固定应还时间，逾期仅作动态标记。
       x-requirements:
         - FR-006
         - BR-001
+        - BR-010
+        - BR-012
       x-permission: owner
       x-implementation-status: planned
       security:
@@ -1409,7 +1506,6 @@ paths:
                 readerId: 1
                 readerNumber: R001
                 displayName: 测试读者甲
-                readerCategoryName: 本科生
                 bookId: 1
                 title: 数据库设计入门
                 bookCategoryName: 计算机
@@ -1418,6 +1514,11 @@ paths:
                 borrowedAt: '2026-10-14T10:00:00.000Z'
                 returnedAt: null
                 cancelledAt: null
+                currentReaderCategoryName: 本科生
+                readerCategorySnapshot: 本科生
+                borrowPeriodDaysSnapshot: 30
+                dueAt: '2026-11-13T10:00:00.000Z'
+                isOverdue: false
         '400':
           $ref: '#/components/responses/InvalidArgument'
         '401':
@@ -1435,11 +1536,15 @@ paths:
         - loans
       operationId: cancelLoan
       summary: 撤销本人误借
-      description: 读者，仅本人。逻辑删除。仅处理本人满足条件的 BORROWED 记录，释放原副本，保留撤销时间。时限待确认。
+      description: 读者，仅本人。逻辑删除。仅处理本人满足条件的 BORROWED 记录，释放原副本，保留撤销时间。 书名、姓名和图书类别为当前值。历史使用借出时类别、借期快照和固定应还时间，逾期仅作动态标记。 可信 UTC 在借出后 0 至 10 分钟内，含两端。超时只能正常归还。
       x-requirements:
         - FR-006
         - BR-001
         - BR-003
+        - BR-010
+        - BR-012
+        - BR-007
+        - BR-008
       x-permission: owner
       x-implementation-status: planned
       security:
@@ -1458,7 +1563,6 @@ paths:
                 readerId: 1
                 readerNumber: R001
                 displayName: 测试读者甲
-                readerCategoryName: 本科生
                 bookId: 1
                 title: 数据库设计入门
                 bookCategoryName: 计算机
@@ -1467,6 +1571,11 @@ paths:
                 borrowedAt: '2026-10-14T10:00:00.000Z'
                 returnedAt: null
                 cancelledAt: '2026-10-14T10:02:00.000Z'
+                currentReaderCategoryName: 本科生
+                readerCategorySnapshot: 本科生
+                borrowPeriodDaysSnapshot: 30
+                dueAt: '2026-11-13T10:00:00.000Z'
+                isOverdue: false
         '400':
           $ref: '#/components/responses/InvalidArgument'
         '401':
@@ -1476,7 +1585,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/LoanNotActiveOrCancellationNotAllowed'
+          $ref: '#/components/responses/CloseConflict'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
@@ -1487,11 +1596,14 @@ paths:
         - loans
       operationId: returnLoan
       summary: 本人归还
-      description: 读者，仅本人。无请求体。仅 BORROWED 可归还，原副本与记录在同一事务内更新。
+      description: 读者，仅本人。无请求体。仅 BORROWED 可归还，原副本与记录在同一事务内更新。 书名、姓名和图书类别为当前值。历史使用借出时类别、借期快照和固定应还时间，逾期仅作动态标记。 不受撤销时限、当前额度或 isActive 限制。
       x-requirements:
         - FR-006
         - BR-001
         - BR-003
+        - BR-010
+        - BR-012
+        - BR-007
       x-permission: owner
       x-implementation-status: planned
       security:
@@ -1510,7 +1622,6 @@ paths:
                 readerId: 1
                 readerNumber: R001
                 displayName: 测试读者甲
-                readerCategoryName: 本科生
                 bookId: 1
                 title: 数据库设计入门
                 bookCategoryName: 计算机
@@ -1519,6 +1630,11 @@ paths:
                 borrowedAt: '2026-10-14T10:00:00.000Z'
                 returnedAt: '2026-10-20T09:00:00.000Z'
                 cancelledAt: null
+                currentReaderCategoryName: 本科生
+                readerCategorySnapshot: 本科生
+                borrowPeriodDaysSnapshot: 30
+                dueAt: '2026-11-13T10:00:00.000Z'
+                isOverdue: false
         '400':
           $ref: '#/components/responses/InvalidArgument'
         '401':
@@ -1539,11 +1655,13 @@ paths:
         - loans
       operationId: listAllLoans
       summary: 全体借阅记录查询
-      description: 系统管理员，只读。允许按读者、书目、副本和状态组合筛选，默认包含已撤销记录。无写权限。
+      description: 系统管理员，只读。允许按读者、书目、副本和状态组合筛选，默认包含已撤销记录。无写权限。 书名、姓名和图书类别为当前值。历史使用借出时类别、借期快照和固定应还时间，逾期仅作动态标记。 列表示例查询时刻为 2026-11-15T10:00:00.000Z。
       x-requirements:
         - FR-006
         - FR-007
         - BR-001
+        - BR-010
+        - BR-012
       x-permission: staff_read
       x-implementation-status: planned
       security:
@@ -1571,7 +1689,6 @@ paths:
                     readerId: 1
                     readerNumber: R001
                     displayName: 测试读者甲
-                    readerCategoryName: 本科生
                     bookId: 1
                     title: 数据库设计入门
                     bookCategoryName: 计算机
@@ -1580,6 +1697,11 @@ paths:
                     borrowedAt: '2026-10-14T10:00:00.000Z'
                     returnedAt: null
                     cancelledAt: null
+                    currentReaderCategoryName: 研究生
+                    readerCategorySnapshot: 本科生
+                    borrowPeriodDaysSnapshot: 30
+                    dueAt: '2026-11-13T10:00:00.000Z'
+                    isOverdue: true
         '400':
           $ref: '#/components/responses/InvalidArgument'
         '401':
@@ -1596,11 +1718,13 @@ paths:
         - loans
       operationId: getAnyLoan
       summary: 全体借阅记录详情
-      description: 系统管理员，只读。允许查看任一状态的借阅详情，禁止代办。
+      description: 系统管理员，只读。允许查看任一状态的借阅详情，禁止代办。 书名、姓名和图书类别为当前值。历史使用借出时类别、借期快照和固定应还时间，逾期仅作动态标记。
       x-requirements:
         - FR-006
         - FR-007
         - BR-001
+        - BR-010
+        - BR-012
       x-permission: staff_read
       x-implementation-status: planned
       security:
@@ -1619,7 +1743,6 @@ paths:
                 readerId: 1
                 readerNumber: R001
                 displayName: 测试读者甲
-                readerCategoryName: 本科生
                 bookId: 1
                 title: 数据库设计入门
                 bookCategoryName: 计算机
@@ -1628,6 +1751,11 @@ paths:
                 borrowedAt: '2026-10-14T10:00:00.000Z'
                 returnedAt: null
                 cancelledAt: '2026-10-14T10:02:00.000Z'
+                currentReaderCategoryName: 本科生
+                readerCategorySnapshot: 本科生
+                borrowPeriodDaysSnapshot: 30
+                dueAt: '2026-11-13T10:00:00.000Z'
+                isOverdue: false
         '400':
           $ref: '#/components/responses/InvalidArgument'
         '401':
@@ -1640,13 +1768,105 @@ paths:
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/DbUnavailable'
+  /api/copies/batch:
+    post:
+      tags:
+        - books
+      operationId: batchCopies
+      summary: 跨书目预览或整批录入副本
+      description: 仅管理员。GUI 与 CSV 共用结构化 JSON。previewOnly=true 校验并返回 200，不锁定库存。false 重新校验，单连接整批提交后返回 201，按输入顺序展开副本。失败回滚，行错误包含逻辑序号及原始起始行。
+      x-requirements:
+        - FR-003
+        - BR-003
+        - BR-011
+      x-permission: admin
+      x-implementation-status: planned
+      security:
+        - sessionBearer: []
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CopyBatchRequest'
+            examples:
+              Preview:
+                value:
+                  previewOnly: true
+                  items:
+                    - bookId: 1
+                      quantity: 2
+                      shelfLocation: A区,01架
+                      sourceLine: 2
+                    - bookId: 2
+                      quantity: 1
+                      shelfLocation: B区-02架
+                      sourceLine: 3
+              Commit:
+                value:
+                  previewOnly: false
+                  items:
+                    - bookId: 1
+                      quantity: 2
+                      shelfLocation: A区,01架
+                      sourceLine: 2
+                    - bookId: 2
+                      quantity: 1
+                      shelfLocation: B区-02架
+                      sourceLine: 3
+      responses:
+        '200':
+          description: 预览通过，未写入
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchPreview'
+              example:
+                recordCount: 2
+                totalCopies: 3
+        '201':
+          description: 批量新增副本成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedCopies'
+              example:
+                copies:
+                  - copyId: 11
+                    bookId: 1
+                    shelfLocation: A区,01架
+                    isBorrowed: false
+                  - copyId: 12
+                    bookId: 1
+                    shelfLocation: A区,01架
+                    isBorrowed: false
+                  - copyId: 13
+                    bookId: 2
+                    shelfLocation: B区-02架
+                    isBorrowed: false
+        '400':
+          $ref: '#/components/responses/BatchInvalid'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/DbUnavailableOrCommitUnknown'
+      x-max-body-bytes: 655360
 components:
   securitySchemes:
     sessionBearer:
       type: http
       scheme: bearer
       bearerFormat: opaque
-      description: 登录返回的不透明令牌，仅由服务端解析身份与范围。
+      description: 服务端生成的不透明随机令牌。固定 2 小时，到时、注销、重启、账户禁用或删除即失效，不续期。
   parameters:
     bookCategoryId:
       name: bookCategoryId
@@ -1822,7 +2042,14 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum:
+                          - INVALID_ARGUMENT
           examples:
             INVALID_ARGUMENT:
               summary: 请求字段、查询条件或标识无效。
@@ -1835,7 +2062,14 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum:
+                          - UNAUTHENTICATED
           examples:
             UNAUTHENTICATED:
               summary: 凭据无效或会话不可用。
@@ -1853,7 +2087,14 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum:
+                          - UNSUPPORTED_MEDIA_TYPE
           examples:
             UNSUPPORTED_MEDIA_TYPE:
               summary: 请求体必须是 application/json。
@@ -1866,7 +2107,14 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum:
+                          - INTERNAL_ERROR
           examples:
             INTERNAL_ERROR:
               summary: 服务端处理失败。
@@ -1879,7 +2127,14 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum:
+                          - DB_UNAVAILABLE
           examples:
             DB_UNAVAILABLE:
               summary: 数据库暂不可用
@@ -1892,7 +2147,14 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum:
+                          - FORBIDDEN
           examples:
             FORBIDDEN:
               summary: 当前身份无权执行此操作。
@@ -1905,7 +2167,14 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum:
+                          - DUPLICATE
           examples:
             DUPLICATE:
               summary: 名称或编号已存在。
@@ -1918,7 +2187,15 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum:
+                          - DB_UNAVAILABLE
+                          - COMMIT_UNKNOWN
           examples:
             DB_UNAVAILABLE:
               summary: 数据库暂不可用
@@ -1937,7 +2214,14 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum:
+                          - NOT_FOUND
           examples:
             NOT_FOUND:
               summary: 目标不存在或不在本人可见范围内。
@@ -1950,7 +2234,14 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum:
+                          - IN_USE
           examples:
             IN_USE:
               summary: 目标仍被引用，不能删除。
@@ -1958,12 +2249,95 @@ components:
                 error:
                   code: IN_USE
                   message: 目标仍被引用，不能删除。
-    ReaderInactiveOrNoAvailableCopy:
-      description: 读者当前不可新增借阅。 当前没有可借副本。
+    LoanNotActive:
+      description: 该借阅已结束，不能再次处理。
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum:
+                          - LOAN_NOT_ACTIVE
+          examples:
+            LOAN_NOT_ACTIVE:
+              summary: 该借阅已结束，不能再次处理。
+              value:
+                error:
+                  code: LOAN_NOT_ACTIVE
+                  message: 该借阅已结束，不能再次处理。
+    CloseConflict:
+      description: 该借阅已结束，不能再次处理。 已超过借出后 10 分钟，请正常归还。
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum:
+                          - LOAN_NOT_ACTIVE
+                          - CANCELLATION_WINDOW_EXPIRED
+          examples:
+            LOAN_NOT_ACTIVE:
+              summary: 该借阅已结束，不能再次处理。
+              value:
+                error:
+                  code: LOAN_NOT_ACTIVE
+                  message: 该借阅已结束，不能再次处理。
+            CANCELLATION_WINDOW_EXPIRED:
+              summary: 已超过借出后 10 分钟，请正常归还。
+              value:
+                error:
+                  code: CANCELLATION_WINDOW_EXPIRED
+                  message: 已超过借出后 10 分钟，请正常归还。
+    ReaderConflict:
+      description: 名称或编号已存在。 该登录名已被占用，未创建资料或账户。
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum:
+                          - DUPLICATE
+                          - DUPLICATE_LOGIN_NAME
+          examples:
+            DUPLICATE:
+              summary: 名称或编号已存在。
+              value:
+                error:
+                  code: DUPLICATE
+                  message: 名称或编号已存在。
+            DUPLICATE_LOGIN_NAME:
+              summary: 该登录名已被占用，未创建资料或账户。
+              value:
+                error:
+                  code: DUPLICATE_LOGIN_NAME
+                  message: 该登录名已被占用，未创建资料或账户。
+    BorrowConflict:
+      description: 读者当前不可新增借阅。 当前没有可借副本。 在借数量已达到或超过当前读者类别的上限。
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum:
+                          - READER_INACTIVE
+                          - NO_AVAILABLE_COPY
+                          - BORROW_LIMIT_REACHED
           examples:
             READER_INACTIVE:
               summary: 读者当前不可新增借阅。
@@ -1977,38 +2351,71 @@ components:
                 error:
                   code: NO_AVAILABLE_COPY
                   message: 当前没有可借副本。
-    LoanNotActive:
-      description: 该借阅已结束，不能再次处理。
+            BORROW_LIMIT_REACHED:
+              summary: 在借数量已达到或超过当前读者类别的上限。
+              value:
+                error:
+                  code: BORROW_LIMIT_REACHED
+                  message: 在借数量已达到或超过当前读者类别的上限。
+    PayloadTooLarge:
+      description: 请求体超过本操作的字节上限。
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum:
+                          - PAYLOAD_TOO_LARGE
           examples:
-            LOAN_NOT_ACTIVE:
-              summary: 该借阅已结束，不能再次处理。
+            PAYLOAD_TOO_LARGE:
+              summary: 请求体超过本操作的字节上限。
               value:
                 error:
-                  code: LOAN_NOT_ACTIVE
-                  message: 该借阅已结束，不能再次处理。
-    LoanNotActiveOrCancellationNotAllowed:
-      description: 该借阅已结束，不能再次处理。 该记录不符合撤销条件。
+                  code: PAYLOAD_TOO_LARGE
+                  message: 请求体超过本操作的字节上限。
+    BatchInvalid:
+      description: 无法解析请求或缺少顶层字段。 批次合计不得超过 1000 册。 批次存在无效记录，未写入任何副本。
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum:
+                          - INVALID_ARGUMENT
+                          - BATCH_SIZE_EXCEEDED
+                          - INVALID_BATCH
           examples:
-            LOAN_NOT_ACTIVE:
-              summary: 该借阅已结束，不能再次处理。
+            INVALID_ARGUMENT:
+              summary: 无法解析请求或缺少顶层字段。
               value:
                 error:
-                  code: LOAN_NOT_ACTIVE
-                  message: 该借阅已结束，不能再次处理。
-            CANCELLATION_NOT_ALLOWED:
-              summary: 该记录不符合撤销条件。
+                  code: INVALID_ARGUMENT
+                  message: 无法解析请求或缺少顶层字段。
+            BATCH_SIZE_EXCEEDED:
+              summary: 批次合计不得超过 1000 册。
               value:
                 error:
-                  code: CANCELLATION_NOT_ALLOWED
-                  message: 该记录不符合撤销条件。
+                  code: BATCH_SIZE_EXCEEDED
+                  message: 批次合计不得超过 1000 册。
+            INVALID_BATCH:
+              summary: 批次存在无效记录，未写入任何副本。
+              value:
+                error:
+                  code: INVALID_BATCH
+                  message: 批次存在无效记录，未写入任何副本。
+                  issues:
+                    - recordNumber: 2
+                      sourceLine: 4
+                      field: bookId
+                      reason: 书目不存在
   schemas:
     ErrorDetail:
       type: object
@@ -2029,14 +2436,36 @@ components:
             - READER_INACTIVE
             - NO_AVAILABLE_COPY
             - LOAN_NOT_ACTIVE
-            - CANCELLATION_NOT_ALLOWED
             - UNSUPPORTED_MEDIA_TYPE
             - INTERNAL_ERROR
             - DB_UNAVAILABLE
             - COMMIT_UNKNOWN
+            - CANCELLATION_WINDOW_EXPIRED
+            - DUPLICATE_LOGIN_NAME
+            - BORROW_LIMIT_REACHED
+            - INVALID_BATCH
+            - BATCH_SIZE_EXCEEDED
+            - PAYLOAD_TOO_LARGE
         message:
           type: string
           minLength: 1
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/BatchIssue'
+          minItems: 1
+          maxItems: 1000
+      if:
+        properties:
+          code:
+            const: INVALID_BATCH
+      then:
+        required:
+          - issues
+      else:
+        not:
+          required:
+            - issues
     ApiError:
       type: object
       additionalProperties: false
@@ -2118,6 +2547,7 @@ components:
           format: password
           minLength: 1
           writeOnly: true
+          description: 只写。禁止记录密码及令牌，不对凭据做自动去空格处理。
     Session:
       oneOf:
         - type: object
@@ -2174,6 +2604,7 @@ components:
               const: READER
             readerId:
               $ref: '#/components/schemas/Id'
+      description: 示例于 2026-12-26T14:00:00.000Z 签发。到 expiresAt 即失效，不滑动续期。服务端重启、注销、账户禁用或删除均使对应会话失效。
     CategoryInput:
       type: object
       additionalProperties: false
@@ -2205,6 +2636,8 @@ components:
       required:
         - readerCategoryId
         - categoryName
+        - maxBorrowCount
+        - borrowPeriodDays
       properties:
         readerCategoryId:
           $ref: '#/components/schemas/Id'
@@ -2213,6 +2646,15 @@ components:
           minLength: 1
           maxLength: 60
           pattern: \S
+        maxBorrowCount:
+          type: integer
+          minimum: 1
+          maximum: 32767
+        borrowPeriodDays:
+          type: integer
+          minimum: 1
+          maximum: 32767
+      description: 上限与天数均为可编辑正整数，受 SQL smallint 存储范围约束。降低上限不强制归还，调整规则只影响后续借阅。
     CopyBatch:
       type: object
       additionalProperties: false
@@ -2224,7 +2666,7 @@ components:
           type: integer
           minimum: 1
           maximum: 1000
-          description: 单次批量录入的工程上限，非读者借阅上限。
+          description: 单书目 1 至 1000 册，首批录入同样适用。
         shelfLocation:
           type: string
           minLength: 1
@@ -2306,8 +2748,8 @@ components:
           type:
             - string
             - 'null'
-          pattern: ^([0-9]{13}|[0-9]{9}[0-9X])$
-          description: 去除分隔符，无 ISBN 时传 null。
+          pattern: ^(?:\s*|[0-9]{13}|[0-9]{9}[0-9X])$
+          description: null、空串及纯空白规范为 NULL。非空按无分隔符书号存储并唯一。
         initialCopies:
           $ref: '#/components/schemas/CopyBatch'
     BookUpdate:
@@ -2343,8 +2785,8 @@ components:
           type:
             - string
             - 'null'
-          pattern: ^([0-9]{13}|[0-9]{9}[0-9X])$
-          description: 去除分隔符，无 ISBN 时传 null。
+          pattern: ^(?:\s*|[0-9]{13}|[0-9]{9}[0-9X])$
+          description: null、空串及纯空白规范为 NULL。非空按无分隔符书号存储并唯一。
     Book:
       type: object
       additionalProperties: false
@@ -2424,6 +2866,7 @@ components:
           $ref: '#/components/schemas/Id'
         isActive:
           type: boolean
+      description: 修改不含密码、角色、登录名。PROPOSED 修改读者编号保留原登录名。
     Reader:
       type: object
       additionalProperties: false
@@ -2433,7 +2876,8 @@ components:
         - displayName
         - readerCategoryId
         - isActive
-        - categoryName
+        - currentReaderCategoryName
+        - loginName
       properties:
         readerId:
           $ref: '#/components/schemas/Id'
@@ -2451,10 +2895,15 @@ components:
           $ref: '#/components/schemas/Id'
         isActive:
           type: boolean
-        categoryName:
+        currentReaderCategoryName:
           type: string
           minLength: 1
           maxLength: 60
+          pattern: \S
+        loginName:
+          type: string
+          minLength: 1
+          maxLength: 64
           pattern: \S
     BorrowRequest:
       type: object
@@ -2472,7 +2921,7 @@ components:
         - readerId
         - readerNumber
         - displayName
-        - readerCategoryName
+        - currentReaderCategoryName
         - bookId
         - title
         - bookCategoryName
@@ -2481,6 +2930,10 @@ components:
         - borrowedAt
         - returnedAt
         - cancelledAt
+        - readerCategorySnapshot
+        - borrowPeriodDaysSnapshot
+        - dueAt
+        - isOverdue
       properties:
         loanId:
           $ref: '#/components/schemas/Id'
@@ -2495,11 +2948,6 @@ components:
           type: string
           minLength: 1
           maxLength: 80
-          pattern: \S
-        readerCategoryName:
-          type: string
-          minLength: 1
-          maxLength: 60
           pattern: \S
         bookId:
           $ref: '#/components/schemas/Id'
@@ -2526,6 +2974,30 @@ components:
           type: 'null'
         cancelledAt:
           type: 'null'
+        currentReaderCategoryName:
+          type: string
+          minLength: 1
+          maxLength: 60
+          pattern: \S
+          description: 联查当前读者类别，不能作为历史类别。
+        readerCategorySnapshot:
+          type: string
+          minLength: 1
+          maxLength: 60
+          pattern: \S
+          description: 借出时类别名，只读且不可改写。
+        borrowPeriodDaysSnapshot:
+          type: integer
+          minimum: 1
+          maximum: 32767
+        dueAt:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: 当次借出 UTC 加快照天数，固定到毫秒。
+        isOverdue:
+          type: boolean
+          description: 仅在借且可信 UTC 严格大于 dueAt 时为 true。
     CancelledLoan:
       type: object
       additionalProperties: false
@@ -2534,7 +3006,7 @@ components:
         - readerId
         - readerNumber
         - displayName
-        - readerCategoryName
+        - currentReaderCategoryName
         - bookId
         - title
         - bookCategoryName
@@ -2543,6 +3015,10 @@ components:
         - borrowedAt
         - returnedAt
         - cancelledAt
+        - readerCategorySnapshot
+        - borrowPeriodDaysSnapshot
+        - dueAt
+        - isOverdue
       properties:
         loanId:
           $ref: '#/components/schemas/Id'
@@ -2557,11 +3033,6 @@ components:
           type: string
           minLength: 1
           maxLength: 80
-          pattern: \S
-        readerCategoryName:
-          type: string
-          minLength: 1
-          maxLength: 60
           pattern: \S
         bookId:
           $ref: '#/components/schemas/Id'
@@ -2590,6 +3061,31 @@ components:
           type: string
           format: date-time
           pattern: Z$
+        currentReaderCategoryName:
+          type: string
+          minLength: 1
+          maxLength: 60
+          pattern: \S
+          description: 联查当前读者类别，不能作为历史类别。
+        readerCategorySnapshot:
+          type: string
+          minLength: 1
+          maxLength: 60
+          pattern: \S
+          description: 借出时类别名，只读且不可改写。
+        borrowPeriodDaysSnapshot:
+          type: integer
+          minimum: 1
+          maximum: 32767
+        dueAt:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: 当次借出 UTC 加快照天数，固定到毫秒。
+        isOverdue:
+          type: boolean
+          const: false
+          description: 仅在借且可信 UTC 严格大于 dueAt 时为 true。
     ReturnedLoan:
       type: object
       additionalProperties: false
@@ -2598,7 +3094,7 @@ components:
         - readerId
         - readerNumber
         - displayName
-        - readerCategoryName
+        - currentReaderCategoryName
         - bookId
         - title
         - bookCategoryName
@@ -2607,6 +3103,10 @@ components:
         - borrowedAt
         - returnedAt
         - cancelledAt
+        - readerCategorySnapshot
+        - borrowPeriodDaysSnapshot
+        - dueAt
+        - isOverdue
       properties:
         loanId:
           $ref: '#/components/schemas/Id'
@@ -2621,11 +3121,6 @@ components:
           type: string
           minLength: 1
           maxLength: 80
-          pattern: \S
-        readerCategoryName:
-          type: string
-          minLength: 1
-          maxLength: 60
           pattern: \S
         bookId:
           $ref: '#/components/schemas/Id'
@@ -2654,6 +3149,31 @@ components:
           pattern: Z$
         cancelledAt:
           type: 'null'
+        currentReaderCategoryName:
+          type: string
+          minLength: 1
+          maxLength: 60
+          pattern: \S
+          description: 联查当前读者类别，不能作为历史类别。
+        readerCategorySnapshot:
+          type: string
+          minLength: 1
+          maxLength: 60
+          pattern: \S
+          description: 借出时类别名，只读且不可改写。
+        borrowPeriodDaysSnapshot:
+          type: integer
+          minimum: 1
+          maximum: 32767
+        dueAt:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: 当次借出 UTC 加快照天数，固定到毫秒。
+        isOverdue:
+          type: boolean
+          const: false
+          description: 仅在借且可信 UTC 严格大于 dueAt 时为 true。
     Loan:
       oneOf:
         - $ref: '#/components/schemas/ActiveLoan'
@@ -2809,3 +3329,141 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Loan'
+    BatchIssue:
+      type: object
+      additionalProperties: false
+      required:
+        - recordNumber
+        - sourceLine
+        - field
+        - reason
+      properties:
+        recordNumber:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          description: 不含表头，按请求原序从 1 开始。
+        sourceLine:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          maximum: 2147483647
+          description: 原始物理起始行。来源元数据本身无效时返回 null。
+        field:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: \S
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: \S
+    CopyBatchItem:
+      type: object
+      additionalProperties: false
+      required:
+        - bookId
+        - quantity
+        - shelfLocation
+        - sourceLine
+      properties:
+        bookId:
+          $ref: '#/components/schemas/Id'
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        shelfLocation:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: \S
+        sourceLine:
+          $ref: '#/components/schemas/Id'
+      description: 对应一条原始记录。sourceLine 是 CSV 的起始物理行，GUI 单项填 1。位置去除两端空白后有效，原值最多 80 个 UTF-16 码元。
+    CopyBatchRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - previewOnly
+        - items
+      properties:
+        previewOnly:
+          type: boolean
+        items:
+          type: array
+          minItems: 1
+          maxItems: 1000
+          items:
+            $ref: '#/components/schemas/CopyBatchItem'
+      description: 整个批次数量合计 1 至 1000 册。跨行求和与书目存在性由服务端校验。预览和正式提交均校验，禁止拆分提交。
+    BatchPreview:
+      type: object
+      additionalProperties: false
+      required:
+        - recordCount
+        - totalCopies
+      properties:
+        recordCount:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        totalCopies:
+          type: integer
+          minimum: 1
+          maximum: 1000
+    ReaderCategoryInput:
+      type: object
+      additionalProperties: false
+      required:
+        - categoryName
+        - maxBorrowCount
+        - borrowPeriodDays
+      properties:
+        categoryName:
+          type: string
+          minLength: 1
+          maxLength: 60
+          pattern: \S
+        maxBorrowCount:
+          type: integer
+          minimum: 1
+          maximum: 32767
+        borrowPeriodDays:
+          type: integer
+          minimum: 1
+          maximum: 32767
+      description: 上限与天数均为可编辑正整数，受 SQL smallint 存储范围约束。降低上限不强制归还，调整规则只影响后续借阅。
+    ReaderCreate:
+      type: object
+      additionalProperties: false
+      required:
+        - readerNumber
+        - displayName
+        - readerCategoryId
+        - isActive
+        - initialPassword
+      properties:
+        readerNumber:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: \S
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: \S
+        readerCategoryId:
+          $ref: '#/components/schemas/Id'
+        isActive:
+          type: boolean
+        initialPassword:
+          type: string
+          format: password
+          minLength: 1
+          writeOnly: true
+          description: 只写。禁止记录密码及令牌，不对凭据做自动去空格处理。
+      description: 仅创建时必填初始密码。服务端确定角色 READER，登录名取读者编号。

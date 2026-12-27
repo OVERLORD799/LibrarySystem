@@ -1,0 +1,13 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Segoe UI, sans-serif","fontSize":"16px","primaryColor":"#EAF1FC","primaryTextColor":"#17324D","primaryBorderColor":"#53759A","lineColor":"#506B82","secondaryColor":"#DBF3E9","tertiaryColor":"#FFF3D9","edgeLabelBackground":"#FFFFFF","actorBkg":"#EAF1FC","actorBorder":"#53759A","actorTextColor":"#17324D","signalColor":"#17324D","signalTextColor":"#17324D","noteBkgColor":"#FFF3D9","noteBorderColor":"#B17A25","noteTextColor":"#684211"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":32,"wrappingWidth":400,"padding":12}}}%%
+stateDiagram-v2
+    direction LR
+    state "借阅中 BORROWED" as Borrowed
+    state "已归还 RETURNED" as Returned
+    state "已撤销 CANCELLED" as Cancelled
+    [*] --> Borrowed: 占用副本并登记
+    Borrowed --> Returned: 本人归还并释放
+    Borrowed --> Cancelled: 本人 10 分钟内撤销并释放
+    note right of Borrowed
+        到期后仍在借
+        动态显示逾期
+    end note

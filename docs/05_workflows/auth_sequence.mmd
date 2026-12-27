@@ -1,0 +1,30 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Segoe UI, sans-serif","fontSize":"16px","primaryColor":"#EAF1FC","primaryTextColor":"#17324D","primaryBorderColor":"#53759A","lineColor":"#506B82","secondaryColor":"#DBF3E9","tertiaryColor":"#FFF3D9","edgeLabelBackground":"#FFFFFF","actorBkg":"#EAF1FC","actorBorder":"#53759A","actorTextColor":"#17324D","signalColor":"#17324D","signalTextColor":"#17324D","noteBkgColor":"#FFF3D9","noteBorderColor":"#B17A25","noteTextColor":"#684211"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":32,"wrappingWidth":400,"padding":12}}}%%
+sequenceDiagram
+    actor User as 用户
+    participant Qt as Qt 客户端
+    participant API as 接口层
+    participant Auth as 认证服务
+    participant DB as 账户存储
+    participant RAM as 内存会话
+    User->>Qt: 输入登录名与密码
+    Qt->>API: 提交登录请求
+    API->>Auth: 验证凭据
+    Auth->>DB: 按登录名读取账户
+    DB-->>Auth: 启用状态、绑定、密码摘要
+    alt 有效且校验成功
+        Auth->>RAM: 创建随机令牌，固定有效 2 小时
+        RAM-->>Auth: 令牌与到期时间
+        Auth-->>API: 可信身份及会话
+        API-->>Qt: 200，按角色进入主界面
+    else 凭据无效或账户禁用
+        Auth-->>API: 统一拒绝
+        API-->>Qt: 401，不创建会话
+    end
+    Note over Qt,RAM: 后续请求只携带令牌，不由客户端声明身份
+    Qt->>API: 请求受保护资源
+    API->>Auth: 验证当前令牌
+    Auth->>RAM: 检查有效期与撤销状态
+    Auth->>DB: 命中后复核账户与绑定
+    Auth->>RAM: 再次确认会话仍有效
+    Auth-->>API: 有效身份或失败
+    Note over API,Auth: 目标服务再校验<br/>角色和记录归属

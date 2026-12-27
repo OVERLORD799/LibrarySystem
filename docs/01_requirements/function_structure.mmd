@@ -1,39 +1,29 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Segoe UI, sans-serif","fontSize":"16px","primaryColor":"#EAF1FC","primaryTextColor":"#17324D","primaryBorderColor":"#53759A","lineColor":"#506B82","secondaryColor":"#DBF3E9","tertiaryColor":"#FFF3D9","edgeLabelBackground":"#FFFFFF","actorBkg":"#EAF1FC","actorBorder":"#53759A","actorTextColor":"#17324D","signalColor":"#17324D","signalTextColor":"#17324D","noteBkgColor":"#FFF3D9","noteBorderColor":"#B17A25","noteTextColor":"#684211"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":32,"wrappingWidth":400,"padding":12}}}%%
 flowchart TB
-    Library["图书管理系统"]
-    Library --- Admin["系统管理员"]
-    Library --- Reader["读者"]
-
-    Admin --- AdminLogin["系统管理员登录"] --> AdminHome["系统管理主界面"]
-    Reader --- ReaderLogin["读者登录"] --> ReaderHome["读者借阅主界面"]
-
-    AdminHome --- BookTypes["图书类别管理"]
-    AdminHome --- Books["图书管理<br/>书目与馆藏副本"]
-    AdminHome --- ReaderTypes["读者类别管理"]
-    AdminHome --- Readers["读者管理"]
-    AdminHome --- Audit["全体借阅记录<br/>（只读查询）"]
-    ReaderHome --- Loans["图书借阅管理<br/>（仅本人）"]
-
-    BookTypes --- Common["管理模块共同要求"]
-    Books --- Common
-    ReaderTypes --- Common
-    Readers --- Common
+    Library["图书管理系统"] --- Admin["系统管理员登录<br/>系统管理主界面"]
+    Library --- Reader["读者登录<br/>读者借阅主界面"]
+    Admin --- BC["图书类别管理<br/>维护类别名称"]
+    Admin --- Book["图书管理<br/>书目与馆藏副本<br/>GUI 批量录入、CSV 导入"]
+    Admin --- RC["读者类别管理<br/>最大借阅量与借期"]
+    Admin --- Profile["读者管理<br/>同事务开通账户"]
+    Admin --- Audit["全体借阅记录<br/>仅供查询"]
+    Reader --- Loans["图书借阅管理<br/>仅本人借书、查询<br/>归还、限时撤销"]
+    BC --- Common["五个管理模块的共同要求"]
+    Book --- Common
+    RC --- Common
+    Profile --- Common
     Loans --- Common
-    Common --- Actions["增加、删除<br/>修改、查询"]
-    Common --- Display["列表显示数据<br/>类别项显示名称"]
-    Common --- Categories["增改时用下拉列表<br/>取自对应类别表"]
-
-    classDef system fill:#17324D,stroke:#17324D,color:#FFFFFF,font-weight:bold
-    classDef staff fill:#0F766E,stroke:#115E59,color:#FFFFFF,font-weight:bold
-    classDef patron fill:#9A4D10,stroke:#85400E,color:#FFFFFF,font-weight:bold
-    classDef entry fill:#F0F5F9,stroke:#94A3B8,color:#20364A
-    classDef module fill:#DBEAFE,stroke:#4778AF,color:#123B67,font-weight:bold
-    classDef rule fill:#F0FDFA,stroke:#50A39A,color:#134E4A
-    class Library system
-    classDef extra fill:#F3E8FF,stroke:#7E52A0,color:#543478
-    class Audit extra
-    class Admin staff
-    class Reader patron
-    class AdminLogin,ReaderLogin,AdminHome,ReaderHome entry
-    class BookTypes,Books,ReaderTypes,Readers,Loans module
-    class Common,Actions,Display,Categories rule
-    linkStyle default stroke:#64748B,stroke-width:1.5px
+    Common --- Actions["列表显示<br/>增加、删除、修改、查询"]
+    Common --- Categories["类别显示名称<br/>增改下拉选项来自对应表"]
+    Loans --- Terms["按当前类别限额<br/>保存借期与类别快照<br/>撤销不超过 10 分钟"]
+    class Library primary
+    class Admin,Reader success
+    class BC,Book,RC,Profile,Loans action
+    class Terms,Audit check
+    class Common,Actions,Categories success
+    classDef primary fill:#17324D,stroke:#17324D,color:#FFFFFF,font-weight:bold
+    classDef action fill:#EAF1FC,stroke:#5879A4,color:#193D65
+    classDef check fill:#FFF3D9,stroke:#B17A25,color:#684211
+    classDef success fill:#D9F4EA,stroke:#197969,color:#094F45
+    classDef stop fill:#FFF0EB,stroke:#B4543A,color:#832C1F
+    linkStyle default stroke:#5B7287,stroke-width:1.6px

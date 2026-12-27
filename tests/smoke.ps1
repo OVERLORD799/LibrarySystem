@@ -12,10 +12,21 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $bin = (Resolve-Path (Join-Path $BuildDirectory "bin/$Configuration")).Path
 $serverExe = Join-Path $bin 'LibraryServer.exe'
 $clientExe = Join-Path $bin 'LibraryClient.exe'
-$artifacts = Join-Path $root "build/verification/$Configuration"
+$artifacts = Join-Path $root "build/verification/round2a/$Configuration"
 [void][IO.Directory]::CreateDirectory($artifacts)
 $settings = Get-Content -LiteralPath $Config -Raw -Encoding utf8 | ConvertFrom-Json
 $original = $settings.database.name
+$manifest = Get-Content (Join-Path $PSScriptRoot 'baselines.json') -Raw | ConvertFrom-Json -AsHashtable
+$stage = $manifest.stages[$manifest.current]
+# 负路径跟随当前阶段。所有列表均开放后保留一个固定的未知路径。
+$missingRoute = '/api/unregistered-test-path'
+foreach ($id in $stage.operations) {
+    $route = if ($stage.routeOverrides -and $stage.routeOverrides[$id]) { $stage.routeOverrides[$id] } else { $manifest.routes[$id] }
+    if ($id -notin $stage.implemented -and $route -match '^GET (/api/[^{} ]+) ') {
+        $missingRoute = $Matches[1]
+        if ($id -eq 'listBooks') { break }
+    }
+}
 $instance = [guid]::NewGuid().ToString('N')
 $handler = [Net.Http.HttpClientHandler]::new()
 $handler.UseProxy = $false
@@ -33,11 +44,16 @@ function Test-QtWindow([int]$Port, [string]$Scenario, [int]$Expected) {
     $png = Join-Path $artifacts "$Scenario.png"
     $arguments = @('--smoke-test', '--snapshot', ('"{0}"' -f $png))
     if (!$UseBundledDefaults -or $Scenario -ne 'ready') { $arguments += @('--port', $Port) }
+    $started = [DateTime]::UtcNow
     $client = Start-Process -FilePath $clientExe -WindowStyle Hidden -PassThru -ArgumentList $arguments
     try {
         if (-not $client.WaitForExit(22000)) { throw "Qt $Scenario timeout" }
         if ($client.ExitCode -ne $Expected -or !(Test-Path -LiteralPath $png)) {
             throw "Qt $Scenario returned $($client.ExitCode), expected $Expected"
+        }
+        $snapshot = Get-Item -LiteralPath $png
+        if ($snapshot.Length -eq 0 -or $snapshot.LastWriteTimeUtc -lt $started) {
+            throw "Missing fresh Qt $Scenario screenshot"
         }
         Write-Output "Qt $Scenario exit=$($client.ExitCode) snapshot=$Scenario.png"
     } finally {
@@ -49,6 +65,10 @@ function Test-QtWindow([int]$Port, [string]$Scenario, [int]$Expected) {
 function Test-HealthResponse([string]$Scenario, [int]$Expected) {
     $bundled = $UseBundledDefaults -and $Scenario -eq 'ready'
     if ($bundled) {
+        if ((Get-FileHash -LiteralPath $Config).Hash -ne
+            (Get-FileHash -LiteralPath (Join-Path $bin 'server.example.json')).Hash) {
+            throw 'Bundled server configuration is stale or does not match -Config.'
+        }
         $port = 18080
         if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) {
             throw 'The default port is in use. Existing services will not be stopped.'
@@ -96,9 +116,10 @@ function Test-HealthResponse([string]$Scenario, [int]$Expected) {
         Write-Output "GET $url HTTP/$($response.Version) $Expected $text"
         $text | Set-Content -LiteralPath (Join-Path $artifacts "$Scenario.json") -Encoding utf8
         $response.Dispose()
-        $unknown = $http.GetAsync("http://127.0.0.1:$port/api/books").GetAwaiter().GetResult()
+        $unknown = $http.GetAsync("http://127.0.0.1:$port$missingRoute").GetAwaiter().GetResult()
         if ([int]$unknown.StatusCode -ne 404) { throw 'Unexpected business route' }
         $unknown.Dispose()
+        Write-Output "Planned or unknown route $missingRoute returned 404"
         Test-QtWindow $port $Scenario $(if ($Expected -eq 200) { 0 } else { 3 })
         if (!$ServerOnly) {
             $events = Get-Content -LiteralPath $stdout
@@ -132,7 +153,7 @@ try {
     $settings | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $testFile -Encoding utf8
     & $serverExe --config $testFile --probe 2> (Join-Path $artifacts 'invalid-config.log')
     if ($LASTEXITCODE -ne 2) { throw 'Invalid port should be rejected' }
-    Write-Output 'Invalid port rejected. No business route exposed. PASS'
+    Write-Output 'Invalid port rejected. Negative route check passed. PASS'
 } finally {
     $http.Dispose()
 }
