@@ -17,7 +17,8 @@ target_link_libraries(LibraryClient PRIVATE library_options Qt6::Widgets Qt6::Ne
 option(LIBRARY_UI_DRIVER "Attach Qt Test to the integration client" OFF)
 if(LIBRARY_UI_DRIVER)
     find_package(Qt6 6.12.1 EXACT REQUIRED COMPONENTS Test)
-    target_sources(LibraryClient PRIVATE "${PROJECT_SOURCE_DIR}/tests/gui_driver.cpp")
+    target_sources(LibraryClient PRIVATE "${PROJECT_SOURCE_DIR}/tests/gui_driver.cpp"
+        "${PROJECT_SOURCE_DIR}/tests/business_gui_driver.cpp")
     target_compile_definitions(LibraryClient PRIVATE LIBRARY_UI_DRIVER)
     target_link_libraries(LibraryClient PRIVATE Qt6::Test)
     add_custom_command(TARGET LibraryClient POST_BUILD
