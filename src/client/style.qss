@@ -1,0 +1,79 @@
+QWidget {
+    color: #163b34;
+    font-family: "Microsoft YaHei UI";
+    font-size: 14px;
+}
+QLabel { background: transparent; border: none; }
+QFrame#formPane, QWidget#LoginWindow { background: #ffffff; }
+QFrame#cover, QFrame#sidebar { background: #103d36; }
+QLabel#brandName, QLabel#appName { font-size: 21px; font-weight: 700; color: #fcfdf9; }
+QLabel#brandEnglish { color: #b9d9cf; font: 600 11px "Segoe UI"; letter-spacing: 2px; }
+QLabel#loginHeading { color: #113c34; font-size: 31px; font-weight: 700; }
+QLabel#loginHint { color: #61766f; font-size: 15px; }
+QLabel#nameLabel, QLabel#passwordLabel { font-weight: 600; font-size: 15px; }
+QLineEdit {
+    border: 1px solid #cbdad4; border-radius: 9px; background: #fbfcfb;
+    padding: 0 9px; color: #14372f; font-size: 15px;
+    placeholder-text-color: #7c8d88; selection-background-color: #1d7866;
+}
+QLineEdit:hover { border-color: #7da59b; }
+QLineEdit:focus { border: 2px solid #147761; padding: 0 8px; background: white; }
+QLineEdit:disabled { color: #667c74; background: #eef3f1; }
+QPushButton {
+    font-weight: 600; font-size: 14px; border-radius: 8px;
+    border: 2px solid transparent; padding: 5px 12px;
+    background: #11705d; color: white;
+}
+QPushButton#submit { font-size: 16px; }
+QPushButton:hover { background: #0a604f; }
+QPushButton:pressed { background: #084838; }
+QPushButton:focus { border-color: #ecb954; }
+QPushButton:disabled { background: #60877c; color: #f0f6f4; }
+QLabel#message { color: #19634f; font-size: 13px; }
+QLabel#message[error="true"], QLabel#connectionState[error="true"] { color: #b5442c; }
+
+QFrame#content { background: #f4f7f6; }
+QLabel#appName { font-size: 18px; }
+QLabel#section { font-size: 13px; color: #9ec4b7; padding-left: 13px; }
+QFrame#sidebar QPushButton {
+    background: transparent; text-align: left; padding: 2px 8px;
+    color: #d9eee6; font-size: 14px; font-weight: 400;
+}
+QFrame#sidebar QPushButton:hover { background: #1c554b; color: white; }
+QFrame#sidebar QPushButton:checked { background: #257462; color: white; font-weight: 600; }
+QFrame#sidebar QPushButton:pressed { background: #0a2a25; }
+QFrame#sidebar QPushButton:focus { border-color: #ebc887; }
+QFrame#sidebar QPushButton#logout { border: 1px solid #457268; padding-left: 10px; }
+QFrame#sidebar QPushButton#logout:focus { border-color: #ebc887; }
+QFrame#topbar { background: white; border-bottom: 1px solid #e0e9e5; }
+QLabel#pageTitle, QLabel#sessionHeading { font-size: 19px; font-weight: 700; }
+QLabel#accountName { font-weight: 600; }
+QLabel#roleTag, QLabel#avatar {
+    background: #e4f3eb; font-size: 13px; font-weight: 600; color: #1c6b56;
+    padding: 4px 10px; border-radius: 7px;
+}
+QLabel#avatar { padding: 6px; border-radius: 14px; }
+QFrame#welcome { background: #dcefe5; border-radius: 16px; }
+QLabel#welcomeTitle { font-size: 27px; font-weight: 700; color: #103d36; }
+QLabel#welcomeHint { color: #41695b; font-size: 14px; }
+QFrame#healthCard, QFrame#timeCard {
+    background: #ffffff; border: 1px solid #e0e9e5; border-radius: 14px;
+}
+QLabel#dbHeading, QLabel#timeHeading { color: #49605a; font-weight: 600; }
+QLabel#connectionState, QLabel#expiresAt, QLabel#moduleLabel {
+    font-size: 21px; font-weight: 700; color: #153b31;
+}
+QLabel#connectionState { color: #13765d; }
+QLabel#connectionHint, QLabel#timeHint, QLabel#pendingLabel { color: #607670; font-size: 13px; }
+QPushButton#refresh {
+    color: #16614e; font-size: 13px; padding: 3px 6px;
+    background: #e9f5ef; border-radius: 6px;
+}
+QPushButton#refresh:hover { background: #d1ebdf; }
+QPushButton#refresh:pressed { background: #b8decf; }
+QPushButton#refresh:disabled { color: #53736a; background: #eff3f0; }
+QPushButton#backHome { padding: 7px 21px; }
+QLabel#lastChecked, QLabel#remaining {
+    border-top: 1px solid #e0e9e5; color: #47665d; font-size: 13px;
+    padding-top: 9px; margin-top: 5px;
+}

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>LoginWindow</class>
+ <widget class="QWidget" name="LoginWindow">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>972</width><height>602</height></rect></property>
+  <property name="windowTitle"><string>图书管理系统 · 登录</string></property>
+  <layout class="QHBoxLayout" name="layout" stretch="46,54">
+   <property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property><property name="spacing"><number>0</number></property>
+   <item>
+    <widget class="QFrame" name="cover">
+     <layout class="QVBoxLayout" name="coverLayout" stretch="0,1">
+      <property name="leftMargin"><number>0</number></property><property name="topMargin"><number>28</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>14</number></property><property name="spacing"><number>12</number></property>
+      <item>
+       <layout class="QHBoxLayout" name="branding" stretch="0,1">
+        <property name="leftMargin"><number>36</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>18</number></property><property name="bottomMargin"><number>0</number></property><property name="spacing"><number>13</number></property>
+        <item><widget class="QLabel" name="mark"><property name="text"><string></string></property></widget></item>
+        <item>
+         <layout class="QVBoxLayout" name="titles">
+          <property name="spacing"><number>1</number></property>
+          <item><widget class="QLabel" name="brandName"><property name="text"><string>图书管理系统</string></property></widget></item>
+          <item><widget class="QLabel" name="brandEnglish"><property name="text"><string>LIBRARY SYSTEM</string></property></widget></item>
+         </layout>
+        </item>
+       </layout>
+      </item>
+      <item><widget class="desktop::Artwork" name="libraryArt"/></item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QFrame" name="formPane">
+     <layout class="QVBoxLayout" name="formLayout">
+      <property name="leftMargin"><number>72</number></property><property name="topMargin"><number>16</number></property><property name="rightMargin"><number>72</number></property><property name="bottomMargin"><number>12</number></property><property name="spacing"><number>0</number></property>
+      <item><spacer name="before"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>10</width><height>20</height></size></property></spacer></item>
+      <item><widget class="QLabel" name="loginHeading"><property name="text"><string>欢迎登录</string></property></widget></item>
+      <item><widget class="QLabel" name="loginHint"><property name="text"><string>请输入管理员账号或读者编号</string></property></widget></item>
+      <item>
+       <widget class="QLabel" name="nameLabel">
+        <property name="text"><string>账号</string></property>
+        <property name="buddy"><cstring>loginName</cstring></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="loginName">
+        <property name="placeholderText"><string>用户名或读者编号</string></property>
+        <property name="clearButtonEnabled"><bool>true</bool></property>
+        <property name="accessibleName"><string>账号</string></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="passwordLabel">
+        <property name="text"><string>密码</string></property>
+        <property name="buddy"><cstring>passwordEdit</cstring></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="passwordEdit">
+        <property name="echoMode"><enum>QLineEdit::Password</enum></property>
+        <property name="placeholderText"><string>请输入密码</string></property>
+        <property name="accessibleName"><string>密码</string></property>
+       </widget>
+      </item>
+      <item><widget class="QFrame" name="buttonSpace"/></item>
+      <item><widget class="QPushButton" name="submit"><property name="text"><string>登 录</string></property></widget></item>
+      <item>
+       <widget class="QLabel" name="message">
+        <property name="text"><string/></property>
+        <property name="alignment"><set>Qt::AlignLeft|Qt::AlignVCenter</set></property>
+        <property name="wordWrap"><bool>true</bool></property>
+       </widget>
+      </item>
+      <item><spacer name="after"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>10</width><height>20</height></size></property></spacer></item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>desktop::Artwork</class><extends>QWidget</extends><header>artwork.hpp</header></customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

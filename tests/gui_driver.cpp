@@ -1,0 +1,347 @@
+// 单独构建的 Qt Test 驱动。只有通过控件和 HTTP 才能建立身份，测试不修改控制器状态。
+#include <QApplication>
+#include <QAction>
+#include <QDir>
+#include <QFile>
+#include <QInputMethodEvent>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QPointer>
+#include <QScreen>
+#include <QRawFont>
+#include <QTextLayout>
+#include <QFontDatabase>
+#include <QStackedWidget>
+#include <QTest>
+#include <QTimer>
+#include <windows.h>
+#include <stdexcept>
+
+namespace {
+void require(bool condition, const char* check) {
+    if (!condition) { throw std::runtime_error(check); }
+}
+template<class T>
+T* child(QWidget* parent, const QString& name) {
+    auto* result = parent->findChild<T*>(name);
+    require(result, "missing widget");
+    return result;
+}
+QWidget* window(const QString& name) {
+    for (auto* widget : QApplication::topLevelWidgets()) {
+        if (widget->isVisible() && widget->objectName() == name) { return widget; }
+    }
+    return nullptr;
+}
+void wait(const std::function<bool()>& ready, const char* name, int ms = 12000) {
+    require(QTest::qWaitFor(ready, ms), name);
+}
+void click(QWidget* target) {
+    require(target->isVisible() && target->isEnabled(), "button unavailable");
+    QTest::mouseClick(target, Qt::LeftButton);
+}
+void enter(QLineEdit* field, const QString& text) {
+    field->setFocus();
+    field->selectAll();
+    QTest::keyClick(field, Qt::Key_Backspace);
+    QInputMethodEvent event;
+    event.setCommitString(text);
+    QApplication::sendEvent(field, &event);
+    require(field->text() == text, "text input changed");
+}
+QJsonObject privateOptions() {
+    QByteArray input;
+    char buf[1024];
+    DWORD n{};
+    while (ReadFile(GetStdHandle(STD_INPUT_HANDLE), buf, sizeof(buf), &n, nullptr) && n) {
+        input.append(buf, n);
+        if (input.size() > 32768) { throw std::runtime_error("test input too long"); }
+    }
+    SecureZeroMemory(buf, sizeof(buf));
+    const auto data = QJsonDocument::fromJson(input).object();
+    input.fill('\0');
+    return data;
+}
+class Driver {
+    QJsonObject options_ = privateOptions();
+    QDir output_{options_.value("output").toString()};
+    QString mode_ = options_.value("mode").toString();
+    QWidget* login_ = window("LoginWindow");
+    QLineEdit* name_ = child<QLineEdit>(login_, "loginName");
+    QLineEdit* password_ = child<QLineEdit>(login_, "passwordEdit");
+    QPushButton* submit_ = child<QPushButton>(login_, "submit");
+    QLabel* message_ = child<QLabel>(login_, "message");
+
+    void log(const QString& text) {
+        QFile file(output_.filePath("ui.txt"));
+        require(file.open(QFile::Append), "test log");
+        file.write((text + "\n").toUtf8());
+    }
+    void sync(const QString& event) {
+        log("WAIT " + event);
+        wait([&] { return output_.exists(event + ".ready"); }, "server control timed out", 40000);
+    }
+    void fit(QWidget* w) {
+        const auto ratio = w->devicePixelRatioF();
+        if (mode_ == "layout") {
+            const int width = options_["width"].toInt(), height = options_["height"].toInt();
+            require(qAbs(ratio - options_["scale"].toDouble()) < .025, "unexpected Qt scale factor");
+            const QSize screen(qFloor(width / ratio), qFloor(height / ratio));
+            const QSize room = screen - QSize(18, 80);
+            w->resize(room);
+            QTest::qWait(60);
+            if (w->width() > room.width() || w->height() > room.height()) {
+                log(QString("wanted=%1x%2 actual=%3x%4 min=%5x%6").arg(room.width()).arg(room.height())
+                    .arg(w->width()).arg(w->height()).arg(w->minimumWidth()).arg(w->minimumHeight()));
+                capture(w, "overflow");
+                throw std::runtime_error("window exceeds work area");
+            }
+            log(QString("simulated %1x%2 dpr=%3 client=%4x%5")
+                .arg(width).arg(height).arg(ratio).arg(w->width()).arg(w->height()));
+        }
+        for (auto* text : w->findChildren<QLabel*>()) {
+            if (!text->isVisible() || text->text().isEmpty()) { continue; }
+            const auto top = text->mapTo(w, QPoint{});
+            const auto dims = text->size();
+            const auto natural = text->fontMetrics().boundingRect(QRect(0, 0, dims.width(), 2000),
+                text->wordWrap() ? Qt::TextWordWrap : Qt::TextSingleLine, text->text());
+            if (!(w->rect().contains(QRect(top, dims)) && natural.width() <= dims.width() + 2 &&
+                  natural.height() <= dims.height() + 3)) {
+                log("geometry failure " + text->objectName() + QString(" actual=%1x%2 needed=%3x%4")
+                    .arg(dims.width()).arg(dims.height()).arg(natural.width()).arg(natural.height()));
+                throw std::runtime_error("label geometry");
+            }
+        }
+        QList<QRect> buttons;
+        for (auto* b : w->findChildren<QPushButton*>()) {
+            if (!b->isVisible()) { continue; }
+            const QRect box(b->mapTo(w, QPoint{}), b->size());
+            require(w->rect().contains(box), "button outside window");
+            require(b->fontMetrics().horizontalAdvance(b->text()) +
+                (b->icon().isNull() ? 0 : b->iconSize().width() + 4) <= box.width(), "button text");
+            for (const auto& other : buttons) { require(!box.intersects(other), "overlapping buttons"); }
+            buttons.append(box);
+        }
+    }
+    void capture(QWidget* w, const QString& name) {
+        require(password_->text().isEmpty(), "never capture a secret");
+        QTest::qWait(80);
+        const auto picture = w->grab();
+        require(!picture.isNull() && picture.save(output_.filePath(name + ".png")), "capture failed");
+        log("PNG " + name + QString(" %1x%2").arg(picture.width()).arg(picture.height()));
+    }
+    void expectMessage(const QString& text) {
+        if (!QTest::qWaitFor([&] { return login_->isVisible() && message_->text().contains(text); }, 12000)) {
+            log("Expected feedback " + text + " actual=" + message_->text());
+            throw std::runtime_error("login feedback");
+        }
+        require(password_->text().isEmpty(), "stale password");
+    }
+    void attempt(const QString& name, const QString& key, bool wrong = false) {
+        require(login_->isVisible() && submit_->isEnabled(), "login unavailable");
+        enter(name_, name);
+        const QString value = options_.value(key).toString();
+        require(!value.isEmpty(), "empty credential input");
+        enter(password_, wrong ? value + "!" : value);
+        QTest::keyClick(password_, Qt::Key_Return);
+        require(!submit_->isEnabled() && submit_->text().contains("正在登录"), "no loading state");
+        QTest::keyClick(password_, Qt::Key_Return);
+        require(!submit_->isEnabled(), "repeat click");
+    }
+    QWidget* signIn(const QString& name, const QString& key, bool admin) {
+        attempt(name, key);
+        wait([] { return window("WorkspaceWindow"); }, "role window missing");
+        auto* work = window("WorkspaceWindow");
+        require(!login_->isVisible() && name_->text().isEmpty() && password_->text().isEmpty(), "stale input");
+        require(child<QLabel>(work, "accountName")->text() == name, "wrong identity");
+        require(child<QLabel>(work, "roleTag")->text() == (admin ? "系统管理员" : "读者"), "wrong role");
+        wait([&] { return child<QLabel>(work, "connectionState")->text() == "连接正常"; }, "authenticated health");
+        fit(work);
+        return work;
+    }
+    void nav(QWidget* work, bool admin) {
+        const QStringList labels = admin
+            ? QStringList{"首页", "图书类别管理", "图书管理", "读者类别管理", "读者管理", "借阅记录查询（只读）"}
+            : QStringList{"首页", "图书查询与借阅", "当前借阅", "历史借阅", "归还与撤销"};
+        int count = 0;
+        for (auto* b : work->findChildren<QPushButton*>()) { count += b->property("nav").toBool(); }
+        require(count == labels.size(), "unexpected navigation");
+        for (int i = 0; i < labels.size(); ++i) {
+            auto* button = child<QPushButton>(work, "nav" + QString::number(i));
+            require(button->text() == labels[i], "role navigation");
+            click(button);
+            require(child<QLabel>(work, "pageTitle")->text() == labels[i], "position");
+            if (i) {
+                require(child<QLabel>(work, "pendingLabel")->isVisible(), "planned page missing");
+                if (i == 1) { fit(work); capture(work, admin ? "admin_planned" : "reader_planned"); }
+                click(child<QPushButton>(work, "backHome"));
+            }
+        }
+        log(admin ? "PASS 6 admin entries" : "PASS 5 reader entries");
+    }
+    void logout(QWidget* work, bool remote = true) {
+        const QPointer<QWidget> old(work);
+        click(child<QPushButton>(work, "logout"));
+        expectMessage(remote ? "已安全退出" : "未能确认");
+        require(!window("WorkspaceWindow") && name_->text().isEmpty(), "old workspace or identity");
+        QTest::qWait(50);
+        require(old.isNull(), "previous workspace not released");
+    }
+    void formChecks() {
+        login_->activateWindow();
+        QTest::qWait(150);
+        name_->setFocus();
+        QTest::keyClick(name_, Qt::Key_Tab);
+        require(login_->focusWidget() == password_, "tab to password");
+        QTest::keyClick(password_, Qt::Key_Tab);
+        require(login_->focusWidget() == submit_, "tab to submit");
+        click(submit_);
+        expectMessage("请输入账号");
+        log("PASS empty user");
+        enter(name_, QString(64, QChar(0x4e66)));
+        QTest::keyClick(name_, Qt::Key_Return);
+        expectMessage("请输入密码");
+        log("PASS empty password");
+        enter(password_, QString(96, QChar(0x4e66)));
+        bool tested = false;
+        for (auto* action : password_->actions()) {
+            if (!action->isCheckable()) { continue; }
+            action->trigger();
+            require(password_->echoMode() == QLineEdit::Normal, "reveal");
+            action->trigger();
+            require(password_->echoMode() == QLineEdit::Password, "mask");
+            tested = true;
+        }
+        require(tested, "missing reveal action");
+        enter(name_, "");
+        enter(password_, "");
+        name_->setFocus();
+        QTest::mouseMove(name_, name_->rect().center());
+        QTest::qWait(30);
+        const auto resting = submit_->grab().toImage();
+        QTest::mouseMove(submit_, submit_->rect().center());
+        QTest::qWait(60);
+        require(resting != submit_->grab().toImage(), "hover feedback missing");
+        QTest::mousePress(submit_, Qt::LeftButton);
+        require(submit_->isDown(), "pressed state");
+        QTest::mouseRelease(submit_, Qt::LeftButton);
+        enter(name_, "");
+        log("PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press");
+    }
+public:
+    int run() {
+        try {
+            require(!options_.isEmpty() && output_.exists(), "no driver options");
+            log("Platform " + QApplication::platformName() + " mode " + mode_);
+            log("DPR " + QString::number(login_->devicePixelRatioF()));
+            const auto panel = login_->screen();
+            log("Desktop physical " + QString::number(qRound(panel->size().width() * panel->devicePixelRatio())) +
+                "x" + QString::number(qRound(panel->size().height() * panel->devicePixelRatio())));
+            fit(login_);
+            // Qt 可对中文使用系统回退字体，检查最终排版选取的 glyph，避免只检查首选拉丁字体。
+            QTextLayout sample("图书管理系统登录读者", child<QLabel>(login_, "loginHeading")->font());
+            sample.beginLayout();
+            auto line = sample.createLine();
+            line.setLineWidth(1000);
+            sample.endLayout();
+            int glyphs = 0;
+            for (const auto& run : sample.glyphRuns()) {
+                log("Chinese font " + run.rawFont().familyName());
+                require(run.rawFont().isValid(), "no font for Chinese layout");
+                for (auto id : run.glyphIndexes()) {
+                    require(id != 0, "Chinese glyph missing");
+                    ++glyphs;
+                }
+            }
+            require(glyphs == sample.text().size(), "Chinese glyph count");
+            capture(login_, "login");
+            formChecks();
+            if (mode_ == "offline") {
+                attempt("demo.admin", "admin");
+                expectMessage("无法连接");
+                capture(login_, "offline");
+            } else if (mode_ == "close") {
+                attempt("demo.admin", "admin");
+                login_->close();
+                log("PASS close during login");
+            } else if (mode_ == "timeout") {
+                attempt("demo.admin", "admin");
+                capture(login_, "loading");
+                int ticks = 0;
+                QTimer ticking;
+                QObject::connect(&ticking, &QTimer::timeout, [&] { ++ticks; });
+                ticking.start(100);
+                expectMessage("请求超时");
+                require(ticks > 50, "unresponsive GUI");
+                capture(login_, "timeout");
+                log("PASS timeout ticks=" + QString::number(ticks));
+            } else if (mode_ == "expiry") {
+                signIn("demo.admin", "admin", true);
+                expectMessage("会话已到期");
+                capture(login_, "expired");
+            } else if (mode_ == "late") {
+                auto* work = signIn("demo.admin", "admin", true);
+                click(child<QPushButton>(work, "logout"));
+                signIn("0001", "reader", false);
+                QTest::qWait(3200);
+                work = window("WorkspaceWindow");
+                require(work && child<QLabel>(work, "accountName")->text() == "0001", "late logout changed login");
+                log("PASS delayed logout did not overwrite new session");
+            } else {
+                attempt("demo.admin", "admin", true);
+                expectMessage("不正确");
+                require(login_->focusWidget() == password_, "retry focus");
+                fit(login_);
+                capture(login_, "login_failed");
+                auto* work = signIn("demo.admin", "admin", true);
+                capture(work, "admin");
+                nav(work, true);
+                logout(work);
+                work = signIn("0001", "reader", false);
+                capture(work, "reader");
+                nav(work, false);
+                logout(work);
+                work = signIn("demo.admin", "admin", true);
+                log("PASS ADMIN -> READER -> ADMIN");
+                if (mode_ == "flow") {
+                    sync("offline");
+                    click(child<QPushButton>(work, "refresh"));
+                    wait([&] { return child<QLabel>(work, "connectionState")->text() == "服务已离线"; }, "in-session offline");
+                    logout(work, false);
+                    capture(login_, "local_logout");
+                    attempt("demo.admin", "admin");
+                    expectMessage("无法连接");
+                    capture(login_, "offline");
+                    sync("bad_database");
+                    attempt("demo.admin", "admin");
+                    expectMessage("数据库暂不可用");
+                    capture(login_, "database");
+                    sync("restored");
+                    work = signIn("读者乙", "chinese", false);
+                    sync("restart");
+                    click(child<QPushButton>(work, "refresh"));
+                    expectMessage("会话已失效");
+                    capture(login_, "invalidated");
+                    work = signIn("demo.admin", "admin", true);
+                }
+                logout(work);
+            }
+            log("PASS " + mode_);
+            return 0;
+        } catch (const std::exception& error) {
+            log("FAIL " + QString::fromLatin1(error.what()));
+            return 12;
+        }
+    }
+};
+}  // namespace
+void startUiDriver(QApplication& app) {
+    app.setQuitOnLastWindowClosed(false);
+    QTimer::singleShot(200, &app, [&app] {
+        try { app.exit(Driver{}.run()); }
+        catch (...) { app.exit(13); }
+    });
+}

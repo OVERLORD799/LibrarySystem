@@ -1,0 +1,7 @@
+<RCC>
+ <qresource prefix="/">
+  <file>style.qss</file>
+  <file alias="art/library.svg">assets/library.svg</file>
+  <file alias="art/desk.svg">assets/desk.svg</file>
+ </qresource>
+</RCC>

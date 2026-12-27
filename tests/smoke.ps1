@@ -12,7 +12,7 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $bin = (Resolve-Path (Join-Path $BuildDirectory "bin/$Configuration")).Path
 $serverExe = Join-Path $bin 'LibraryServer.exe'
 $clientExe = Join-Path $bin 'LibraryClient.exe'
-$artifacts = Join-Path $root "build/verification/round2a/$Configuration"
+$artifacts = Join-Path $root "build/verification/round2b/$Configuration"
 [void][IO.Directory]::CreateDirectory($artifacts)
 $settings = Get-Content -LiteralPath $Config -Raw -Encoding utf8 | ConvertFrom-Json
 $original = $settings.database.name
