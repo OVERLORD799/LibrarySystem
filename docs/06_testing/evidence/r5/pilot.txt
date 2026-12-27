@@ -1,0 +1,323 @@
+--- rc_test ---
+Test project <local>/build/r5/rc
+      Start  1: health_service
+      Start  2: module_contracts
+      Start  3: business_infra
+      Start  4: auth_password
+ 1/14 Test  #1: health_service ...................   Passed    0.74 sec
+ 2/14 Test  #2: module_contracts .................   Passed    0.65 sec
+      Start  5: auth_sessions
+      Start  6: auth_service
+ 3/14 Test  #3: business_infra ...................   Passed    0.23 sec
+      Start  7: books_service
+ 4/14 Test  #5: auth_sessions ....................   Passed    0.11 sec
+      Start  8: books_csv
+ 5/14 Test  #7: books_service ....................   Passed    0.20 sec
+      Start  9: books_replies
+ 6/14 Test  #8: books_csv ........................   Passed    0.21 sec
+      Start 10: readers_service
+ 7/14 Test  #9: books_replies ....................   Passed    0.22 sec
+      Start 11: loans_permissions
+ 8/14 Test #11: loans_permissions ................   Passed    0.11 sec
+      Start 12: loans_borrow
+ 9/14 Test #12: loans_borrow .....................   Passed    0.01 sec
+      Start 13: loans_closing
+10/14 Test #13: loans_closing ....................   Passed    0.01 sec
+      Start 14: loans_recovery
+11/14 Test #14: loans_recovery ...................   Passed    0.01 sec
+12/14 Test #10: readers_service ..................   Passed    1.03 sec
+13/14 Test  #4: auth_password ....................   Passed    4.04 sec
+14/14 Test  #6: auth_service .....................   Passed    3.95 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Total Test time (real) =   4.71 sec
+
+--- rc_debug_ctest ---
+Test project <local>/build/r5/rc
+      Start  1: health_service
+ 1/14 Test  #1: health_service ...................   Passed    0.54 sec
+      Start  2: module_contracts
+ 2/14 Test  #2: module_contracts .................   Passed    0.53 sec
+      Start  3: business_infra
+ 3/14 Test  #3: business_infra ...................   Passed    0.51 sec
+      Start  4: auth_password
+ 4/14 Test  #4: auth_password ....................   Passed    4.58 sec
+      Start  5: auth_sessions
+ 5/14 Test  #5: auth_sessions ....................   Passed    0.03 sec
+      Start  6: auth_service
+ 6/14 Test  #6: auth_service .....................   Passed    3.86 sec
+      Start  7: books_service
+ 7/14 Test  #7: books_service ....................   Passed    0.53 sec
+      Start  8: books_csv
+ 8/14 Test  #8: books_csv ........................   Passed    0.62 sec
+      Start  9: books_replies
+ 9/14 Test  #9: books_replies ....................   Passed    0.62 sec
+      Start 10: readers_service
+10/14 Test #10: readers_service ..................   Passed    1.42 sec
+      Start 11: loans_permissions
+11/14 Test #11: loans_permissions ................   Passed    0.55 sec
+      Start 12: loans_borrow
+12/14 Test #12: loans_borrow .....................   Passed    0.01 sec
+      Start 13: loans_closing
+13/14 Test #13: loans_closing ....................   Passed    0.01 sec
+      Start 14: loans_recovery
+14/14 Test #14: loans_recovery ...................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Total Test time (real) =  13.86 sec
+
+--- rc_deployment ---
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- The CXX compiler identification is MSVC 19.52.37032.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (1.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: <local>/build/r5/rc/distribution
+适用于 .NET Framework MSBuild 版本 18.13.2-1.26607.2+b9476667e
+
+  1>Checking Build System
+  Building Custom Rule <local>/tools/distribution/CMakeLists.txt
+  launcher.cpp
+  config.cpp
+  正在生成代码...
+  LibraryLauncher.vcxproj -> <local>\build\r5\rc\distribution\Release\LibraryLauncher.exe
+  Building Custom Rule <local>/tools/distribution/CMakeLists.txt
+<local>\build\r5\rc\distribution\qt-ayptm17i\LibraryClient.exe 64 bit, release executable
+Adding in plugin type generic for module: Qt6Gui
+Adding in plugin type iconengines for module: Qt6Gui
+Adding in plugin type imageformats for module: Qt6Gui
+Adding in plugin type networkinformation for module: Qt6Network
+Adding in plugin type platforms for module: Qt6Gui
+Adding in plugin type styles for module: Qt6Widgets
+Adding in plugin type tls for module: Qt6Network
+Skipping plugin qopensslbackend.dll. Use -force-openssl or specify -openssl-root if you want to use it.
+Direct dependencies: Qt6Core Qt6Gui Qt6Network Qt6Svg Qt6Widgets
+All dependencies   : Qt6Core Qt6Gui Qt6Network Qt6Svg Qt6Widgets
+To be deployed     : Qt6Core Qt6Gui Qt6Network Qt6Svg Qt6Widgets
+Skipping system library C:/WINDOWS/system32/icuuc.dll
+Updating Qt6Core.dll.
+Updating Qt6Gui.dll.
+Updating Qt6Network.dll.
+Updating Qt6Svg.dll.
+Updating Qt6Widgets.dll.
+Creating directory <local>/build/r5/rc/distribution/qt-ayptm17i/generic.
+Updating qtuiotouchplugin.dll.
+Creating directory <local>/build/r5/rc/distribution/qt-ayptm17i/iconengines.
+Updating qsvgicon.dll.
+Creating directory <local>/build/r5/rc/distribution/qt-ayptm17i/imageformats.
+Updating qgif.dll.
+Updating qico.dll.
+Updating qjpeg.dll.
+Updating qsvg.dll.
+Creating directory <local>/build/r5/rc/distribution/qt-ayptm17i/networkinformation.
+Updating qnetworklistmanager.dll.
+Creating directory <local>/build/r5/rc/distribution/qt-ayptm17i/platforms.
+Updating qwindows.dll.
+Creating directory <local>/build/r5/rc/distribution/qt-ayptm17i/styles.
+Updating qmodernwindowsstyle.dll.
+Creating directory <local>/build/r5/rc/distribution/qt-ayptm17i/tls.
+Updating qcertonlybackend.dll.
+Updating qschannelbackend.dll.
+qwindows.dll (31 import entries) OK
+vcruntime140_1.dll (5 import entries) OK
+vcruntime140.dll (6 import entries) OK
+msvcp140.dll (14 import entries) OK
+qsvg.dll (8 import entries) OK
+qsvgicon.dll (8 import entries) OK
+Qt6Widgets.dll (15 import entries) OK
+msvcp140_1.dll (5 import entries) OK
+Qt6Svg.dll (9 import entries) OK
+Qt6Network.dll (17 import entries) OK
+Qt6Gui.dll (24 import entries) OK
+msvcp140_2.dll (10 import entries) OK
+Qt6Core.dll (31 import entries) OK
+LibraryClient.exe (16 import entries) OK
+libsodium.dll (7 import entries) OK
+vcruntime140.dll (6 import entries) OK
+LibraryServer.exe (16 import entries) OK
+vcruntime140_1.dll (5 import entries) OK
+msvcp140.dll (14 import entries) OK
+LibraryLauncher.exe (8 import entries) OK
+MSVC x64 release CRT 14.52.37025
+Program assembled: 33 files, 88929712 bytes.
+PASS DIST-01 Windows PowerShell -File default paths and rejection of an existing target
+PASS PKG-01  ZIP CRC and SHA-256 equality for 33 files under Chinese + space path
+PASS PKG-02  Missing file, invalid JSON, integer range, wrong driver label and conflicting flags
+PASS PKG-03  Missing libsodium fails before startup
+PASS PKG-04  Occupied port rejected, unrelated socket neither contacted nor stopped
+PASS QA-A04  Accessible, incompatible DB rejected for deployment, standalone probe remains valid
+PASS PKG-05  Invalid database and unavailable local SQL instance, failed startup rolled back
+PASS PKG-06  Manually launched same-path server preserved and still healthy
+PASS PKG-07  Simultaneous and repeated launch reuse one healthy PID, Windows-only PATH
+PASS PKG-08  A second installation cannot stop or claim the first
+PASS PKG-09  Changed configuration requires restart, missing config permits stop, second stop is safe
+PASS PKG-10  Recovery, loopback health, shutdown and unchanged original deployment
+
+--- reg_create ---
+Created LibrarySystem_Test_R2B_Regression_R5
+01_schema.sql OK
+01a_admin.sql OK (disabled, no credentials)
+02_seed.sql OK
+
+--- reg_sql ---
+DB-07 PASS: disabled and uncredentialed, preset ID preserved, replays rejected 51001/51003/51200
+DB-02 PASS: 30 invalid writes, inventory, categories, FK rollback
+DB-08/09 PASS: UTC 599000/600000/600001 ms, immutable terms, live joins, overdue and limit
+DB-10 PASS: duplicate login rollback and no-history account/reader cleanup
+DB-14 PASS: positive smallint 1 and 32767 accepted, 32768 rejected and rolled back
+DB-11A PASS: 600+400 copies, inventory counts and explicit rollback
+DB-11B PASS: first row confirmed, second row FK_BookCopies_Book 547, no partial batch
+DB-03 last copy PASS: SQL sessions 53 / 55, observed LCK wait, first=1 second=0
+DB-04 return vs cancel PASS: SQL sessions 53 / 55, observed LCK wait, first=1 second=0
+DB-13 cancel vs return PASS: SQL sessions 53 / 55, observed LCK wait, first=1 second=0
+DB-13 PASS: retained CANCELLED at +30 seconds, one release, inventory 1/1
+DB-05 same reader, different books PASS: SQL sessions 53 / 55, observed LCK wait, first=1 second=0
+Test UTC 2026-11-14T00:03:00, loans 8 -> 11, two returned, one cancelled, all preserved. No history removed.
+
+--- diagrams ---
+Mermaid Preview 2.2.2
+Headless Chrome 159.0.8154.113
+01_requirements\function_structure.mmd parse OK renderSuccess 1277x648 node overlaps 0 label overflows 0
+02_architecture\layers.mmd parse OK renderSuccess 752x988 node overlaps 0 label overflows 0
+02_architecture\p018_modules.mmd parse OK renderSuccess 1033x717 node overlaps 0 label overflows 0
+03_database\er_diagram.mmd parse OK renderSuccess 944x1474 node overlaps 0 label overflows 0
+05_workflows\auth_sequence.mmd parse OK renderSuccess 2120x2448 node overlaps 0 label overflows 0
+05_workflows\borrow.mmd parse OK renderSuccess 584x1540 node overlaps 0 label overflows 0
+05_workflows\cancel.mmd parse OK renderSuccess 674x1444 node overlaps 0 label overflows 0
+05_workflows\copy_batch.mmd parse OK renderSuccess 710x1240 node overlaps 0 label overflows 0
+05_workflows\loan_state.mmd parse OK renderSuccess 808x388 node overlaps 0 label overflows 0
+05_workflows\reader_account.mmd parse OK renderSuccess 886x1176 node overlaps 0 label overflows 0
+05_workflows\return.mmd parse OK renderSuccess 481x1144 node overlaps 0 label overflows 0
+05_workflows\session_state.mmd parse OK renderSuccess 1743x801 node overlaps 0 label overflows 0
+DOC-02 PASS: 12 SVGs
+
+--- smoke_Release ---
+Integration: Release 2026-12-27T20:37:17.6621179+08:00
+ODBC OK: DB_NAME() matched master, SELECT 1 = 1
+ODBC OK: DB_NAME() matched LibrarySystem, SELECT 1 = 1
+GET http://127.0.0.1:54222/api/health HTTP/1.1 200 {"database":"up","status":"ok"}
+Planned or unknown route /api/unregistered-test-path returned 404
+Qt ready exit=0 snapshot=ready.png
+Server confirmed independent HTTP and Qt requests with status 200
+GET http://127.0.0.1:62198/api/health HTTP/1.1 503 {"database":"down","error":{"code":"DB_UNAVAILABLE","message":"数据库暂不可用"},"status":"degraded"}
+Planned or unknown route /api/unregistered-test-path returned 404
+Qt unavailable exit=3 snapshot=unavailable.png
+Server confirmed independent HTTP and Qt requests with status 503
+Qt offline exit=4 snapshot=offline.png
+Invalid port rejected. Negative route check passed. PASS
+
+--- smoke_Debug ---
+Integration: Debug 2026-12-27T20:37:34.6991977+08:00
+ODBC OK: DB_NAME() matched master, SELECT 1 = 1
+ODBC OK: DB_NAME() matched LibrarySystem, SELECT 1 = 1
+GET http://127.0.0.1:62803/api/health HTTP/1.1 200 {"database":"up","status":"ok"}
+Planned or unknown route /api/unregistered-test-path returned 404
+Qt ready exit=0 snapshot=ready.png
+Server confirmed independent HTTP and Qt requests with status 200
+GET http://127.0.0.1:63051/api/health HTTP/1.1 503 {"database":"down","error":{"code":"DB_UNAVAILABLE","message":"数据库暂不可用"},"status":"degraded"}
+Planned or unknown route /api/unregistered-test-path returned 404
+Qt unavailable exit=3 snapshot=unavailable.png
+Server confirmed independent HTTP and Qt requests with status 503
+Qt offline exit=4 snapshot=offline.png
+Invalid port rejected. Negative route check passed. PASS
+
+--- rc_contract ---
+R5 exact route + permission set matched, implemented: ['addCopies', 'batchCopies', 'borrowBook', 'cancelLoan', 'createBook', 'createBookCategory', 'createReader', 'createReaderCategory', 'deleteBook', 'deleteBookCategory', 'deleteCopy', 'deleteReader', 'deleteReaderCategory', 'getAnyLoan', 'getBook', 'getBookCategory', 'getCopy', 'getHealth', 'getMyLoan', 'getReader', 'getReaderCategory', 'listAllLoans', 'listBookCategories', 'listBooks', 'listCopies', 'listMyLoans', 'listReaderCategories', 'listReaders', 'login', 'logout', 'returnLoan', 'updateBook', 'updateBookCategory', 'updateCopy', 'updateReader', 'updateReaderCategory']
+OpenAPI 3.1: 19 paths, 36 operations, 37 schemas, 421 parameter/body examples validated
+Six invalid request/response examples rejected by schema
+Delta R4 -> R5 added [] removed []
+Direct changes 0
+With shared definitions 0 unchanged ['addCopies', 'batchCopies', 'borrowBook', 'cancelLoan', 'createBook', 'createBookCategory', 'createReader', 'createReaderCategory', 'deleteBook', 'deleteBookCategory', 'deleteCopy', 'deleteReader', 'deleteReaderCategory', 'getAnyLoan', 'getBook', 'getBookCategory', 'getCopy', 'getHealth', 'getMyLoan', 'getReader', 'getReaderCategory', 'listAllLoans', 'listBookCategories', 'listBooks', 'listCopies', 'listMyLoans', 'listReaderCategories', 'listReaders', 'login', 'logout', 'returnLoan', 'updateBook', 'updateBookCategory', 'updateCopy', 'updateReader', 'updateReaderCategory']
+Sample invariants: fixed 2h session, preview totals, ordered distinct committed copies
+P1: 31 additional negative checks, ISBN variants, UTC terms, SQL/C++ fields and errors matched
+API-02: 1000 records, UTF-8=318030, escaped=558030, budget=655360 bytes
+Debug HTTP 200 captured body valid
+Debug HTTP 503 captured body valid
+Release HTTP 200 captured body valid
+Release HTTP 503 captured body valid
+
+--- auth_gui1 ---
+Artifacts build/verification/r5/auth/Release/gui/1eaf3baacd
+PASS IT-03 empty stdin leaves accounts intact
+Existing active fixture retained. First activation not repeated.
+PASS IT-03 repeated admin/readers blocked; disabled non-sample unchanged
+PASS LibrarySystem_Test_Integration ADMIN=1 READER=2 disabled=2 hashes=3 length=98
+PASS API-03/07 login, account, authenticated health, logout and old token for all 3 identities
+PASS Qt Test shutdown_normal close ms=12 ticks=0
+PASS Qt Test shutdown_delayed close ms=1500 ticks=24
+PASS Qt Test shutdown_offline close ms=1500 ticks=24
+PASS Qt Test flow
+PASS Qt Test 1366_1.00
+PASS Qt Test 1366_1.25
+PASS Qt Test 1366_1.50
+PASS Qt Test 1920_1.00
+PASS Qt Test 1920_1.25
+PASS Qt Test 1920_1.50
+PASS Qt Test expiry
+PASS Qt Test late
+PASS Qt Test close
+PASS Qt Test timeout
+PASS unchanged loans, copies and inventory
+PASS sanitized server and test logs
+PASS groups=20 requests=20 checked=5 response schemas
+
+--- photos1 ---
+Mode=Photos, DB=LibrarySystem_R5_Screenshots, port=18205
+PASS packaged client 39928, server 50292, Qt and sodium loaded from package, Windows PATH only
+CAPTURE login 1230x750 dpi=120
+CAPTURE admin 1550x925 dpi=120
+CAPTURE book_categories 1550x925 dpi=120
+CAPTURE books 1550x925 dpi=120
+CAPTURE edit_book 675x513 dpi=120
+CAPTURE copies 950x688 dpi=120
+CAPTURE reader_categories 1550x925 dpi=120
+CAPTURE readers 1550x925 dpi=120
+CAPTURE admin_loans 1550x925 dpi=120
+PASS explicit logout acknowledged and local identity cleared
+CAPTURE reader 1550x925 dpi=120
+CAPTURE catalog 1550x925 dpi=120
+CAPTURE history 1550x925 dpi=120
+PASS explicit logout acknowledged and local identity cleared
+CAPTURE current 1550x925 dpi=120
+PASS explicit logout acknowledged and local identity cleared
+PASS client closed normally, launcher stopped the owned server
+
+--- gui2 ---
+Mode=Workflow, DB=LibrarySystem_R5_Package_UiPilot, port=18206
+PASS packaged client 29868, server 58908, Qt and sodium loaded from package, Windows PATH only
+Scenario prefix 516929
+PASS duplicate start preserved both processes, refused stop while GUI open
+CAPTURE missing_category 538x279 dpi=120
+CAPTURE new_book 675x573 dpi=120
+CAPTURE preview_quantity 700x459 dpi=120
+PASS GUI category, book dropdown, zero inventory, batch preview 0/0 then actual commit 2/2
+CAPTURE new_reader 573x475 dpi=120
+PASS GUI reader role, synchronized enrollment, leading zeroes, rule 2/21 and SQL binding
+PASS explicit logout acknowledged and local identity cleared
+PASS SQL total/available/occupied/active/returned/cancelled=2/2/0/0/0/0, original copy, term=21 and category snapshot
+CAPTURE borrow 648x505 dpi=120
+PASS SQL total/available/occupied/active/returned/cancelled=2/1/1/1/0/0, original copy, term=21 and category snapshot
+CAPTURE return 648x545 dpi=120
+PASS SQL total/available/occupied/active/returned/cancelled=2/2/0/0/1/0, original copy, term=21 and category snapshot
+PASS SQL total/available/occupied/active/returned/cancelled=2/1/1/1/1/0, original copy, term=21 and category snapshot
+CAPTURE cancel 648x585 dpi=120
+PASS SQL total/available/occupied/active/returned/cancelled=2/2/0/0/1/1, original copy, term=21 and category snapshot
+PASS UI history two terminal rows, reader, book category, loan snapshots, read-only admin=False
+CAPTURE finished 1550x925 dpi=120
+PASS explicit logout acknowledged and local identity cleared
+PASS UI history two terminal rows, reader, book category, loan snapshots, read-only admin=True
+CAPTURE admin_confirm 1550x925 dpi=120
+PASS explicit logout acknowledged and local identity cleared
+PASS client closed normally, launcher stopped the owned server
+PASS packaged client 53744, server 56820, Qt and sodium loaded from package, Windows PATH only
+PASS UI history two terminal rows, reader, book category, loan snapshots, read-only admin=True
+PASS SQL total/available/occupied/active/returned/cancelled=2/2/0/0/1/1, original copy, term=21 and category snapshot
+PASS explicit logout acknowledged and local identity cleared
+PASS complete 17-step GUI scenario with post-restart UI and SQL verification
+PASS client closed normally, launcher stopped the owned server

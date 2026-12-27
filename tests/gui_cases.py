@@ -8,7 +8,7 @@ from pathlib import Path
 
 def driver(run, mode, *, screen=None, ratio=None, inputs=None, on_event=None):
     root = Path(__file__).resolve().parents[1]
-    target = root / "build/verification/swarm/gui/bin/Release/LibraryClient.exe"
+    target = root / getattr(run, "gui_build", "build/verification/swarm/gui") / "bin/Release/LibraryClient.exe"
     output = run.folder / (mode if not screen else f"{screen[0]}_{ratio:.2f}")
     output.mkdir()
     options = dict(output=str(output), mode=mode, admin=run.inputs["demo.admin"],

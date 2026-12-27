@@ -5,11 +5,11 @@
 | 智能体 | 任务和文件 | 工作树与分支 | 状态 | 依赖及阻塞 | 实测、提交和复审 | 缺陷处理 |
 | --- | --- | --- | --- | --- | --- | --- |
 | Agent-0 Lead | 公共脚本、基线、集成、截图、指南、交付包 | library_system · integration/release | RUNNING | R4 核验通过 | 合并 5f2cb1c，双配置 14/14 | 持续跟踪 |
-| Agent-1 Database | 正式库、备份、恢复脚本和证据 | library_system_r5_database · release/database | RUNNING | 库名检查通过 | 待执行 | 待复核 |
-| Agent-2 Release | 构建、运行环境、打包、启停 | library_system_r5_distribution · release/distribution | RUNNING | 独立构建 | 待执行 | 待复核 |
-| Agent-3 Documentation | 设计报告、可复现源、图表 | library_system_r5_report · docs/course-report | RUNNING | 成员信息未提供，先用占位 | 待执行 | 待复核 |
-| Agent-4 QA | 黑盒、恢复库业务与异常测试 | library_system_r5_qa · test/release | PENDING | 等待并发名额 | 待执行 | 待复核 |
-| Agent-5 Reviewer | 代码、实物、评分和缺陷审查 | library_system_r5_review · review/release | PENDING | 等待候选实物 | 待执行 | 待复核 |
+| Agent-1 Database | 正式库、备份、恢复脚本和证据 | library_system_r5_database · release/database | DONE | 首装已核实，正式库只读保留 | d8ce8c5、d724f4b，已集成，七表核对、恢复和服务回归通过 | 备份头限制已披露，待综合审查 |
+| Agent-2 Release | 构建、运行环境、打包、启停 | library_system_r5_distribution · release/distribution | DONE | 集成发布目录隔离 | 16b4f8d、8dd3469、ee88da8，双配置各 14，分拆 2 和 12，启停 11 项通过 | DIST-01 修正及集成复验通过 |
+| Agent-3 Documentation | 设计报告、可复现源、图表 | library_system_r5_report · docs/course-report | DONE | 成员信息未提供，先用占位 | 512089a，已集成。两格式各 30 页，20 图、21 表，逐页复核 | 38 列、13 张截图独立比对通过 |
+| Agent-4 QA | 黑盒、恢复库业务与异常测试 | library_system_r5_qa · test/release | RUNNING | 已分配干净 QA 恢复库 | 已测 36 项接口，140 次请求、4 种回滚及 4 组竞争 | QA-A04 已独立复验 |
+| Agent-5 Reviewer | 代码、实物、评分和缺陷审查 | library_system_r5_review · review/release | RUNNING | 已可查验程序、备份和报告初稿 | 预审，待正式候选包 | 分级复验 |
 
 ## 协调记录
 
@@ -18,3 +18,9 @@
 - 12:14–12:15 启动前三个隔离任务。同时在线容量为负责人和三名子智能体。QA 与独立审查后续接入。
 - 12:18 先合入 d8ce8c5 的建表保护，集成节点 ed2289a。负责人接手未激活样例回归和迁移演练。DB-06 在新库 LibrarySystem_Test_R2A_Migration_R5 实测四阶段通过，使用 v0.1.0 与原模拟台账。
 - 12:19–12:21 发布与 R4 历史检查分离。全新集成目录两配置各 14/14。IT-03 在 LibrarySystem_Test_R5_Activation 观测到两条 UPDATE 实际锁等待，初始化仅一次成功，另一次退出码 5。空输入、重放、非样例拒绝和登录复核通过。仅为激活演练允许一个新库名和 activation-r5 标记，正式安装不会使用演练凭据。
+
+- 12:22–12:25 正式库部署后由负责人按字典比对。完整备份独立恢复，并分离三账户服务测试、截图、QA 和界面写入演练。正式库不做借还测试。
+- 12:24–12:26 初次集成发现 DIST-01。PowerShell 5.1 的 -File 入口触发默认参数错误。Agent-2 修正，负责人按原入口省略两项参数独立复跑通过。打包实物在临时中文空格目录中载入自带 Qt、libsodium，经真实窗口采集 13 张截图。
+- 12:28–12:29 Agent-1 和 Agent-2 提交后释放名额。负责人合并发布脚本、备份工具与指南。Agent-4 与 Agent-5 分别启动，独立于前三名实现人员。报告撰写和独立测试并行，桌面测试由负责人串行调度。
+- 12:30–12:34 GUI-01 等待异步点击结束后，正式程序完成 17 步工作流。报告两种格式逐页检查。另用 Qt 测试进程通过 6 组缩放模拟，用户显示设置未更改。
+- 12:34–12:36 QA-A04 发现在可连接空库上仍能启动。增加单独的发布预检，普通健康接口语义不变。独立 QA 和审查员均重测，空库和 master 启动被拒，真实恢复库可启动。REV-01 已明确自动恢复的本机实例与身份边界，待复核随包说明。

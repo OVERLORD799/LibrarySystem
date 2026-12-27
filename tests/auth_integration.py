@@ -40,7 +40,9 @@ class Run:
         self.args = args
         self.inputs = json.load(sys.stdin)
         require(set(self.inputs) == {ADMIN, READER, CHINESE}, "credential keys")
-        self.folder = ROOT / "build/verification/swarm/auth" / args.configuration / args.suite / uuid.uuid4().hex[:10]
+        artifact_base = "build/verification/r5/auth" if args.gui_build else "build/verification/swarm/auth"
+        self.folder = ROOT / artifact_base / args.configuration / args.suite / uuid.uuid4().hex[:10]
+        self.gui_build = args.gui_build or "build/verification/swarm/gui"
         self.folder.mkdir(parents=True)
         self.bin = ROOT / args.build / "bin" / args.configuration
         self.config = ROOT / "config" / ("server.example.json" if args.suite == "dev" else "integration.example.json")
@@ -288,6 +290,7 @@ if __name__ == "__main__":
     parser.add_argument("--suite", choices=["dev", "setup", "http", "gui", "all", "shutdown"], required=True)
     parser.add_argument("--configuration", choices=["Release", "Debug"], required=True)
     parser.add_argument("--build", required=True)
+    parser.add_argument("--gui-build", help="R5 isolated Qt Test build, separate from the production client")
     try:
         Run(parser.parse_args()).run()
     except Exception as error:

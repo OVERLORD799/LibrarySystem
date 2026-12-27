@@ -8,9 +8,9 @@ const docs = path.join(root, 'docs');
 const ext = process.env.MERMAID_PREVIEW_DIR || path.join(os.homedir(), '.vscode', 'extensions',
     'vstirbu.vscode-mermaid-preview-2.2.2');
 const bundle = path.resolve(ext, 'out/svelte/bundle.js');
-const dest = path.resolve(root, 'build/verification/swarm/diagrams');
+const dest = path.resolve(root, 'build/verification/r5/diagrams');
 const publish = process.argv.includes('--publish');
-const reports = path.join(docs, '06_testing/evidence/swarm/diagrams');
+const reports = path.join(docs, '06_testing/evidence/r5/diagrams');
 const diagrams = fs.readdirSync(docs, {recursive: true}).filter(f => f.endsWith('.mmd')).sort();
 const required = ['function_structure','layers','p018_modules','er_diagram','auth_sequence',
     'session_state','borrow','loan_state','return','cancel','copy_batch','reader_account'];

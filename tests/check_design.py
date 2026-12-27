@@ -160,7 +160,7 @@ def check_entities(base, fields):
     return links
 
 def delivery_database(database):
-    return re.fullmatch(r'LibrarySystem(?:_RestoreValidation_R5|_R5_(?:Package|Screenshots)(?:_[a-zA-Z0-9_]{1,32})?)?', database)
+    return re.fullmatch(r'LibrarySystem(?:_(?:RestoreValidation_R5|R5_(?:QA|Package|Screenshots))(?:_[A-Za-z0-9]{1,24})?)?', database)
 
 
 def database_reader(database):

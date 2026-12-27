@@ -3,7 +3,8 @@
 param(
     [ValidateSet('Release','Debug')][string]$Configuration='Release',
     [ValidateSet('setup','http','gui','all','dev','shutdown')][string]$Suite='all',
-    [string]$BuildDirectory='build/msvc-x64'
+    [string]$BuildDirectory='build/msvc-x64',
+    [string]$GuiBuildDirectory
 )
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -20,6 +21,7 @@ try {
     foreach ($login in $accounts.Keys) { $inputs[$login]=$accounts[$login].GetNetworkCredential().Password }
     $arguments=@('-X','utf8','-B','tests/auth_integration.py','--configuration',$Configuration,
                  '--suite',$Suite,'--build',$BuildDirectory)
+    if ($GuiBuildDirectory) { $arguments+=@('--gui-build',$GuiBuildDirectory) }
     $result=Invoke-LibraryPrivateProcess $python $arguments ($inputs | ConvertTo-Json -Compress)
     if ($result -ne 0) { throw "Authentication verification failed (exit $result)." }
 } finally {
