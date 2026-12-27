@@ -63,7 +63,8 @@ def is_source(name):
     p = PurePosixPath(name)
     return (name in SOURCE or (name.startswith(PROJECT) and p.name != ".gitkeep")
             or (name.startswith(TOOLING) and p.name not in SKIP)
-            or (name.startswith("tests/") and (p.name == "CMakeLists.txt" or p.suffix in (".cpp", ".hpp"))))
+            or (p.parent.as_posix() in {"tests", "tests/books", "tests/readers", "tests/loans"}
+                and (p.name == "CMakeLists.txt" or p.suffix in (".cpp", ".hpp"))))
 
 
 def source(snapshot):
