@@ -1,0 +1,39 @@
+图书管理系统使用的第三方软件
+
+本客户端动态链接 Qt 6.12.1。Qt 为 The Qt Company Ltd. 及其他贡献者的作品。
+Qt Core、Gui、Widgets、Network、Svg 和 Windows、SVG 插件按 GNU LGPL 第 3 版使用。
+请阅读 licenses/LGPL-3.0-only.txt 与 licenses/GPL-3.0-only.txt。
+Qt Windows 入口模块采用 BSD 3 条款。组件版权及其他随附库的许可见 licenses/Qt-Notices.txt。
+Portions of this software are copyright © 2026 The FreeType Project (www.freetype.org). All rights reserved.
+https://www.freetype.org/
+
+随附 licenses/qt-source/ 中未修改的 QtBase 和 QtSvg 6.12.1 源码。
+与 SDK 对应的原始归档和 SHA-256 校验信息由 Qt 项目提供。
+https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/
+qtbase-everywhere-src-6.12.1.tar.xz
+cd837bb9fd631e20439a04eaa0c2f252f19ad92fdf5adf10229d0fbc2fab2d53
+qtsvg-everywhere-src-6.12.1.tar.xz
+6a7157a9a0556a129ae6582c7fbe57a0d6c0b83083cfcbd38d5d4a93b30c46e1
+
+您可以按许可研究、修改、替换、重新链接并运行修改后的 Qt，亦可为调试这些修改进行必要的逆向工程。
+请先退出客户端并复制整套程序，在副本中使用 MSVC x64 Release 构建兼容的 Qt 动态库。
+解开两个源码归档，按照 Qt 构建说明先配置和安装 QtBase，再用其 qt-configure-module 配置 QtSvg。
+https://doc.qt.io/qt-6/build-sources.html
+将重建的 Qt6*.dll 放入 client，在 platforms、imageformats、iconengines 子目录替换对应插件。
+如二进制接口发生变化，使用附送项目源代码和同一套新 Qt 重新编译客户端，复制生成的 LibraryClient.exe。
+启动器不校验 Qt 库签名或哈希。完整性清单仅用于核对原始交付内容。
+https://www.qt.io/development/open-source-lgpl-obligations
+
+服务端使用 libsodium 1.0.23，遵循 ISC 许可，全文见 licenses/libsodium-1.0.23.LICENSE。
+服务端使用 cpp-httplib 0.72.0，Copyright (c) 2026 Yuji Hirose，MIT 许可见 licenses/httplib.LICENSE。
+服务端和启动器使用 nlohmann/json 3.12.0，MIT 许可见 licenses/json.LICENSE。
+https://github.com/jedisct1/libsodium
+https://github.com/yhirose/cpp-httplib/tree/v0.72.0
+https://github.com/nlohmann/json/tree/v3.12.0
+
+Microsoft Visual C++ 运行库由 Microsoft Corporation 提供，适用 Microsoft 软件许可条款。
+程序仅附带 Visual Studio 2026 可再分发目录中所需的未修改 x64 Release CRT。
+本程序对开源组件的许可不扩展到 Microsoft 软件。再次分发运行库需确认相应授权并遵守许可条件。
+https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution
+https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files
+SQL Server Express 和 ODBC Driver 18 for SQL Server 由使用者另行安装，适用其各自的许可。
