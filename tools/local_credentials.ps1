@@ -6,6 +6,32 @@ function Get-LibraryProtectedAccounts {
     $file = Join-Path $folder "$Environment.dpapi"
     if (!(Test-Path -LiteralPath $file)) {
         if (!$Create) { throw 'Local protected accounts not prepared.' }
+        # 若凭据文件丢失，不能为已经激活的库另造一份无法登录的密码。
+        $db = if ($Environment -eq 'dev') { 'LibrarySystem_Dev' } else { 'LibrarySystem_Test_Integration' }
+        $marker = if ($Environment -eq 'dev') { 'round2b-dev' } else { 'round2b-integration' }
+        $connection = [Data.Odbc.OdbcConnection]::new(
+            "Driver={ODBC Driver 18 for SQL Server};Server=.\SQLEXPRESS;Database=$db;Trusted_Connection=Yes;Encrypt=Yes;TrustServerCertificate=Yes;")
+        try {
+            $connection.Open()
+            $query = $connection.CreateCommand()
+            $query.CommandText = @"
+SELECT COUNT(*) FROM dbo.Accounts
+WHERE DB_NAME()=N'$db' AND IsEnabled=0 AND PasswordHash IS NULL
+  AND EXISTS (SELECT 1 FROM sys.extended_properties WHERE class=0 AND name='LibrarySystemFixture'
+              AND CONVERT(nvarchar(32),value)=N'$marker')
+  AND EXISTS (SELECT 1 FROM sys.extended_properties WHERE class=0 AND name='LibrarySystemSchema'
+              AND CONVERT(nvarchar(32),value)=N'round2b')
+  AND ((AccountID=1 AND LoginName=N'demo.admin' AND RoleCode='ADMIN' AND ReaderID IS NULL)
+    OR (LoginName=N'0001' AND RoleCode='READER' AND ReaderID=1)
+    OR (LoginName=N'读者乙' AND RoleCode='READER' AND ReaderID=2))
+"@
+            if ($query.ExecuteScalar() -ne 3) {
+                throw "No matching uninitialized fixture. Restore the original protected file for $db."
+            }
+        } finally {
+            if ($query) { $query.Dispose() }
+            $connection.Dispose()
+        }
         [void][IO.Directory]::CreateDirectory($folder)
         $sealed = [ordered]@{}
         foreach ($login in 'demo.admin','0001','读者乙') {

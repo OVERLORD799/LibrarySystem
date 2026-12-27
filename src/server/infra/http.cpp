@@ -53,11 +53,18 @@ std::string bearer(const httplib::Request& request) {
 bool isJson(const httplib::Request& request) {
     if (request.get_header_value_count("Content-Type") != 1) { return false; }
     const auto type = lower(request.get_header_value("Content-Type"));
-    const auto media = type.substr(0, type.find(';'));
-    if (media.substr(0, media.find_last_not_of(" \t") + 1) != "application/json") { return false; }
-    const auto charset = type.find("charset=");
-    if (charset == std::string::npos) { return true; }
-    const auto encoding = type.substr(charset + 8);
+    auto trim = [](std::string text) {
+        text.erase(0, text.find_first_not_of(" \t"));
+        text.erase(text.find_last_not_of(" \t") + 1);
+        return text;
+    };
+    const auto separator = type.find(';');
+    if (trim(type.substr(0, separator)) != "application/json") { return false; }
+    if (separator == std::string::npos) { return true; }
+    const auto parameter = trim(type.substr(separator + 1));
+    const auto equals = parameter.find('=');
+    if (equals == std::string::npos || trim(parameter.substr(0, equals)) != "charset") { return false; }
+    const auto encoding = trim(parameter.substr(equals + 1));
     return encoding == "utf-8" || encoding == "\"utf-8\"";
 }
 
