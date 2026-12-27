@@ -92,10 +92,10 @@ def limits(run):
         check(response.status == 413, "declared body budget")
         run.validate(LOGIN, "POST", 413, json.loads(response.read()))
         run.events.append(("POST", LOGIN, 413))
-    run.call("/api/books", 404, method="GET")
-    run.call("/api/copies/batch", 404, {})
+    run.call("/api/books", 401, method="GET", code="UNAUTHENTICATED")
+    run.call("/api/copies/batch", 401, {}, code="UNAUTHENTICATED")
     run.call("/api/auth/register", 404, {})
-    run.passed("early 413, no registration or planned business route")
+    run.passed("early 413, no registration, catalog and bulk require a session")
 
 
 def account_changes(run):

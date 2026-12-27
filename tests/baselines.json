@@ -309,7 +309,23 @@
       "implemented": [
         "getHealth",
         "login",
-        "logout"
+        "logout",
+        "listBookCategories",
+        "createBookCategory",
+        "getBookCategory",
+        "updateBookCategory",
+        "deleteBookCategory",
+        "listBooks",
+        "createBook",
+        "getBook",
+        "updateBook",
+        "deleteBook",
+        "listCopies",
+        "addCopies",
+        "getCopy",
+        "updateCopy",
+        "deleteCopy",
+        "batchCopies"
       ],
       "seed": {
         "Accounts": 5,

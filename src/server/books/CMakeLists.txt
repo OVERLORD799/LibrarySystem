@@ -1,0 +1,6 @@
+add_library(books_service STATIC book_service.cpp)
+target_link_libraries(books_service PUBLIC library_domain)
+add_library(books_store STATIC sql_book_store.cpp)
+target_link_libraries(books_store PUBLIC library_domain PRIVATE server_infra auth_store)
+add_library(books_http STATIC book_handler.cpp)
+target_link_libraries(books_http PUBLIC server_http books_service)

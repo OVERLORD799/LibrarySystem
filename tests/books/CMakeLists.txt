@@ -1,0 +1,5 @@
+if(TARGET books_service)
+    add_executable(books_service_test book_service_test.cpp)
+    target_link_libraries(books_service_test PRIVATE books_service)
+    add_test(NAME books_service COMMAND books_service_test)
+endif()

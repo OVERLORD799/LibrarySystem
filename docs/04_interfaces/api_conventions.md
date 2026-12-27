@@ -1,6 +1,6 @@
 # 客户端与服务端接口约定
 
-**R2-B 已实现健康检查、登录和退出。** 下表另有 33 项待实现契约，均未注册为路由。参数、请求体、响应、例子和错误码以 [OpenAPI 3.1.0 文件](openapi.yaml) 为准，格式依据 [OpenAPI 3.1 规范](https://spec.openapis.org/oas/v3.1.0.html)。内部调用见[模块接口](module_interfaces.md)。
+**本机服务已注册 19 / 36 项操作。** 参数、请求体、响应、例子和错误码以 [OpenAPI 3.1.0 文件](openapi.yaml) 为准，格式依据 [OpenAPI 3.1 规范](https://spec.openapis.org/oas/v3.1.0.html)。内部调用见[模块接口](module_interfaces.md)。
 
 ## 1. 请求与返回
 
@@ -35,21 +35,21 @@
 | GET | `/api/health` | 健康检查 | public | — | — | 200 Health | 400、401、413、415、500、503 | NFR-001 NFR-002 NFR-003 NFR-004 BR-006 | implemented |
 | POST | `/api/auth/login` | 登录 | public | — | LoginRequest | 200 Session | 400、401、413、415、500、503 | FR-001 FR-007 FR-008 BR-001 BR-004 BR-005 BR-006 | implemented |
 | POST | `/api/auth/logout` | 退出登录 | session | — | — | 200 Ack | 400、401、413、415、500 | FR-001 BR-001 BR-006 | implemented |
-| GET | `/api/book-categories` | 图书类别列表 | catalog | page、pageSize、keyword | — | 200 BookCategoryPage | 400、401、403、500、503 | FR-002 FR-006 | planned |
-| POST | `/api/book-categories` | 新增图书类别 | admin | — | CategoryInput | 201 BookCategory | 400、401、403、409、413、415、500、503 | FR-002 | planned |
-| GET | `/api/book-categories/{bookCategoryId}` | 查询图书类别 | catalog | {bookCategoryId} | — | 200 BookCategory | 400、401、403、404、500、503 | FR-002 FR-006 | planned |
-| PUT | `/api/book-categories/{bookCategoryId}` | 修改图书类别 | admin | {bookCategoryId} | CategoryInput | 200 BookCategory | 400、401、403、404、409、413、415、500、503 | FR-002 | planned |
-| DELETE | `/api/book-categories/{bookCategoryId}` | 删除图书类别 | admin | {bookCategoryId} | — | 200 Ack | 400、401、403、404、409、500、503 | FR-002 BR-003 BR-008 | planned |
-| GET | `/api/books` | 书目列表 | catalog | page、pageSize、keyword、bookCategoryId、availableOnly | — | 200 BookPage | 400、401、403、500、503 | FR-003 FR-006 | planned |
-| POST | `/api/books` | 新增书目 | admin | — | BookCreate | 201 Book | 400、401、403、404、409、413、415、500、503 | FR-003 BR-009 BR-011 | planned |
-| GET | `/api/books/{bookId}` | 查询书目 | catalog | {bookId} | — | 200 Book | 400、401、403、404、500、503 | FR-003 FR-006 | planned |
-| PUT | `/api/books/{bookId}` | 修改书目 | admin | {bookId} | BookUpdate | 200 Book | 400、401、403、404、409、413、415、500、503 | FR-003 BR-009 | planned |
-| DELETE | `/api/books/{bookId}` | 删除书目 | admin | {bookId} | — | 200 Ack | 400、401、403、404、409、500、503 | FR-003 BR-003 BR-008 | planned |
-| GET | `/api/books/{bookId}/copies` | 馆藏副本列表 | admin | {bookId}、page、pageSize、isBorrowed | — | 200 CopyPage | 400、401、403、404、500、503 | FR-003 | planned |
-| POST | `/api/books/{bookId}/copies` | 批量新增副本 | admin | {bookId} | CopyBatch | 201 CreatedCopies | 400、401、403、404、413、415、500、503 | FR-003 BR-011 | planned |
-| GET | `/api/copies/{copyId}` | 查询副本 | admin | {copyId} | — | 200 Copy | 400、401、403、404、500、503 | FR-003 | planned |
-| PUT | `/api/copies/{copyId}` | 修改副本位置 | admin | {copyId} | CopyInput | 200 Copy | 400、401、403、404、413、415、500、503 | FR-003 | planned |
-| DELETE | `/api/copies/{copyId}` | 移除副本 | admin | {copyId} | — | 200 Ack | 400、401、403、404、409、500、503 | FR-003 BR-003 BR-008 | planned |
+| GET | `/api/book-categories` | 图书类别列表 | catalog | page、pageSize、keyword | — | 200 BookCategoryPage | 400、401、403、413、415、500、503 | FR-002 FR-006 | implemented |
+| POST | `/api/book-categories` | 新增图书类别 | admin | — | CategoryInput | 201 BookCategory | 400、401、403、409、413、415、500、503 | FR-002 | implemented |
+| GET | `/api/book-categories/{bookCategoryId}` | 查询图书类别 | catalog | {bookCategoryId} | — | 200 BookCategory | 400、401、403、404、413、415、500、503 | FR-002 FR-006 | implemented |
+| PUT | `/api/book-categories/{bookCategoryId}` | 修改图书类别 | admin | {bookCategoryId} | CategoryInput | 200 BookCategory | 400、401、403、404、409、413、415、500、503 | FR-002 | implemented |
+| DELETE | `/api/book-categories/{bookCategoryId}` | 删除图书类别 | admin | {bookCategoryId} | — | 200 Ack | 400、401、403、404、409、413、415、500、503 | FR-002 BR-003 BR-008 | implemented |
+| GET | `/api/books` | 书目列表 | catalog | page、pageSize、keyword、bookCategoryId、availableOnly | — | 200 BookPage | 400、401、403、413、415、500、503 | FR-003 FR-006 | implemented |
+| POST | `/api/books` | 新增书目 | admin | — | BookCreate | 201 Book | 400、401、403、404、409、413、415、500、503 | FR-003 BR-009 BR-011 | implemented |
+| GET | `/api/books/{bookId}` | 查询书目 | catalog | {bookId} | — | 200 Book | 400、401、403、404、413、415、500、503 | FR-003 FR-006 | implemented |
+| PUT | `/api/books/{bookId}` | 修改书目 | admin | {bookId} | BookUpdate | 200 Book | 400、401、403、404、409、413、415、500、503 | FR-003 BR-009 | implemented |
+| DELETE | `/api/books/{bookId}` | 删除书目 | admin | {bookId} | — | 200 Ack | 400、401、403、404、409、413、415、500、503 | FR-003 BR-003 BR-008 | implemented |
+| GET | `/api/books/{bookId}/copies` | 馆藏副本列表 | admin | {bookId}、page、pageSize、isBorrowed | — | 200 CopyPage | 400、401、403、404、413、415、500、503 | FR-003 | implemented |
+| POST | `/api/books/{bookId}/copies` | 批量新增副本 | admin | {bookId} | CopyBatch | 201 CreatedCopies | 400、401、403、404、413、415、500、503 | FR-003 BR-011 | implemented |
+| GET | `/api/copies/{copyId}` | 查询副本 | admin | {copyId} | — | 200 Copy | 400、401、403、404、413、415、500、503 | FR-003 | implemented |
+| PUT | `/api/copies/{copyId}` | 修改副本位置 | admin | {copyId} | CopyInput | 200 Copy | 400、401、403、404、413、415、500、503 | FR-003 | implemented |
+| DELETE | `/api/copies/{copyId}` | 移除副本 | admin | {copyId} | — | 200 Ack | 400、401、403、404、409、413、415、500、503 | FR-003 BR-003 BR-008 | implemented |
 | GET | `/api/reader-categories` | 读者类别列表 | admin | page、pageSize、keyword | — | 200 ReaderCategoryPage | 400、401、403、500、503 | FR-004 BR-010 | planned |
 | POST | `/api/reader-categories` | 新增读者类别 | admin | — | ReaderCategoryInput | 201 ReaderCategory | 400、401、403、409、413、415、500、503 | FR-004 BR-010 | planned |
 | GET | `/api/reader-categories/{readerCategoryId}` | 查询读者类别 | admin | {readerCategoryId} | — | 200 ReaderCategory | 400、401、403、404、500、503 | FR-004 BR-010 | planned |
@@ -67,7 +67,7 @@
 | POST | `/api/loans/{loanId}/return` | 本人归还 | owner | {loanId} | — | 200 ReturnedLoan | 400、401、403、404、409、500、503 | FR-006 BR-001 BR-003 BR-010 BR-012 BR-007 | planned |
 | GET | `/api/admin/loans` | 全体借阅记录查询 | staff_read | page、pageSize、readerId、bookId、copyId、status | — | 200 LoanPage | 400、401、403、500、503 | FR-006 FR-007 BR-001 BR-010 BR-012 | planned |
 | GET | `/api/admin/loans/{loanId}` | 全体借阅记录详情 | staff_read | {loanId} | — | 200 Loan | 400、401、403、404、500、503 | FR-006 FR-007 BR-001 BR-010 BR-012 | planned |
-| POST | `/api/copies/batch` | 跨书目预览或整批录入副本 | admin | — | CopyBatchRequest | 200 BatchPreview、201 CreatedCopies | 400、401、403、413、415、500、503 | FR-003 BR-003 BR-011 | planned |
+| POST | `/api/copies/batch` | 跨书目预览或整批录入副本 | admin | — | CopyBatchRequest | 200 BatchPreview、201 CreatedCopies | 400、401、403、413、415、500、503 | FR-003 BR-003 BR-011 | implemented |
 
 ## 4. 联调与业务示例
 
