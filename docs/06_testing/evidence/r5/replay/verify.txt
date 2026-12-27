@@ -1,0 +1,6 @@
+PASS LibrarySystem_Test_R2B_Regression_R5Auth BookCategories=3 Books=4 BookCopies=10 ReaderCategories=4 Readers=4 Accounts=5 Loans=8 Borrowed=5 Available=5
+PASS LibrarySystem_Test_R2B_Regression_R5Books BookCategories=4 Books=6 BookCopies=1012 ReaderCategories=4 Readers=4 Accounts=5 Loans=8 Borrowed=5 Available=1007
+PASS LibrarySystem_Test_R2B_Regression_R5Readers BookCategories=3 Books=4 BookCopies=10 ReaderCategories=4 Readers=4 Accounts=5 Loans=8 Borrowed=5 Available=5
+PASS LibrarySystem_Test_R2B_Regression_R5Loans BookCategories=4 Books=7 BookCopies=12 ReaderCategories=6 Readers=4 Accounts=5 Loans=23 Borrowed=5 Available=7
+PASS LibrarySystem_Test_R2B_Regression_R5BusinessE2E BookCategories=4 Books=7 BookCopies=1020 ReaderCategories=6 Readers=5 Accounts=6 Loans=18 Borrowed=5 Available=1015
+PASS all five DBCC CHECKDB, shared replay identity, inventory, reader accounts, terms, constraints and trigger cleanup.

@@ -1,0 +1,25 @@
+Artifacts build/verification/swarm/Loans/Release/http_5186df4817
+R5Loans R5Loans:7
+PASS API-08/09 owner 404, roles, whitelist, positive IDs, JSON, body and both transport limits
+PASS history pagination, maximum page, owner restriction and combined admin filters
+Isolated fixtures BookID 5, 6, 7. ReaderCategoryID 5, 6.
+PASS FR-006 automatic allocation, no inventory, ownership, real SQL snapshot, active and admin detail
+PASS IT-07 current metadata, immutable historical terms, inactive return, 32767-day period, repeated close
+PASS API-13/14 lowered quota, inactive cancellation, terminal states, cancelled visibility and filters
+PASS IT-06 observed SQL errors 51601/51602/51603, rolled back insert and both release failures
+Observed SQL LCK waits, gate 61, HTTP workers 59 and 62
+PASS IT-05 two readers contending for one copy, 201 and NO_AVAILABLE_COPY, one release
+Observed SQL LCK waits, gate 62, HTTP workers 61 and 59
+PASS IT-05 same reader, two books, one remaining slot, 201 and BORROW_LIMIT_REACHED
+Observed SQL LCK waits, gate 59, HTTP workers 62 and 63
+PASS IT-06 RETURNED won, competing action got 409, exactly one copy available
+Observed SQL LCK waits, gate 63, HTTP workers 61 and 62
+PASS IT-06 CANCELLED won, competing action got 409, exactly one copy available
+PASS BR-001 changed account version while waiting, 401, no inventory write, re-login accepted
+PASS E2E-02 loan 21 at +600001 ms: return 200, repeat 409, cancel 409, inventory 0 to 1
+PASS API-15 controlled HTTP/SQL at 0, 599000, 600000 and 600001 ms
+PASS API-15 crossed 599999 to 600001 ms while blocked on loan key, late cancellation refused
+PASS IT-07 due -1/0/+1 ms, overdue remains borrowable, overdue return clears flag
+PASS REV-06 restored two names, categories, eligibility and 5/0 active loans, verified inventory
+PASS groups=16 requests=140 response schemas=37
+Successful operations 9 borrowBook cancelLoan getAnyLoan getHealth getMyLoan listAllLoans listMyLoans login returnLoan

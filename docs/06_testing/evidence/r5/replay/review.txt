@@ -1,0 +1,9 @@
+Artifacts build/verification/swarm/BusinessE2E/Release/review_6d24b15025
+R5BusinessE2E R5BusinessE2E:7
+PASS API-16 all 36 operations below / at / above route-specific byte limit, Content-Length
+PASS API-16 all 36 operations below / at / above route-specific byte limit, chunked
+PASS unsupported encoding 36/36; anonymous and identity parameters rejected on 33 paired controls (valid bodies)
+PASS API-18 four empty lists vs detail 404, INT_MAX pages, duplicate and malformed Unicode queries
+PASS independent table and active stock counts unchanged
+PASS groups=5 requests=432 response schemas=206
+Successful operations 10 batchCopies getHealth listAllLoans listBookCategories listBooks listMyLoans listReaderCategories listReaders login logout
