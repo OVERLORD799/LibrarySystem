@@ -192,7 +192,7 @@ private:
                     if (uncertain) { ui_.cancelBatch->setText("关闭"); }
                     return error(result);
                 }
-                if (result.status != 201 || result.data["copies"].toArray().size() != count_) {
+                if (!validCopyBatch(result.status, result.data, items_)) {
                     busy(true);
                     ui_.cancelBatch->setText("关闭");
                     return showMessage(ui_.batchMessage, "入库结果异常，请关闭后核对馆藏。", true);
