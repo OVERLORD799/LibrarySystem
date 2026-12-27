@@ -1,0 +1,34 @@
+图书管理系统    |    源码阅读与构建
+
+正常使用请运行上级目录中的“可运行程序”。本目录提供应用源码、Designer 窗体、资源、
+SQL 脚本、构建配置、C++ 测试和运行库组装脚本。源码不含 SDK、编译缓存或个人配置。
+
+阅读顺序
+1.  src/server/main.cpp 和 src/client/main.cpp 分别是两个进程的入口。
+2.  src/client/client_controller.cpp 负责登录、退出、会话与页面切换。
+3.  src/client/books、readers、loans 通过本机 HTTP 与同名服务端模块交互。
+4.  处理器负责请求解析，服务层组织业务规则，具体的 SQL 存储类实现参数化读写。
+5.  database/scripts/01_schema.sql 定义七张表、索引、视图和历史保护。
+    06_course.sql 仅供受控首装流程调用。已有备份时请按恢复说明操作，不要重建数据。
+
+从本目录构建
+使用 Windows x64、Visual Studio 2026 C++ 构建工具及 Windows SDK、支持 VS 18 生成器
+的 CMake（本机用 CMake 4.x）和 Git。以下命令在本目录的 PowerShell 中逐条执行。
+首次构建需要网络下载固定版本的 Qt、cpp-httplib、nlohmann/json 和 libsodium，脚本校验
+下载摘要。离线时可预先准备相同版本的 build/deps。构建目录建议使用较短的本地路径。
+
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\prepare_qt.ps1
+cmake --preset msvc-x64
+cmake --build --preset release --parallel 4
+ctest --preset release
+
+两项应用输出在 build\msvc-x64\bin\Release。单独构建可换用 client-only、server-only
+配置与同名构建预设。缺省启动器不在测试目标中，重新制作可运行目录时使用下列命令。
+准备 Python 3.10 或更高版本和网络连接，目标目录须未被使用。
+
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\distribution\build_program.ps1 -BuildDirectory build\msvc-x64 -OutputDirectory build\program
+
+运行新编译的服务端时显式指定 --config config\release.example.json，先核对其中数据库名。
+server.example.json 是开发示例。程序仅监听本机，客户端不直接访问数据库。
+Qt 6.12.1 使用 Widgets、Network 与 SVG 组件。第三方许可证和对应 Qt 源码见上级目录的
+可运行程序\licenses。有关替换 Qt 库的说明见 可运行程序\第三方软件许可.txt。
