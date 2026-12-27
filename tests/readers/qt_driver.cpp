@@ -179,6 +179,15 @@ void testPages(BusinessApi& api, const QJsonObject& values) {
         capture(page, output, "reader_empty.png");
         page->resize(563, 336);
         QTest::qWait(50);
+        // Keep diagnostics limited to geometry, including on a failed size assertion.
+        const auto metrics = QString("page %1 min %2 filter %3 active %4 search %5 reset %6")
+            .arg(page->width()).arg(page->minimumSizeHint().width()).arg(filter->width())
+            .arg(child<QComboBox>(page, "activeFilter")->width())
+            .arg(child<QPushButton>(page, "readerSearch")->width())
+            .arg(child<QPushButton>(page, "readerReset")->width());
+        QFile sizes(output.filePath("geometry.txt"));
+        require(sizes.open(QFile::WriteOnly | QFile::Text) && sizes.write(metrics.toUtf8()) > 0, "size log");
+        sizes.close();
         require(page->width() <= 563 && filter->width() >= 90 && child<QPushButton>(page, "readerSearch")->isVisible(),
                 "compact filter row");
         capture(page, output, "reader_compact.png");

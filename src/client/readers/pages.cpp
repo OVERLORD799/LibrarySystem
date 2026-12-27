@@ -23,6 +23,9 @@ public:
             categoryFilter_->setMinimumContentsLength(4);
             categoryFilter_->setMaximumWidth(230);
             search_->setMinimumWidth(126);
+            // 兼顾下拉箭头和紧凑工作区。两组四字选项留出完整的文字宽度。
+            filters()->setSpacing(6);
+            categoryFilter_->setMinimumWidth(106);
             connect(categoryFilter_, &QComboBox::currentTextChanged, this, [this](const QString& name) {
                 categoryFilter_->setToolTip(name.toHtmlEscaped());
             });
@@ -30,6 +33,7 @@ public:
             filters()->addWidget(categoryFilter_, 1);
             activeFilter_ = new QComboBox(this);
             activeFilter_->setObjectName("activeFilter");
+            activeFilter_->setMinimumWidth(106);
             activeFilter_->setAccessibleName("借阅资格");
             activeFilter_->addItem("全部资格", "");
             activeFilter_->addItem("允许新借", "true");

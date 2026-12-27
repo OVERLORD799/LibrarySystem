@@ -256,15 +256,19 @@ void Driver::formChecks() {
     enter(name_, "");
     enter(password_, "");
     name_->setFocus();
-    // QWindow 重载发送真实 Qt 移动事件。QWidget 重载依赖系统光标和桌面前台。
-    QTest::mouseMove(login_->windowHandle(), name_->mapTo(login_, name_->rect().center()));
-    QTest::qWait(30);
+    // QWindow 发送真实 Qt 鼠标移动事件。在同一轮事件处理后观察状态和像素，
+    // 不让排队的本机光标消息在两次固定延时之间覆盖要检查的状态。
+    auto pointAt = [this](QWidget* field, bool hover) {
+        const auto pos = field->mapTo(login_, field->rect().center());
+        require(login_->childAt(pos) == field, "hover target obscured");
+        QTest::mouseMove(login_->windowHandle(), pos);
+        wait([&] { return submit_->underMouse() == hover; }, "Qt move event not delivered", 500);
+    };
+    pointAt(name_, false);
     require(!submit_->underMouse(), "cursor still over button");
     const auto resting = submit_->grab().toImage();
-    QTest::mouseMove(login_->windowHandle(), submit_->mapTo(login_, submit_->rect().center()));
-    QTest::qWait(60);
-    require(submit_->underMouse(), "Qt move event not delivered");
-    require(resting != submit_->grab().toImage(), "hover feedback missing");
+    pointAt(submit_, true);
+    require(submit_->underMouse() && resting != submit_->grab().toImage(), "hover feedback missing");
     QTest::mousePress(submit_, Qt::LeftButton);
     require(submit_->isDown(), "pressed state");
     QTest::mouseRelease(submit_, Qt::LeftButton);
