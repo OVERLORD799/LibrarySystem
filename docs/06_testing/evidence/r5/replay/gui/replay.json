@@ -1,0 +1,126 @@
+{
+  "serverSha256": "a0605be38ce7e89d1196d5779f1e35dd399d0f73e1d36ca3d44b1fe520665ade",
+  "sources": {
+    "auth_integration.py": {
+      "source": "955ff810612f9cedb30cca7d87e3ee98487f86cb41aa05bc075bd96ca3b5031d",
+      "staged": "955ff810612f9cedb30cca7d87e3ee98487f86cb41aa05bc075bd96ca3b5031d"
+    },
+    "business_support.py": {
+      "source": "28f5c4715990f7407a94efb6b998bf30910ef9cf7be45b7cbaf50937dda1f8b7",
+      "staged": "2ad37dee3ee3a3a258ce3733f77c3e71f98d7a9e134e3aa3ce66aaeb3239aadd"
+    },
+    "gui_cases.py": {
+      "source": "ebad16f48a49e9447154e68c7ac56c07fc393078a64359a3e556b15afe3aa10b",
+      "staged": "ebad16f48a49e9447154e68c7ac56c07fc393078a64359a3e556b15afe3aa10b"
+    },
+    "business_gui.py": {
+      "source": "849bf1336f0d5eb66f1ac7641a5dd30276c826bbf227b8e21b2a12fb145b9c9b",
+      "staged": "849bf1336f0d5eb66f1ac7641a5dd30276c826bbf227b8e21b2a12fb145b9c9b"
+    },
+    "integration/qt_relay.py": {
+      "source": "8c2317acec17c57ee3e575b7635245fbd56e13e3d09f5b614e839a843a10b466",
+      "staged": "4d51524fe3ee0a86e3003e591057bb3b71d25643e889c915402f7d28714f8b5f"
+    }
+  },
+  "suites": {
+    "gui": {
+      "database": "LibrarySystem_Test_R2B_Regression_R5Gui",
+      "groups": 23,
+      "requests": 23,
+      "schemaChecks": 12,
+      "counts": [
+        [
+          "borrowBook",
+          201,
+          1
+        ],
+        [
+          "createBook",
+          201,
+          1
+        ],
+        [
+          "createReader",
+          201,
+          2
+        ],
+        [
+          "deleteBookCategory",
+          200,
+          1
+        ],
+        [
+          "getBook",
+          200,
+          1
+        ],
+        [
+          "getBookCategory",
+          200,
+          1
+        ],
+        [
+          "getHealth",
+          200,
+          1
+        ],
+        [
+          "getHealth",
+          401,
+          2
+        ],
+        [
+          "login",
+          200,
+          6
+        ],
+        [
+          "login",
+          401,
+          2
+        ],
+        [
+          "logout",
+          200,
+          4
+        ],
+        [
+          "returnLoan",
+          200,
+          1
+        ]
+      ]
+    }
+  },
+  "clientSha256": "194c63af553a7f1ca976a6d987bd538e748b00839b2fe8b9ed3ad98c1000d02a",
+  "captured": {
+    "business/admin.png": "9f66efc9fb4494636d3a63e377fabe9b4abf45943f954659acc3d0d69ef2430b",
+    "business/admin_loans.png": "393526108e0a3c698060567810c6a4285ebb3a6feeaebf29efaadfea41a78765",
+    "business/book_categories.png": "8f888abc3afd74acfb7710a4b43166397b6d1aeb237c290d1be980b5dbc2bf23",
+    "business/books.png": "24d3a0bb9177fba192d25e865ecbdd08917d24cc0ad0ff69ff2abc2a970ff0a3",
+    "business/borrow.png": "6f08f6ce8bfa7735d992e153cdc9de190efea84244fe28800cc3831ffb8a4eed",
+    "business/cancel.png": "2d095910f1e01328c7204cfc8a838d9967c746e0e80e06170c92fde2114fc902",
+    "business/catalog.png": "039285e749443bb29ebb2446c81cbf1a172ecd6d87c20f79ce5a2274681d7416",
+    "business/copies.png": "109edc1a67f9b28c8614600278efae63925d0738b92ed6bb86d2aeca2d410c1a",
+    "business/csv_error.png": "f69e1b5e11133460ac2a0bb29793d91c6040fd7ecce1fc4b880cd10774943c9f",
+    "business/csv_preview.png": "0ad8f3f4e57c873aa0a3fb0b83c85ae143729579d4c7973dea02178209c26186",
+    "business/csv_thousand.png": "85f01690087ce0a76df3bb44c7777734b46bcca899c305f005f8e774aa679da8",
+    "business/current.png": "72e5af1bedb49fa46e5fdb02da3a395a32a907ae982eaa501dcd96b1976e35c7",
+    "business/duplicate.png": "07cf523b1084e2a04174cb857b3f32c7885c2845ef13a210ace54434ce7cb7fd",
+    "business/edit_book.png": "3e0d3b43c1cb92bbfb74000c603bef32705afe2425017b4faed74eecc8a9cb5d",
+    "business/empty_books.png": "2ee202eae3c6595476164b786ef86cb5dc404d377ff280792cc294bad3f34115",
+    "business/history.png": "f53ca367f9ea3c9b9e13b26378fb501da0e2b2e1580c239f3cac2d8ebc61ae7d",
+    "business/loan_details.png": "2d3c99216af192acbaf6486fdd3d8da9e5e6075b683f530abca7126bef20d1fc",
+    "business/login.png": "32854490a0102b62b55c2d4eec487180189f2062029773a78fb48834f26e8086",
+    "business/new_reader.png": "431c5862617a3d812722286d45118ecd5757328704cfb55823f92d9a75d29a1c",
+    "business/quantity_preview.png": "325941025f600a099a7fd467271c624ee481b6da7634269bb2bc4ac73c5d281b",
+    "business/reader.png": "00008c26b5bad2b26b221f24aaf6ba8762155bbfca5d6ea9c78ab05eac798ea3",
+    "business/reader_categories.png": "cdcdcd6243be7912906dd938c81cd1d8578e9178417f876ace1ef940bbed627b",
+    "business/reader_inactive.png": "d17f8ab9283b80e60ffd314be8b40ce35f1ec3f6d0f14cbc7b761b56a33c1bf8",
+    "business/readers.png": "6c4c9dd8e05ffb010b94db9fdfb58bb970b3f30c79fd3665c6db7ece32757857",
+    "business/return.png": "398922f28fdcb267a9103584e6a678b4197f3195ad0581779b32572ba7ba6ada",
+    "dropdowns/login.png": "32854490a0102b62b55c2d4eec487180189f2062029773a78fb48834f26e8086",
+    "transitions/login.png": "32854490a0102b62b55c2d4eec487180189f2062029773a78fb48834f26e8086",
+    "transitions/page_changed.png": "4e639f0de622f64726915412c80da4c8163c289f1bc51bb86d103ead5268a25f"
+  }
+}

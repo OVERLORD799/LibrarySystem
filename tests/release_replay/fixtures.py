@@ -10,7 +10,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 MODULES = ("Auth", "Books", "Readers", "Loans", "BusinessE2E")
 PREFIX = "LibrarySystem_Test_R2B_Regression_R5"
-NAMES = {module: PREFIX + module for module in MODULES}
+NAMES = {module: PREFIX + module for module in (*MODULES, "Gui")}
 FILES = (
     "auth_integration.py", "http_cases.py", "business_support.py", "review_cases.py",
     "books/http_cases.py", "readers/http_cases.py", "loans/http_cases.py", "loans/concurrency.py",
@@ -23,13 +23,21 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def materialize(project, stage):
+def materialize(project, stage, gui=False):
     stage.mkdir(parents=True, exist_ok=False)
     names = {"LibrarySystem_Test_Integration": NAMES["Auth"]}
     names.update({"LibrarySystem_Test_" + mod: NAMES[mod] for mod in MODULES[1:]})
     names['"LibrarySystem_Test_" +'] = '"' + PREFIX + '" +'
+    files = FILES
+    if gui:
+        files = ("auth_integration.py", "business_support.py", "gui_cases.py", "business_gui.py", "integration/qt_relay.py")
+        # The GUI exercises the BusinessE2E module with a dedicated new database of its own.
+        names = {"LibrarySystem_Test_BusinessE2E": NAMES["Gui"]}
+        for selector in ("args.module", "self.args.module"):
+            names['"LibrarySystem_Test_" + ' + selector] = (
+                '{"BusinessE2E": "' + NAMES["Gui"] + '"}[' + selector + ']')
     report = {}
-    for name in FILES:
+    for name in files:
         source = project / "tests" / name
         target = stage / "tests" / name
         target.parent.mkdir(parents=True, exist_ok=True)

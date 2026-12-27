@@ -1,0 +1,29 @@
+Artifacts build/verification/swarm/BusinessE2E/Release/gui_1a25ca793b
+LibrarySystem_Test_R2B_Regression_R5Gui LibrarySystem_Test_R2B_Regression_R5Gui:7
+PASS UI-03 single_preview copies:distinct=1:1
+PASS UI-03 single copies:distinct=2:2
+PASS UI-03 twenty_preview copies:distinct=2:2
+PASS UI-03 twenty copies:distinct=22:22
+PASS Qt + SQL make_csv total:available:second=21:21:0
+PASS Qt + SQL preview total:available:second=21:21:0
+PASS Qt + SQL imported total:available:second=23:23:2
+PASS Qt + SQL bulk_preview total:available:second=23:23:2
+PASS Qt + SQL bulk_imported total:available:second=623:623:402
+PASS UI-02 SQL and login cross-check scratch_created
+PASS UI-02 SQL and login cross-check scratch_changed
+PASS UI-02 SQL and login cross-check scratch_deleted
+PASS Qt + SQL borrow_return total:available:second=623:622:402
+PASS Qt + SQL returned total:available:second=623:623:402
+PASS Qt + SQL borrow_cancel total:available:second=623:622:402
+PASS Qt + SQL cancelled total:available:second=623:623:402
+PASS REV-01 two matching display names, only second reader has one returned loan
+PASS Qt Test business
+PASS GUI 25 real window captures and independent SQL checks
+PASS Qt Test dropdowns
+PASS all pages and unchanged SQL bindings, books=107 readers=108
+PASS Qt Test transitions
+REV-03 actual (page,total)=[(1, 107), (2, 106), (1, 106), (2, 106), (1, 106), (2, 106)] deleted temporary ID 109
+E2E-H old response held across successful logout and login, then forwarded
+PASS REV-03 and E2E-H transitions, temporary options removed, restored total=4
+PASS groups=23 requests=23 response schemas=12
+Successful operations 10 borrowBook createBook createReader deleteBookCategory getBook getBookCategory getHealth login logout returnLoan

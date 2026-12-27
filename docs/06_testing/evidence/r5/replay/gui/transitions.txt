@@ -1,0 +1,14 @@
+Platform windows mode transitions
+DPR 1.25
+Desktop physical 2560x1440
+Chinese font Microsoft YaHei UI
+PNG login 1230x750
+PASS empty user
+PASS empty password
+PASS focus, tab, empty fields, long Unicode, show/hide, hover, mouse press
+PNG page_changed 1550x925
+PASS REV-03 concurrent deletion reported, retry matches fresh SQL count
+WAIT held
+WAIT release
+PASS E2E-H retired real admin response released after reader login
+PASS transitions
