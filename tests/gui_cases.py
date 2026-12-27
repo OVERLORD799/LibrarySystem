@@ -6,13 +6,15 @@ import time
 from pathlib import Path
 
 
-def driver(run, mode, *, screen=None, ratio=None):
+def driver(run, mode, *, screen=None, ratio=None, inputs=None, on_event=None):
     root = Path(__file__).resolve().parents[1]
     target = root / "build/verification/swarm/gui/bin/Release/LibraryClient.exe"
     output = run.folder / (mode if not screen else f"{screen[0]}_{ratio:.2f}")
     output.mkdir()
     options = dict(output=str(output), mode=mode, admin=run.inputs["demo.admin"],
                    reader=run.inputs["0001"], chinese=run.inputs["读者乙"])
+    if inputs:
+        options.update(inputs)
     env = os.environ.copy()
     for name in ("QT_SCALE_FACTOR", "QT_SCREEN_SCALE_FACTORS", "QT_QPA_PLATFORM_PLUGIN_PATH",
                  "QT_PLUGIN_PATH", "QT_STYLE_OVERRIDE"):
@@ -35,15 +37,18 @@ def driver(run, mode, *, screen=None, ratio=None):
             deadline = time.monotonic() + 115
             while client.poll() is None and time.monotonic() < deadline:
                 time.sleep(.09)
-                if mode not in ("flow", "shutdown_offline") or not log.exists():
+                if (mode not in ("flow", "shutdown_offline") and not on_event) or not log.exists():
                     continue
                 for line in log.read_text(encoding="utf8").splitlines():
                     if line.startswith("WAIT ") and line not in controls:
                         controls.add(line)
                         event = line[5:]
-                        run.stop()
-                        if event != "offline":
-                            run.start(bad=event == "bad_database")
+                        if on_event:
+                            on_event(event, output)
+                        else:
+                            run.stop()
+                            if event != "offline":
+                                run.start(bad=event == "bad_database")
                         (output / (event + ".ready")).touch()
             lines = log.read_text(encoding="utf8").splitlines() if log.exists() else []
             if client.poll() != 0 or f"PASS {mode}" not in lines:
