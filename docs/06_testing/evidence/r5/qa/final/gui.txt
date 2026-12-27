@@ -1,0 +1,32 @@
+Mode=Workflow, DB=LibrarySystem_R5_QA_Final, port=49970
+PASS packaged client 45712, server 14276, Qt and sodium loaded from package, Windows PATH only
+Scenario prefix 582337
+PASS duplicate start preserved both processes, refused stop while GUI open
+CAPTURE missing_category 538x279 dpi=120
+CAPTURE new_book 675x573 dpi=120
+CAPTURE preview_quantity 700x459 dpi=120
+PASS GUI category, book dropdown, zero inventory, batch preview 0/0 then actual commit 2/2
+CAPTURE new_reader 573x475 dpi=120
+PASS GUI reader role, synchronized enrollment, leading zeroes, rule 2/21 and SQL binding
+PASS explicit logout acknowledged and local identity cleared
+PASS SQL total/available/occupied/active/returned/cancelled=2/2/0/0/0/0, original copy, term=21 and category snapshot
+CAPTURE borrow 648x505 dpi=120
+PASS SQL total/available/occupied/active/returned/cancelled=2/1/1/1/0/0, original copy, term=21 and category snapshot
+CAPTURE return 648x545 dpi=120
+PASS SQL total/available/occupied/active/returned/cancelled=2/2/0/0/1/0, original copy, term=21 and category snapshot
+PASS SQL total/available/occupied/active/returned/cancelled=2/1/1/1/1/0, original copy, term=21 and category snapshot
+CAPTURE cancel 648x585 dpi=120
+PASS SQL total/available/occupied/active/returned/cancelled=2/2/0/0/1/1, original copy, term=21 and category snapshot
+PASS UI history two terminal rows, reader, book category, loan snapshots, read-only admin=False
+CAPTURE finished 1550x925 dpi=120
+PASS explicit logout acknowledged and local identity cleared
+PASS UI history two terminal rows, reader, book category, loan snapshots, read-only admin=True
+CAPTURE admin_confirm 1550x925 dpi=120
+PASS explicit logout acknowledged and local identity cleared
+PASS client closed normally, launcher stopped the owned server
+PASS packaged client 54660, server 27412, Qt and sodium loaded from package, Windows PATH only
+PASS UI history two terminal rows, reader, book category, loan snapshots, read-only admin=True
+PASS SQL total/available/occupied/active/returned/cancelled=2/2/0/0/1/1, original copy, term=21 and category snapshot
+PASS explicit logout acknowledged and local identity cleared
+PASS complete 17-step GUI scenario with post-restart UI and SQL verification
+PASS client closed normally, launcher stopped the owned server
