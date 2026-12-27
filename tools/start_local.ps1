@@ -3,20 +3,22 @@
 param(
     [ValidateSet('Release','Debug')][string]$Configuration='Release',
     [string]$Config,
+    [ValidateSet('build/msvc-x64','build/r5/final')][string]$BuildDirectory='build/msvc-x64',
     [switch]$ServerOnly,
     [switch]$PassThru,
     [switch]$StopServer
 )
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$bin=Join-Path $root "build/msvc-x64/bin/$Configuration"
+$bin=Join-Path $root "$BuildDirectory/bin/$Configuration"
 $server=(Resolve-Path (Join-Path $bin 'LibraryServer.exe')).Path
 if (!$Config) { $Config=Join-Path $root 'config/server.example.json' }
 $file=(Resolve-Path -LiteralPath $Config).Path
 $settings=Get-Content -LiteralPath $file -Raw -Encoding utf8 | ConvertFrom-Json
 $port=[int]$settings.http.port
 if ($port -lt 1 -or $port -gt 65535) { throw 'Invalid port' }
-$record=Join-Path $root "build/server-$port.json"
+$ownerFolder=if ($BuildDirectory -eq 'build/msvc-x64') {'build'} else {$BuildDirectory}
+$record=Join-Path $root "$ownerFolder/server-$port.json"
 
 # 路径、启动时间与进程号同时匹配，避免误停其他服务或向错误端口提交凭据。
 function Get-LibraryLocalServer {

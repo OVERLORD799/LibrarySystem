@@ -1,5 +1,7 @@
 using namespace System.Windows.Automation
 #requires -Version 7.0
+[CmdletBinding()]
+param([ValidateSet('build/msvc-x64','build/r5/final')][string]$BuildDirectory='build/msvc-x64')
 # 只操作脚本本次启动的正式客户端。只读开发身份，密码经 ValuePattern 送入密码框。
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
@@ -32,7 +34,7 @@ $settings = Get-Content -LiteralPath $configuration -Raw -Encoding utf8 | Conver
 if ($settings.database.name -cne 'LibrarySystem_Dev' -or $settings.database.server -cne '.\SQLEXPRESS') {
     throw 'Only the local development configuration is allowed.'
 }
-$run = & (Join-Path $PSScriptRoot '../tools/start_local.ps1') -Config $configuration -PassThru
+$run = & (Join-Path $PSScriptRoot '../tools/start_local.ps1') -BuildDirectory $BuildDirectory -Config $configuration -PassThru
 $client = $run.Client
 try {
     [void](Wait-LibraryView 登录)
