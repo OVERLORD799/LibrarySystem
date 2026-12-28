@@ -1,0 +1,24 @@
+Qt platform windows
+PASS verified Chinese glyphs
+CHECK admin
+CHECK reader
+CHECK borrow
+CHECK returned
+CHECK second_borrow
+CHECK cancelled
+CHECK reader_history
+CHECK quota
+CHECK admin_history
+CHECK core_complete
+CHECK category
+CHECK zero_copies
+CHECK author
+CHECK protected_book_category
+CHECK removed_books
+CHECK period14
+CHECK period21
+CHECK enrolled
+CHECK renamed
+CHECK protected_reader_category
+CHECK removed_readers
+PASS

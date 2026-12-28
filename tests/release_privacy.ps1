@@ -4,6 +4,7 @@
 param(
     [Parameter(Mandatory,ParameterSetName='Archive')][string]$Archive,
     [Parameter(Mandatory,ParameterSetName='Candidate')][string]$Candidate,
+    [Parameter(ParameterSetName='Candidate')][switch]$HistoricalR51,
     [string]$Python='python'
 )
 $ErrorActionPreference='Stop'
@@ -50,6 +51,7 @@ try {
         $target=$Archive
     }
     $arguments=@('-I','-B',(Join-Path $PSScriptRoot $scriptFile),(Resolve-Path -LiteralPath $target).Path)
+    if ($HistoricalR51) { $arguments += '--historical-r51' }
     $code=Invoke-LibraryPrivateProcess $exe $arguments (ConvertTo-Json -InputObject $private.ToArray() -Compress)
     if ($code -ne 0) {throw 'Private value comparison failed'}
     Write-Output 'PASS two owner-only ACLs, demonstration card pairs with all three sealed course accounts'

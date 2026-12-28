@@ -1,0 +1,126 @@
+Initial Qt harness failure before first new loan. Generated private working path omitted.
+PASS course launcher + HTTP health 3.297s
+PASS packaged Qt client health via configured port
+PASS Qt + SQL admin [3 3 0 3 0] 2.141s
+Qt final marker: FAIL logout
+PASS stopped only the isolated launcher's server
+FAIL ValueError at [('<module>', 175), ('main', 164), ('gui', 122), ('require', 34)]. No private data printed.
+Fix: wait for the async logout acknowledgement and the enabled login button.
+
+qt-21230737.txt
+Target LibrarySystem_R5_QA_R52Trial
+PASS course launcher + HTTP health 0.750s
+PASS packaged Qt client health via configured port
+PASS Qt + SQL admin [3 3 0 3 0] 1.328s
+PASS Qt + SQL reader [3 3 0 3 0] 2.453s
+PASS Qt + SQL borrow [3 2 0 3 1 BORROWED] 3.078s
+PASS Qt + SQL returned [3 3 0 3 1 RETURNED] 3.890s
+PASS Qt + SQL second_borrow [3 2 0 3 2 RETURNED BORROWED] 4.609s
+PASS Qt + SQL cancelled [3 3 0 3 2 RETURNED CANCELLED] 5.484s
+PASS Qt + SQL reader_history [3 3 0 3 2 RETURNED CANCELLED] 5.875s
+PASS Qt + SQL quota [3 3 0 3 2 RETURNED CANCELLED] 7.219s
+PASS Qt + SQL admin_history [3 3 0 3 2 RETURNED CANCELLED] 8.344s
+PASS Qt + SQL core_complete [3 3 0 3 2 RETURNED CANCELLED] 8.422s
+PASS Qt + SQL category [1] 9.140s
+PASS Qt + SQL zero_copies [1] 9.765s
+PASS Qt + SQL author [1] 10.344s
+PASS Qt + SQL removed_books [0 0] 10.890s
+PASS Qt + SQL period14 [2 14] 11.344s
+PASS Qt + SQL period21 [2 21] 11.812s
+PASS Qt + SQL enrolled [1] 12.937s
+PASS Qt + SQL renamed [1] 14.969s
+PASS Qt + SQL removed_readers [0 0 0 0 0] 15.719s
+Qt final marker: PASS
+PASS Qt Test timed route incl SQL checks 15.781s
+PASS stopped only the isolated launcher's server
+PASS persisted terminal loan rows and consistent copies
+
+qt-21241051.txt
+Target LibrarySystem_R5_QA_R52Trial
+PASS course launcher + HTTP health 1.140s
+PASS packaged Qt client health via configured port
+PASS Qt + SQL admin [3 3 0 3 0] 1.390s
+PASS Qt + SQL reader [3 3 0 3 0] 2.547s
+PASS Qt + SQL borrow [3 2 0 3 1 BORROWED] 3.234s
+PASS Qt + SQL returned [3 3 0 3 1 RETURNED] 4.109s
+PASS Qt + SQL second_borrow [3 2 0 3 2 RETURNED BORROWED] 4.781s
+PASS Qt + SQL cancelled [3 3 0 3 2 RETURNED CANCELLED] 5.625s
+PASS Qt + SQL reader_history [3 3 0 3 2 RETURNED CANCELLED] 6.047s
+PASS Qt + SQL quota [3 3 0 3 2 RETURNED CANCELLED] 7.281s
+PASS Qt + SQL admin_history [3 3 0 3 2 RETURNED CANCELLED] 8.406s
+PASS Qt + SQL core_complete [3 3 0 3 2 RETURNED CANCELLED] 8.484s
+PASS Qt + SQL category [1] 9.328s
+PASS Qt + SQL zero_copies [1] 9.953s
+PASS Qt + SQL author [1] 10.640s
+PASS Qt + SQL protected_book_category [1] 10.969s
+PASS Qt + SQL removed_books [0 0] 11.937s
+PASS Qt + SQL period14 [2 14] 12.265s
+PASS Qt + SQL period21 [2 21] 12.734s
+PASS Qt + SQL enrolled [1] 13.890s
+PASS Qt + SQL renamed [1] 15.953s
+PASS Qt + SQL protected_reader_category [1] 16.375s
+PASS Qt + SQL removed_readers [0 0 0 0 0] 17.328s
+Qt final marker: PASS
+PASS Qt Test timed route incl SQL checks 17.406s
+PASS stopped only the isolated launcher's server
+PASS persisted terminal loan rows and consistent copies
+
+qt-21255713.txt
+Target LibrarySystem_R5_QA_R52Trial
+PASS course launcher + HTTP health 1.234s
+PASS packaged Qt client health via configured port
+PASS Qt + SQL admin [3 3 0 3 0] 1.313s
+PASS Qt + SQL reader [3 3 0 3 0] 2.532s
+PASS Qt + SQL borrow [3 2 0 3 1 BORROWED] 3.250s
+PASS Qt + SQL returned [3 3 0 3 1 RETURNED] 4.032s
+PASS Qt + SQL second_borrow [3 2 0 3 2 RETURNED BORROWED] 4.688s
+PASS Qt + SQL cancelled [3 3 0 3 2 RETURNED CANCELLED] 5.563s
+PASS Qt + SQL reader_history [3 3 0 3 2 RETURNED CANCELLED] 5.985s
+PASS Qt + SQL quota [3 3 0 3 2 RETURNED CANCELLED] 7.157s
+PASS Qt + SQL admin_history [3 3 0 3 2 RETURNED CANCELLED] 8.313s
+PASS Qt + SQL core_complete [3 3 0 3 2 RETURNED CANCELLED] 8.391s
+PASS Qt + SQL category [1] 9.110s
+PASS Qt + SQL zero_copies [1] 9.782s
+PASS Qt + SQL author [1] 10.407s
+PASS Qt + SQL protected_book_category [1] 10.688s
+PASS Qt + SQL removed_books [0 0] 11.594s
+PASS Qt + SQL period14 [2 14] 12.000s
+PASS Qt + SQL period21 [2 21] 12.563s
+PASS Qt + SQL enrolled [1] 13.750s
+PASS Qt + SQL renamed [1] 15.813s
+PASS Qt + SQL protected_reader_category [1] 16.094s
+PASS Qt + SQL removed_readers [0 0 0 0 0] 17.188s
+Qt final marker: PASS
+PASS Qt Test timed route incl SQL checks 17.250s
+PASS stopped only the isolated launcher's server
+PASS persisted terminal loan rows and consistent copies
+
+Offscreen: logical route only, missing visual glyphs. See route_final.txt for Windows pass.
+Independent target: LibrarySystem_R5_QA_R52Trial Prior max loan: 19
+PASS course launcher + HTTP health 0.766s
+PASS packaged Qt client health via configured port
+PASS Qt + SQL admin [3 3 0 3 0] 0.859s
+PASS Qt + SQL reader [3 3 0 3 0] 2.016s
+PASS Qt + SQL borrow [3 2 0 3 1 BORROWED] 2.703s
+PASS Qt + SQL returned [3 3 0 3 1 RETURNED] 3.516s
+PASS Qt + SQL second_borrow [3 2 0 3 2 RETURNED BORROWED] 4.109s
+PASS Qt + SQL cancelled [3 3 0 3 2 RETURNED CANCELLED] 4.859s
+PASS Qt + SQL reader_history [3 3 0 3 2 RETURNED CANCELLED] 5.250s
+PASS Qt + SQL quota [3 3 0 3 2 RETURNED CANCELLED] 6.391s
+PASS Qt + SQL admin_history [3 3 0 3 2 RETURNED CANCELLED] 7.797s
+PASS Qt + SQL core_complete [3 3 0 3 2 RETURNED CANCELLED] 7.859s
+PASS Qt + SQL category [1] 8.672s
+PASS Qt + SQL zero_copies [1] 9.297s
+PASS Qt + SQL author [1] 9.891s
+PASS Qt + SQL protected_book_category [1] 10.219s
+PASS Qt + SQL removed_books [0 0] 11.047s
+PASS Qt + SQL period14 [2 14] 11.422s
+PASS Qt + SQL period21 [2 21] 11.922s
+PASS Qt + SQL enrolled [1] 12.969s
+PASS Qt + SQL renamed [1] 14.953s
+PASS Qt + SQL protected_reader_category [1] 15.297s
+PASS Qt + SQL removed_readers [0 0 0 0 0] 16.219s
+Qt final marker: PASS
+PASS Qt Test timed route incl SQL checks 16.297s
+PASS stopped only the isolated launcher's server
+PASS persisted terminal loan rows and consistent copies

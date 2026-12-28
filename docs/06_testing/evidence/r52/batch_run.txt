@@ -1,0 +1,8 @@
+PASS isolated server startup rejected with exit 3
+PASS isolated server startup rejected with exit 6
+PASS isolated server startup rejected with exit 5
+PASS unmodified start BAT, Chinese and spaces, system-only PATH, responsive x64 client and packaged service in 1564 ms
+PASS LibrarySystem_R5_QA_R52Trial 127.0.0.1:18180 /api/health HTTP 200
+PASS duplicate launch reused both processes; stop with open client refused with exit 10
+PASS closed own unauthenticated test process for cleanup; awaiting stop notification
+PASS unmodified stop BAT, server exited and loopback port released

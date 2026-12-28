@@ -1,0 +1,9 @@
+PASS teacher 2 A4 pages rasterized with Poppler at 132 dpi, bounds and ink, SHA256 675b880b25f796ee58265cddd51adeb5d340d46af39b661f385c3d43a03ca992
+PASS usage 6 A4 pages rasterized with Poppler at 132 dpi, bounds and ink, SHA256 d4cadfc331a40e2b8ac581d24ca68593c4e865c7ea9556959dfa8270c1369494
+PASS database 8 A4 pages rasterized with Poppler at 132 dpi, bounds and ink, SHA256 2a6130836517f20b14314ab7b52e6771e9586a51a23601897bcfc52f90e12964
+PASS report 30 A4 pages rasterized with Poppler at 132 dpi, bounds and ink, SHA256 c6d0a19dc61cb9e7922226e1d172ffdc91998c3d9f8c87030ced802093b39e12
+PASS 18 score rows in course order, 20+5+11+14=50, report and route anchors
+PASS restore pp.3-4 steps 01-16, package JSON, media hash, 6 internal links, 10 Microsoft link targets
+PASS local package routes and 10 referenced code/DDL entry checks
+PASS LibrarySystem_R5_Screenshots 7 tables/38 columns vs report pp.24-26, names/types/length/scale/nullability
+PASS LibrarySystem_R5_QA_R52Trial 7 tables/38 columns vs report pp.24-26, names/types/length/scale/nullability

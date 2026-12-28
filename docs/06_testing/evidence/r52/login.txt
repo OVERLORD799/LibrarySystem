@@ -1,0 +1,5 @@
+PASS existing LibrarySystem_R5_Screenshots full restore, 7 tables match LibrarySystem
+PASS librarian ADMIN login=200 read=200 borrowed=6 logout=200 revoked=401
+PASS 20260001 READER login=200 read=200 borrowed=0 logout=200 revoked=401
+PASS 20260002 READER login=200 read=200 borrowed=3 logout=200 revoked=401
+PASS isolated server stopped, 14 table fingerprints unchanged, no business writes

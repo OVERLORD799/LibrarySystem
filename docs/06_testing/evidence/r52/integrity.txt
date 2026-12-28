@@ -1,0 +1,16 @@
+R5.1 baseline on entry: 200 files / 199 index rows. R5.2: 201 files / 200 index rows.
+New 00_教师快速评阅指南.pdf
+Updated 02_数据库备份/数据库恢复说明.pdf, 03_程序/程序使用说明.pdf, README.md, SHA256SUMS.txt, 请先阅读.txt
+Unchanged 195
+PASS 03_程序/可运行程序/ 33 protected files
+PASS 03_程序/项目源代码/ 152 protected files
+PASS 01_设计文档/ 2 protected files
+PASS unchanged 00_演示账户及密码.txt 0ca8855c3336ae50159b921c8aa5a67044aaa5cb75987bb559be7ea7d9742edc
+PASS unchanged 01_设计文档/图书管理系统设计及开发.docx 3056143386eef46cca3d4448ce067d4cfc0d9008214138fc47b495e96a5f97ea
+PASS unchanged 01_设计文档/图书管理系统设计及开发.pdf c6d0a19dc61cb9e7922226e1d172ffdc91998c3d9f8c87030ced802093b39e12
+PASS unchanged 02_数据库备份/LibrarySystem.bak 7660e13b8b0702880e5bcf143a420db10fa55bd9ec2368f055ea0df170491591
+protected ZIP upper 73808809 0e7bd1c31419d25ecadf0a1fbfd72b036d0fbd829b2997f3ea063e4b6e6c446a
+protected ZIP named 73810840 eb78d4bfd9e82019cb52d1fb1ea863d96cfae53afeb8088f3d6297cfb0502933
+protected ZIP named 73810840 eb78d4bfd9e82019cb52d1fb1ea863d96cfae53afeb8088f3d6297cfb0502933
+PASS original PPT identical to 23b14c9 69afc02c3864c0419fac3d9159471a414b6d0bdf2d51c5bb0eabe74ec8548439
+PASS SHA256SUMS.txt 9000f92c221ba206b23a8edf54fe51eafa9f883ccf59a21cd70732e92d7215ed

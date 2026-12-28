@@ -1,0 +1,9 @@
+PASS target preflight: LibrarySystem_R5_QA_R52Trial = Database LibrarySystem_R5_QA_R52Trial already exists. No writes allowed.
+PASS target preflight: LibrarySystem_R5_QA_R52Trial_Unlisted = Rejected database name. Select the course database or a dedicated new validation copy.
+PASS target preflight: LibrarySystem_R5_QA_AvailableTest = ok
+Read-only target guards only. No new restore requested.
+Restored, pristine LibrarySystem_R5_Screenshots: verify.sql
+警告: 聚合或其他 SET 操作消除了 Null 值。
+BookCategories Books BookCopies ReaderCategories Readers Accounts Loans Borrowed Returned Cancelled Overdue Available
+-------------- ----- ---------- ---------------- ------- -------- ----- -------- -------- --------- ------- ---------
+8 24 56 3 10 11 13 6 5 2 1 50

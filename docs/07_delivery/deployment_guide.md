@@ -4,11 +4,11 @@
 
 建议使用 Windows 11 x64 和本机 SQL Server。安装数据库组件、恢复备份及授权通常需要管理员协助。正常使用时，已有数据库权限的 Windows 用户可直接双击启动。运行包内含客户端、服务端和所需的应用运行库，无需安装开发工具、Qt SDK、Python 或 PowerShell 7。
 
-1. 将 R5.1 目录完整复制或解压至本机新目录，保留子目录结构。路径可含中文和空格。不要从压缩文件预览窗口启动。
+1. 将 R5.2 目录完整复制或解压至本机新目录，打开根目录 `00_教师快速评阅指南.pdf`，保留子目录结构。路径可含中文和空格。不要从压缩文件预览窗口启动。
 2. 安装 [SQL Server 2022 Express](https://www.microsoft.com/en-us/download/details.aspx?id=108838)，自动恢复脚本要求名为 `SQLEXPRESS` 的本机实例和 Windows 身份验证。确认服务 `SQL Server (SQLEXPRESS)` 已运行。脚本只连接本机 SQL Server 2022 Express 的 SQLEXPRESS 命名实例，且按其默认服务身份授予临时副本只读权限。其他实例不能直接运行此脚本。若由数据库管理员在其他本机兼容实例独立完成了安全恢复，请相应调整服务配置。
 3. 从 [Microsoft 下载页](https://learn.microsoft.com/en-us/sql/connect/odbc/download-odbc-driver-for-sql-server?view=sql-server-ver16) 安装 x64 版 **ODBC Driver 18 for SQL Server**。可在“ODBC 数据源（64 位）”的“驱动程序”页核对名称。无需创建 DSN。旧版驱动安装程序若提示缺少运行库，按微软说明安装 [Visual C++ v14 x64 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170)。
 4. 按同批交付的数据库恢复说明将 `LibrarySystem.bak` 恢复到**新库**。默认库名为 `LibrarySystem`。如已有同名库，应另选新名称并调整配置，禁止覆盖原库。如果日常运行程序的 Windows 用户与恢复操作者不同，数据库管理员需先为运行者配置实例登录和目标库用户，授予业务表所需读写及视图查询权限。启动程序无需建库、备份或系统管理员权限。
-5. 打开可运行程序目录，核对 `config/server.json`。首次使用默认实例、库名和端口时无需编辑。启动器不会建库、恢复备份或创建账户。
+5. 打开可运行程序目录，核对 `config/server.json`。本机 `.\SQLEXPRESS`、`LibrarySystem` 与端口 `18080` 均匹配时无需编辑。启动器不会建库、恢复备份或创建账户。
 6. 双击 **启动程序.bat**。启动器在本机启动服务，通过 --require-schema 只读检查目标库版本标记、七张表的业务权限、关键列和库存视图，核对端口和服务响应，再打开登录窗口。从根目录 `00_演示账户及密码.txt` 或 `请先阅读.txt` 顶部复制登录资料。也可选择《程序使用说明》首页表格里的文字。管理员用于维护图书、读者及查询借阅，普通读者用于选书、借还和查看历史，额度已满的读者用于演示借阅限制。演示口令只在登录窗口输入。
 7. 结束时先退出登录并关闭客户端，再双击 **停止服务.bat**。仅关闭客户端会保留本机服务，便于再次打开。移动、删除或替换程序目录前必须先停服。
 
@@ -56,7 +56,7 @@
 以下步骤仅供重新构建程序时使用。在项目根目录按工程构建说明准备标准 MSVC x64 Release、Qt 6.12.1、CMake、Python 3.10 以上 x64 及固定依赖，并保持 `LIBRARY_UI_DRIVER=OFF`。Windows PowerShell 5.1 可执行打包命令，目标目录必须尚不存在。
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/distribution/build_program.ps1 -BuildDirectory build/msvc-x64 -OutputDirectory "build/可运行程序"
+.\tools\distribution\build_program.ps1 -BuildDirectory build/msvc-x64 -OutputDirectory "build/可运行程序"
 ```
 
 脚本从指定构建目录的 `bin/Release` 选取程序，另行编译静态链接运行库的启动器。使用 `windeployqt` 暂存并按实际用途选取 Qt DLL 和 Windows、SVG 插件，以 `dumpbin` 检查 x64 依赖并从 Visual Studio 可再分发目录复制所需 CRT。运行时不读取构建目录。默认依赖缓存为 `build/deps`，可用 `-DepsDirectory` 指定。首次打包从官方来源下载并验证两份 Qt 源码归档及两份 MIT 许可文件，默认缓存为 `build/distribution-sources`。离线打包可用 `-SourceCache` 指向预先核验的同名文件目录。

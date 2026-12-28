@@ -1,4 +1,4 @@
-"""Read the R5.1 PDF cells, then log in against the existing untouched restore. No business writes."""
+"""Read the current PDF cells, then log in against the existing untouched restore. No business writes."""
 from contextlib import contextmanager
 from http.client import HTTPConnection
 import json
@@ -13,6 +13,7 @@ import pypdfium2 as pdfium
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import course_access as course
+import teacher_delivery as delivery
 
 RESTORE = "LibrarySystem_R5_Screenshots"
 HOST = "127.0.0.1"
@@ -104,8 +105,7 @@ def request(port, route, expected=200, body=None, bearer=None):
 
 def check():
     current = course.inventory(course.FOLDER)
-    course.require(current[course.SUMS] == course.manifest(current) and
-                   course.sha256(current[course.SUMS]).hexdigest() == course.INDEX_SHA, "Candidate changed")
+    course.require(delivery.verify_input(current) == delivery.APPROVED, "Candidate changed")
     values = course.passwords()
     with pdfium.PdfDocument(current[course.GUIDE]) as document:
         page = document[0]

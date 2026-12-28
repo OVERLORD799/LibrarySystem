@@ -167,12 +167,12 @@ def usage_pdf(original, values):
     return output.getvalue()
 
 
-def review_readme():
+def review_readme(source=None):
     # Share the teacher-facing portion with the repository, without the internal development notes.
-    text, mark, _ = (ROOT / REVIEW).read_text(encoding="utf-8-sig").partition("<!-- 课程包导读结束 -->")
+    text, mark, _ = (source or (ROOT / REVIEW).read_text(encoding="utf-8-sig")).partition("<!-- 课程包导读结束 -->")
     require(mark and "## 课程评阅指南" in text, "Missing review guide")
     text = re.sub(r"^本机课程包位于 .*\n\n", "", text, flags=re.M)
-    text = re.sub(r"\]\((src|database)/", r"](03_程序/项目源代码/\1/", text)
+    text = re.sub(r"\]\((src|database|include)/", r"](03_程序/项目源代码/\1/", text)
     text = re.sub(r"`((?:0[0-3]_)[^`\n]+\.(?:pdf|txt|json))`", r"[\1](\1)", text)
     return (text.rstrip() + "\n").replace("\n", "\r\n").encode("utf-8-sig")
 
@@ -182,7 +182,10 @@ def documents(original, values):
     result[GUIDE] = usage_pdf(original[GUIDE], values)
     require(sha256(manifest(original | result)).hexdigest() == ACCOUNT_INDEX_SHA,
             "The approved R5.1 account documents must remain unchanged")
-    result[REVIEW] = review_readme()
+    # The historical R5.1 verifier must not import newer navigation from the working tree.
+    source = subprocess.check_output(["git", "show", "23b14c97191db38ce3239d573c6253f7f5ddc078:README.md"],
+                                     cwd=ROOT).decode("utf-8-sig")
+    result[REVIEW] = review_readme(source)
     result[SUMS] = manifest(original | result)
     return result
 

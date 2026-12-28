@@ -1,0 +1,16 @@
+Target LoanCount ActiveCount ReturnedCount CancelledCount
+------ --------- ----------- ------------- --------------
+LibrarySystem_R5_QA_R52Trial 23 6 10 7
+LoanID LoanStatus BorrowPeriodDaysSnapshot
+------ ---------- ------------------------
+22 RETURNED 30
+23 CANCELLED 30
+TotalCopies AvailableCopies
+----------- ---------------
+3 3
+Mismatched
+----------
+0
+TestReader TestLogin TestBookCategories TestReaderCategories TestBooks
+---------- --------- ------------------ -------------------- ---------
+0 0 0 0 0

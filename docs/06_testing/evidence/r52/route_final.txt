@@ -1,0 +1,28 @@
+Independent target: LibrarySystem_R5_QA_R52Trial Prior max loan: 21
+PASS course launcher + HTTP health 0.781s
+PASS packaged Qt client health via configured port
+PASS Qt + SQL admin [3 3 0 3 0] 1.265s
+PASS Qt + SQL reader [3 3 0 3 0] 2.656s
+PASS Qt + SQL borrow [3 2 0 3 1 BORROWED] 3.562s
+PASS Qt + SQL returned [3 3 0 3 1 RETURNED] 4.812s
+PASS Qt + SQL second_borrow [3 2 0 3 2 RETURNED BORROWED] 5.765s
+PASS Qt + SQL cancelled [3 3 0 3 2 RETURNED CANCELLED] 6.922s
+PASS Qt + SQL reader_history [3 3 0 3 2 RETURNED CANCELLED] 7.437s
+PASS Qt + SQL quota [3 3 0 3 2 RETURNED CANCELLED] 9.000s
+PASS Qt + SQL admin_history [3 3 0 3 2 RETURNED CANCELLED] 10.484s
+PASS Qt + SQL core_complete [3 3 0 3 2 RETURNED CANCELLED] 10.562s
+PASS Qt + SQL category [1] 11.469s
+PASS Qt + SQL zero_copies [1] 12.328s
+PASS Qt + SQL author [1] 13.062s
+PASS Qt + SQL protected_book_category [1] 13.484s
+PASS Qt + SQL removed_books [0 0] 14.500s
+PASS Qt + SQL period14 [2 14] 14.937s
+PASS Qt + SQL period21 [2 21] 15.672s
+PASS Qt + SQL enrolled [1] 17.125s
+PASS Qt + SQL renamed [1] 19.406s
+PASS Qt + SQL protected_reader_category [1] 19.906s
+PASS Qt + SQL removed_readers [0 0 0 0 0] 21.031s
+Qt final marker: PASS
+PASS Qt Test timed route incl SQL checks 21.125s
+PASS stopped only the isolated launcher's server
+PASS persisted terminal loan rows and consistent copies

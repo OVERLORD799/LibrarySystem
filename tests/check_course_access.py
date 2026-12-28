@@ -1,4 +1,4 @@
-"""R5.1 directory verification. Invoke through release_privacy.ps1 -Candidate."""
+"""R5.1 and R5.2 directory verification. Invoke through release_privacy.ps1 -Candidate."""
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
 import course_access as course
+import teacher_delivery as delivery
 from course_access import CARD, FIRST, GUIDE, LOGINS, REVIEW, SUMS, require
 from release_privacy import check_bytes, read_private_values, scan
 
@@ -40,9 +41,9 @@ def check_text(data, demos):
     require("仅供本课程" in text and "先恢复数据库" in text and "单独提供" not in text, "Instructions")
 
 
-def check_pdf(data, demos):
+def check_pdf(data, demos, pages=3):
     reader = PdfReader(BytesIO(data))
-    require(len(reader.pages) == len(reader.outline) == 3 and not reader.is_encrypted, "PDF pages")
+    require(len(reader.pages) == len(reader.outline) == pages and not reader.is_encrypted, "PDF pages")
     require(all("单独提供" not in p.extract_text() for p in reader.pages), "Obsolete instruction")
     with pdfplumber.open(BytesIO(data)) as manual, pdfium.PdfDocument(data) as pdf:
         first = manual.pages[0]
@@ -67,7 +68,8 @@ def check_pdf(data, demos):
 
 def reject_leaks(values):
     sample = "\n".join(values[:3]).encode()
-    cases = [(GUIDE, 2, sample), (GUIDE, None, sample), ("source/" + CARD, None, sample),
+    cases = [(delivery.QUICK, 1, sample), (delivery.DB, 1, sample), (REVIEW, None, sample),
+             (GUIDE, 6, sample), (GUIDE, 2, sample), (GUIDE, None, sample), ("source/" + CARD, None, sample),
              (CARD, None, sample + values[3].encode()), (FIRST, None, sample + values[0].encode()),
              (GUIDE, 1, sample + values[1].encode("utf-16-le")), (CARD, None, b"")]
     for name, page, data in cases:
@@ -93,29 +95,35 @@ def check_workspace(values):
         size = int(stream.readline().split()[-1])
         check_bytes(stream.read(size), values)
         require(stream.read(1) == b"\n", "Git object")
-    for p in (ROOT / "build/verification/r51").rglob("*"):
-        if p.is_file():
-            check_bytes(p.read_bytes(), values)
-    print("PASS working files, index, R5.1 Git objects and verification outputs contain no known credentials")
+    for stage in ("r51", "r52"):
+        for p in (ROOT / "build/verification" / stage).rglob("*"):
+            if p.is_file() and (stage == "r51" or p.suffix.lower() in (".log", ".txt", ".json", ".csv", ".md")):
+                check_bytes(p.read_bytes(), values)
+    print("PASS working files, index, Git history since R5.1 and verification logs contain no known credentials")
 
 
-def inspect(folder):
+def inspect(folder, historical=False):
     values = read_private_values()
     demos = tuple(values[:3])
     require(demos == course.passwords(), "Card and sealed accounts")
-    original = course.baseline()
     current = course.inventory(folder)
-    require(current.keys() == original.keys() | {CARD, REVIEW}, "Unexpected file set")
-    require({k for k in original if current[k] != original[k]} == {FIRST, GUIDE, SUMS}, "Unexpected diff")
-    require(current[SUMS] == course.manifest(current) and sha256(current[SUMS]).hexdigest() == course.INDEX_SHA,
-            "Unapproved content or checksum")
-    require(current == original | course.documents(original, demos), "Regeneration mismatch")
+    latest = not historical
+    require((delivery.QUICK in current) == latest, "Wrong folder revision")
+    if latest:
+        require(delivery.verify_input(current) == delivery.APPROVED, "Unapproved teacher package")
+        require(current == delivery.render(current, demos), "Teacher materials regeneration mismatch")
+        require(delivery.QUICK in current[FIRST].decode("utf-8-sig").splitlines()[0] and
+                delivery.QUICK in current[REVIEW].decode("utf-8-sig").splitlines()[2], "Missing first step")
+        print("PASS 201 files, 200 SHA-256 entries, 195 unchanged since R5.1, 5 updated and 1 added")
+    else:
+        verify_history(current, demos)
+    docs = (*course.DOCUMENTS, REVIEW, SUMS) + ((delivery.QUICK, delivery.DB) if latest else ())
     ledger = (ROOT / "docs/07_delivery/release_manifest.md").read_text(encoding="utf8")
-    for name in (*course.DOCUMENTS, REVIEW, SUMS):
+    for name in docs:
         data = current[name]
         require(f"| `{name}` | {len(data):,} | `{sha256(data).hexdigest()}` |" in ledger,
                 "Delivery ledger differs")
-    print("PASS 200 files, 199 SHA-256 entries, 195 original files identical, 3 changed and 2 added")
+
     intro = current[REVIEW].decode("utf-8-sig")
     links = re.findall(r"\]\(([^)]+)\)", intro)
     require(links and all(("## " + link[1:]) in intro if link.startswith("#") else link in current
@@ -123,20 +131,32 @@ def inspect(folder):
     print(f"PASS {len(links)} course README links resolve inside the delivery folder")
     for name in (FIRST, CARD):
         check_text(current[name], demos)
-    check_pdf(current[GUIDE], demos)
+    check_pdf(current[GUIDE], demos, 6 if latest else 3)
     print("PASS two UTF-8 BOM texts, all accounts within 13 lines, PDF page 1, 6 exact untrimmed cells")
     count, xml, pages = scan(current.items(), values, approved)
-    require(count == 200 and xml >= 5 and pages == 35, "Incomplete content inspection")
+    expected = (201, 46) if latest else (200, 35)
+    require((count, pages) == expected and xml >= 5, "Incomplete content inspection")
     print(f"PASS {count} files, {xml} XML parts, {pages} PDF pages, 9 approved occurrences, no others")
     print("PASS 18 development/test credentials excluded, 3 course values restricted to three exact locations")
     reject_leaks(values)
     check_workspace(values)
 
 
+def verify_history(current, demos):
+    original = course.baseline()
+    require(current.keys() == original.keys() | {CARD, REVIEW}, "Unexpected file set")
+    require({k for k in original if current[k] != original[k]} == {FIRST, GUIDE, SUMS}, "Unexpected diff")
+    require(current[SUMS] == course.manifest(current) and sha256(current[SUMS]).hexdigest() == course.INDEX_SHA,
+            "Unapproved content or checksum")
+    require(current == original | course.documents(original, demos), "Regeneration mismatch")
+    print("PASS 200 files, 199 SHA-256 entries, 195 original files identical, 3 changed and 2 added")
+
+
 if __name__ == "__main__":
     try:
-        inspect(Path(sys.argv[1]))
+        require(sys.argv[2:] in ([], ["--historical-r51"]), "Unsupported options")
+        inspect(Path(sys.argv[1]), historical=bool(sys.argv[2:]))
     except Exception as error:
         import traceback
         location = [f.lineno for f in traceback.extract_tb(error.__traceback__) if f.filename == __file__]
-        sys.exit(f"FAIL R5.1 {type(error).__name__} at {location}. Private details withheld.")
+        sys.exit(f"FAIL course folder {type(error).__name__} at {location}. Private details withheld.")

@@ -1,0 +1,38 @@
+VersionNo : 16.0.1000.6
+Edition   : Express Edition (64-bit)
+Engine    : 4
+CanList   : 1
+CanCreate : 1
+
+
+DbName LibrarySystem_R5_Screenshots
+DbState ONLINE
+Copies 56
+Available 50
+EditionSensitiveFeatures 0
+TableCount 7
+BookCategories 8
+Books 24
+BookCopies 56
+ReaderCategories 3
+Readers 10
+Accounts 11
+Loans 13
+Borrowed 6
+Returned 5
+Cancelled 2
+permission_name SELECT
+permission_name UPDATE
+permission_name INSERT
+permission_name DELETE
+BookCategoriesCount 8
+ColumnCount 38
+PrimaryKeys 7
+UniqueConstraints 4
+ForeignKeys 6
+CheckConstraints 15
+DefaultsCount 5
+Indexes 20
+ViewsCount 1
+TriggersCount 1
+MismatchedLoans 0

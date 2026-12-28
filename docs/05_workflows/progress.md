@@ -1,6 +1,13 @@
 # 项目进度与阶段记录
 
-**R5.1 · 演示账户交付待复核。** [十五项验收](../06_testing/round5_1_verification.md) · [当前目录清单](../07_delivery/release_manifest.md)
+**R5.2 · 教师评阅目录待负责人复核。** [25 项验收](../06_testing/round5_2_verification.md) · [独立模拟评阅](../06_testing/teacher_review.md) · [交付清单](../07_delivery/release_manifest.md)
+
+## R5.2 · 2026-12-28
+
+- 快速指南第 1 页说明运行与体验，第 2 页索引 18 个评分项。补全恢复手册与管理操作手册，统一首读文本和 README。保留现有账户、正式备份、正式报告、程序及包内源码。
+- 在独立库 `LibrarySystem_R5_QA_R52Trial` 验证自动恢复和借还、额度、临时数据维护。实测环境为本机 SQL Server 2022 Express，人工计时、异机部署及其他版本未验。原 ZIP 仅留作历史记录。未制作 RAR，未向外提交。
+
+**R5.1 · 演示账户交付记录。** [十五项验收](../06_testing/round5_1_verification.md) · [当前目录清单](../07_delivery/release_manifest.md)
 
 ## R5.1 · 2026-12-27
 

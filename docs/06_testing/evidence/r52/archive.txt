@@ -1,0 +1,7 @@
+R4 ledger unchanged, R5 outcomes {'PASS': 78, 'PARTIAL': 1, 'NOT RUN': 1}, 40 acceptance rows, 8 fixes
+6 isolated HTTP suites, 72 groups, 1227 requests, A-H and first-use tests matched
+23 independent cases, 36 successful routes, 140 requests, 6 GUI/SQL snapshots
+8 restores, 7 tables, 6 CTest runs, report 30 pages / 20 figures / 21 tables / 13 original Qt captures
+Verified archive SHA-256 and CRC for 198 entries, 197 file hashes
+R5 evidence cross-check PASS
+PASS two owner-only ACLs, demonstration card pairs with all three sealed course accounts
